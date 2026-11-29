@@ -1,21 +1,12 @@
 ---
 import chromeStore from '../../../../.github/assets/chrome-store.svg';
 import firefoxAddons from '../../../../.github/assets/firefox-addons.svg';
-import {
-	DEFAULT_LANGUAGE,
-	LANGUAGES,
-	type Language,
-	STRINGS,
-} from '../../languages';
+import { languageOf, languagePaths, STRINGS } from '../../languages';
 import Layout from '../../layouts/Layout.astro';
 
-export const getStaticPaths = () =>
-	LANGUAGES.map((language) => ({
-		params: { language: language === DEFAULT_LANGUAGE ? undefined : language },
-	}));
+export const getStaticPaths = languagePaths;
 
-const { home, stores } =
-	STRINGS[(Astro.currentLocale ?? DEFAULT_LANGUAGE) as Language];
+const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 ---
 
 <Layout>

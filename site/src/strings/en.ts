@@ -1,6 +1,7 @@
 export default {
 	languageName: 'English',
 	title: 'SearchMark',
+	privacy: 'Privacy policy',
 	description:
 		"Supercharge your browser's native bookmarks: fast fuzzy search, keyboard-first workflow, zero data collection.",
 	home: {

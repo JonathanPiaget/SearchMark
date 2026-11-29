@@ -1,14 +1,14 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import {
-	DEFAULT_LANGUAGE,
-	LANGUAGES,
-	type Language,
-	STRINGS,
-} from '../languages';
+import { LANGUAGES, languageOf, STRINGS } from '../languages';
 
-const language = (Astro.currentLocale ?? DEFAULT_LANGUAGE) as Language;
+const { title } = Astro.props;
+const language = languageOf(Astro.currentLocale);
 const strings = STRINGS[language];
+const { pathname } = Astro.url;
+const page = pathname.startsWith(`/${language}/`)
+	? pathname.slice(language.length + 2)
+	: pathname.slice(1);
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
 ---
 
@@ -18,7 +18,7 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={strings.description} />
-		<title>{strings.title}</title>
+		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
 	</head>
 	<body>
 		<main>
@@ -26,9 +26,10 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		</main>
 		<footer>
 			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
 			{
 				otherLanguages.map((other) => (
-					<a href={getRelativeLocaleUrl(other)} lang={other} hreflang={other}>
+					<a href={getRelativeLocaleUrl(other, page)} lang={other} hreflang={other}>
 						{STRINGS[other].languageName}
 					</a>
 				))
