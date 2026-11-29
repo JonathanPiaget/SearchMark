@@ -16,10 +16,10 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 
 	<p class="stores">
 		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
-			<Image src={chromeStore} alt={stores.chrome} height="60" />
+			<Image src={chromeStore} loading="eager" alt={stores.chrome} height="60" />
 		</a>
 		<a href="https://addons.mozilla.org/firefox/addon/searchmark/">
-			<Image src={firefoxAddons} alt={stores.firefox} height="60" />
+			<Image src={firefoxAddons} loading="eager" alt={stores.firefox} height="60" />
 		</a>
 	</p>
 
