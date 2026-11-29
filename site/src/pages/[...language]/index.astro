@@ -1,11 +1,64 @@
 ---
-import { DEFAULT_LANGUAGE, LANGUAGES } from '../../languages';
+import chromeStore from '../../../../.github/assets/chrome-store.svg';
+import firefoxAddons from '../../../../.github/assets/firefox-addons.svg';
+import {
+	DEFAULT_LANGUAGE,
+	LANGUAGES,
+	type Language,
+	STRINGS,
+} from '../../languages';
 import Layout from '../../layouts/Layout.astro';
 
 export const getStaticPaths = () =>
 	LANGUAGES.map((language) => ({
 		params: { language: language === DEFAULT_LANGUAGE ? undefined : language },
 	}));
+
+const { home, stores } =
+	STRINGS[(Astro.currentLocale ?? DEFAULT_LANGUAGE) as Language];
 ---
 
-<Layout />
+<Layout>
+	<h1>{home.headline}</h1>
+	<p>{home.tagline}</p>
+
+	<p class="stores">
+		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
+			<img src={chromeStore.src} alt={stores.chrome} height="60" />
+		</a>
+		<a href="https://addons.mozilla.org/firefox/addon/searchmark/">
+			<img src={firefoxAddons.src} alt={stores.firefox} height="60" />
+		</a>
+	</p>
+
+	<ul class="points">
+		{
+			home.points.map((point) => (
+				<li>
+					<h2>{point.title}</h2>
+					<p>{point.text}</p>
+				</li>
+			))
+		}
+	</ul>
+</Layout>
+
+<style>
+	.stores {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.points {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		list-style: none;
+		padding: 0;
+	}
+
+	.points h2 {
+		font-size: 1.125rem;
+	}
+</style>

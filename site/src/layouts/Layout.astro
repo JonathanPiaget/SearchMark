@@ -1,8 +1,15 @@
 ---
-import { DEFAULT_LANGUAGE, type Language, STRINGS } from '../languages';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import {
+	DEFAULT_LANGUAGE,
+	LANGUAGES,
+	type Language,
+	STRINGS,
+} from '../languages';
 
 const language = (Astro.currentLocale ?? DEFAULT_LANGUAGE) as Language;
 const strings = STRINGS[language];
+const otherLanguages = LANGUAGES.filter((other) => other !== language);
 ---
 
 <!doctype html>
@@ -14,6 +21,39 @@ const strings = STRINGS[language];
 		<title>{strings.title}</title>
 	</head>
 	<body>
-		<slot />
+		<main>
+			<slot />
+		</main>
+		<footer>
+			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			{
+				otherLanguages.map((other) => (
+					<a href={getRelativeLocaleUrl(other)} lang={other} hreflang={other}>
+						{STRINGS[other].languageName}
+					</a>
+				))
+			}
+		</footer>
 	</body>
 </html>
+
+<style is:global>
+	:root {
+		color-scheme: light dark;
+		font-family: system-ui, sans-serif;
+		line-height: 1.5;
+	}
+
+	body {
+		margin: 0 auto;
+		max-width: 60rem;
+		padding: 2rem 1rem;
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		margin-top: 4rem;
+	}
+</style>
