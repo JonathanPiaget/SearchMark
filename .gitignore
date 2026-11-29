@@ -12,6 +12,8 @@ node_modules
 stats.html
 stats-*.json
 .wxt
+site/dist
+.astro
 playwright-report
 test-results
 

@@ -62,6 +62,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Build site
+        run: pnpm --filter site build
+
   e2e:
     runs-on: ubuntu-latest
     steps:

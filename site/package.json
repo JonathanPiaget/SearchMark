@@ -1,0 +1,13 @@
+{
+	"name": "site",
+	"description": "The public site at searchmark.ch",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build"
+	},
+	"dependencies": {
+		"astro": "^7.4.0"
+	}
+}

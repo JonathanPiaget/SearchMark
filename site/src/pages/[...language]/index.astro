@@ -1,0 +1,11 @@
+---
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../../languages';
+import Layout from '../../layouts/Layout.astro';
+
+export const getStaticPaths = () =>
+	LANGUAGES.map((language) => ({
+		params: { language: language === DEFAULT_LANGUAGE ? undefined : language },
+	}));
+---
+
+<Layout />
