@@ -20,7 +20,7 @@ The extension surfaces are a **popup** (save + search views), a **settings** opt
 ## Setup Commands
 
 - Install dependencies: `pnpm install` (runs `wxt prepare` via `postinstall`)
-- Use Node `v22.15.1` (see [.nvmrc](.nvmrc)); pnpm `11.3.0` (see `packageManager` in [package.json](package.json))
+- Use Node `v22.23.5` (see [.nvmrc](.nvmrc)); pnpm `11.3.0` (see `packageManager` in [package.json](package.json))
 - Start dev (Chrome): `pnpm run dev`
 - Start dev (Firefox): `pnpm run dev:firefox`
 

@@ -87,3 +87,17 @@ _Avoid_: open folder, bulk open, open tabs
 **Language**:
 The language SearchMark's interface is shown in: either "Auto", which follows the browser's language, or one chosen by the user. The extension's name and its shortcut labels in the browser always follow the browser's language.
 _Avoid_: locale, lang, display language
+
+### Public site
+
+**Demo**:
+The popup running on the public site for a visitor to try, on the sample bookmarks and never on the visitor's own. What the visitor changes is forgotten when the page is reloaded.
+_Avoid_: playground, preview, live example
+
+**Sample bookmarks**:
+The made-up bookmark tree and current tab shown wherever SearchMark is presented outside a real browser profile: the demo and the store screenshots.
+_Avoid_: demo data, fixtures, fake bookmarks
+
+**Fake browser**:
+The drawing of a browser window around the demo: a tab showing the sample current tab and a toolbar whose SearchMark icon opens the popup.
+_Avoid_: browser mockup, browser frame, window chrome

@@ -9,6 +9,10 @@
 @chrome port="3000":
     pnpm run dev --port {{port}}
 
+# Run the public site's development server
+@site:
+    pnpm --filter site dev
+
 # Run tests
 @test:
     pnpm run test
@@ -61,3 +65,4 @@
     pnpm run compile
     pnpm run test
     pnpm run build
+    pnpm --filter site build

@@ -1,0 +1,81 @@
+---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import icon from '../../../public/icon.svg';
+import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
+const language = languageOf(Astro.currentLocale);
+const strings = STRINGS[language];
+const { pathname } = Astro.url;
+const page = pathname.startsWith(`/${language}/`)
+	? pathname.slice(language.length + 2)
+	: pathname.slice(1);
+const otherLanguages = LANGUAGES.filter((other) => other !== language);
+---
+
+<!doctype html>
+<html lang={language}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={strings.description} />
+		<link rel="icon" type="image/svg+xml" href={icon.src} />
+		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
+		{
+			LANGUAGES.map((each) => (
+				<link
+					rel="alternate"
+					hreflang={each}
+					href={getAbsoluteLocaleUrl(each, page)}
+				/>
+			))
+		}
+		<link
+			rel="alternate"
+			hreflang="x-default"
+			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
+		/>
+		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
+	</head>
+	<body>
+		<main>
+			<slot />
+		</main>
+		<footer>
+			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
+			{
+				otherLanguages.map((other) => (
+					<a href={getRelativeLocaleUrl(other, page)} lang={other} hreflang={other}>
+						{STRINGS[other].languageName}
+					</a>
+				))
+			}
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		color-scheme: light dark;
+		font-family: system-ui, sans-serif;
+		line-height: 1.5;
+	}
+
+	body {
+		margin: 0 auto;
+		max-width: 60rem;
+		padding: 2rem 1rem;
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		margin-top: 4rem;
+	}
+</style>

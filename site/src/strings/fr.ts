@@ -1,0 +1,32 @@
+import type { Strings } from '../languages';
+
+export default {
+	languageName: 'Français',
+	title: 'SearchMark',
+	privacy: 'Politique de confidentialité',
+	description:
+		'Donnez un coup de fouet aux favoris natifs de votre navigateur : recherche floue rapide, tout au clavier, aucune donnée collectée.',
+	home: {
+		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
+		tagline:
+			'SearchMark est une extension de navigateur qui donne un coup de fouet aux favoris de votre navigateur.',
+		points: [
+			{
+				title: 'Favoris natifs',
+				text: 'SearchMark travaille directement sur les favoris de votre navigateur. Pas de compte, pas de service de synchronisation, pas de dépendance : désinstallez-la et vos favoris sont exactement là où ils ont toujours été.',
+			},
+			{
+				title: 'Tout au clavier',
+				text: 'Ouvrez la popup, choisissez un dossier, enregistrez : le tout sans toucher la souris, sur n’importe quelle page.',
+			},
+			{
+				title: 'Aucune donnée collectée',
+				text: 'Pas de statistiques, pas de télémétrie, pas de serveur distant. Tout se passe en local dans votre navigateur.',
+			},
+		],
+	},
+	stores: {
+		chrome: 'Disponible sur le Chrome Web Store',
+		firefox: 'Disponible sur le site des modules Firefox',
+	},
+} satisfies Strings;

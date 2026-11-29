@@ -1,0 +1,30 @@
+---
+import type { MarkdownInstance } from 'astro';
+import * as english from '../../../../PRIVACY.md';
+import {
+	DEFAULT_LANGUAGE,
+	languageOf,
+	languagePaths,
+	STRINGS,
+} from '../../languages';
+import Layout from '../../layouts/Layout.astro';
+
+export const getStaticPaths = languagePaths;
+
+const translations = import.meta.glob<MarkdownInstance<object>>(
+	'../../privacy/*.md',
+	{ eager: true },
+);
+
+const language = languageOf(Astro.currentLocale);
+const policy =
+	language === DEFAULT_LANGUAGE
+		? english
+		: translations[`../../privacy/${language}.md`];
+if (!policy) throw new Error(`No privacy file for "${language}"`);
+const { Content } = policy;
+---
+
+<Layout title={STRINGS[language].privacy}>
+	<Content />
+</Layout>

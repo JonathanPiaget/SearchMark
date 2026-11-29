@@ -5,6 +5,10 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
 	modules: ['@wxt-dev/module-vue', '@wxt-dev/i18n/module'],
 	srcDir: 'src',
+	zip: {
+		// The sources zip is what store reviewers rebuild the extension from
+		excludeSources: ['site/**', 'tasks/**'],
+	},
 	hooks: {
 		// src/utils/i18n.ts replaces the #i18n runtime (docs/adr/0002)
 		'config:resolved': (wxt) => {
