@@ -1,5 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import pngIcon from '../../../public/icon/96.png';
 import icon from '../../../public/icon.svg';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
 
@@ -24,6 +25,8 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={strings.description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
+		<!-- Google Search does not accept an SVG favicon -->
+		<link rel="icon" type="image/png" sizes="96x96" href={pngIcon.src} />
 		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
 		{
 			LANGUAGES.map((each) => (
