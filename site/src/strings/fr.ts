@@ -7,6 +7,7 @@ export default {
 	description:
 		'Donnez un coup de fouet aux favoris natifs de votre navigateur : recherche floue rapide, tout au clavier, aucune donnée collectée.',
 	home: {
+		demoTitle: 'Démo de SearchMark',
 		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
 		tagline:
 			'SearchMark est une extension de navigateur qui donne un coup de fouet aux favoris de votre navigateur.',

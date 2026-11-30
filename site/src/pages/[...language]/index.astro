@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import chromeStore from '../../../../.github/assets/chrome-store.svg';
 import firefoxAddons from '../../../../.github/assets/firefox-addons.svg';
+import Demo from '../../components/Demo.astro';
 import { languageOf, languagePaths, STRINGS } from '../../languages';
 import Layout from '../../layouts/Layout.astro';
 
@@ -13,6 +14,8 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 <Layout>
 	<h1>{home.headline}</h1>
 	<p>{home.tagline}</p>
+
+	<Demo title={home.demoTitle} />
 
 	<p class="stores">
 		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">

@@ -1,0 +1,42 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<iframe id="demo" title={title}></iframe>
+
+<script>
+	import { createInMemoryBrowser } from '../demo/inMemoryBrowser';
+
+	const POPUP_PATH = '/demo';
+	const frame = document.querySelector<HTMLIFrameElement>('#demo');
+	if (!frame) throw new Error('No demo iframe on the page');
+
+	const demo = createInMemoryBrowser({
+		language: document.documentElement.lang,
+		popupPath: POPUP_PATH,
+		onNotify: () => {},
+		// until the fake browser has a toolbar icon to reopen it, a closed popup opens again
+		onClose: () => frame.contentWindow?.location.reload(),
+	});
+	// the popup document reaches it through `parent.searchmarkDemo`
+	Object.assign(window, { searchmarkDemo: demo });
+	// the popup mirrors its theme and flags in localStorage for its first paint: they must not outlive the page
+	for (const key of Object.keys(localStorage)) {
+		if (key.startsWith('searchmark_')) localStorage.removeItem(key);
+	}
+	frame.src = `${POPUP_PATH}/popup.html`;
+</script>
+
+<style>
+	iframe {
+		border: 1px solid GrayText;
+		display: block;
+		height: 600px;
+		max-width: 100%;
+		width: 450px;
+	}
+</style>
