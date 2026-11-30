@@ -1,0 +1,189 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+	BOOKMARKED_TAB,
+	SAMPLE_TAB,
+} from '../../../../screenshots/sample-bookmarks.mjs';
+import { createInMemoryBrowser, TOOLBAR_ID } from '../inMemoryBrowser';
+
+const setup = () => {
+	const onNotify = vi.fn();
+	const onClose = vi.fn();
+	const demo = createInMemoryBrowser({
+		language: 'fr',
+		popupPath: '/demo',
+		onNotify,
+		onClose,
+	});
+	return { ...demo, onNotify, onClose };
+};
+
+const openPopup = (demo: Pick<ReturnType<typeof setup>, 'attach'>) => {
+	const popup = { close: () => {} } as {
+		browser: ReturnType<typeof setup>['browser'];
+		close: () => void;
+	};
+	demo.attach(popup);
+	return popup;
+};
+
+const folderNamed = async (
+	{ bookmarks }: ReturnType<typeof setup>['browser'],
+	title: string,
+) => {
+	const [folder] = await bookmarks.search({ title });
+	if (!folder) throw new Error(`No sample folder "${title}"`);
+	return folder;
+};
+
+describe('bookmarks', () => {
+	it('seeds the sample folders under the toolbar, as the popup expects', async () => {
+		const { browser } = setup();
+		const [tree] = await browser.bookmarks.getTree();
+		const toolbar = tree?.children?.[0];
+		expect(toolbar?.id).toBe('toolbar_____');
+		expect(toolbar?.children?.map((node) => node.title)).toEqual([
+			'Work',
+			'Learning',
+			'Reading',
+			'Recipes',
+		]);
+	});
+
+	it('creates a bookmark that search then finds by its url', async () => {
+		const { browser } = setup();
+		const work = await folderNamed(browser, 'Work');
+		const created = await browser.bookmarks.create({
+			parentId: work.id,
+			...SAMPLE_TAB,
+		});
+
+		expect(await browser.bookmarks.search({ url: SAMPLE_TAB.url })).toEqual([
+			created,
+		]);
+		const children = await browser.bookmarks.getChildren(work.id);
+		expect(children.at(-1)).toEqual(created);
+	});
+
+	it('finds a sample bookmark by url and a folder by exact title', async () => {
+		const { browser } = setup();
+		const [bookmark] = await browser.bookmarks.search({
+			url: BOOKMARKED_TAB.url,
+		});
+		expect(bookmark?.title).toBe('Hacker News');
+		expect(await browser.bookmarks.search({ title: 'Wor' })).toEqual([]);
+	});
+
+	it('returns copies, so a caller cannot change the tree', async () => {
+		const { browser } = setup();
+		const [tree] = await browser.bookmarks.getTree();
+		tree?.children?.splice(0);
+		const [again] = await browser.bookmarks.getTree();
+		expect(again?.children).toHaveLength(2);
+	});
+
+	it('removes a bookmark', async () => {
+		const { browser } = setup();
+		const [bookmark] = await browser.bookmarks.search({
+			url: BOOKMARKED_TAB.url,
+		});
+		await browser.bookmarks.remove(bookmark?.id ?? '');
+		expect(await browser.bookmarks.search({ url: BOOKMARKED_TAB.url })).toEqual(
+			[],
+		);
+	});
+
+	it('refuses to remove a folder that still has children', async () => {
+		const { browser } = setup();
+		const work = await folderNamed(browser, 'Work');
+		await expect(browser.bookmarks.remove(work.id)).rejects.toThrow(
+			'non-empty',
+		);
+	});
+
+	it('removes a folder with everything under it', async () => {
+		const { browser } = setup();
+		const work = await folderNamed(browser, 'Work');
+		await browser.bookmarks.removeTree(work.id);
+
+		await expect(browser.bookmarks.get(work.id)).rejects.toThrow();
+		expect(await browser.bookmarks.search({ title: 'Design Systems' })).toEqual(
+			[],
+		);
+		expect(await browser.bookmarks.search({ title: 'Reading' })).toHaveLength(
+			1,
+		);
+	});
+});
+
+describe('storage', () => {
+	it('tells listeners what changed on set and remove', async () => {
+		const { browser } = setup();
+		const listener = vi.fn();
+		browser.storage.local.onChanged.addListener(listener);
+
+		await browser.storage.local.set({ theme: 'dark' });
+		expect(await browser.storage.local.get('theme')).toEqual({ theme: 'dark' });
+		expect(listener).toHaveBeenLastCalledWith({
+			theme: { oldValue: undefined, newValue: 'dark' },
+		});
+
+		await browser.storage.local.remove('theme');
+		expect(await browser.storage.local.get()).toEqual({});
+		expect(listener).toHaveBeenLastCalledWith({ theme: { oldValue: 'dark' } });
+	});
+});
+
+describe('the popup opened again', () => {
+	it('still has the save and the settings of the first popup', async () => {
+		const demo = setup();
+		const first = openPopup(demo);
+		const staleListener = vi.fn();
+		first.browser.storage.local.onChanged.addListener(staleListener);
+		await first.browser.bookmarks.create({
+			parentId: TOOLBAR_ID,
+			...SAMPLE_TAB,
+		});
+		await first.browser.storage.local.set({ theme: 'dark' });
+		first.close();
+		expect(demo.onClose).toHaveBeenCalledOnce();
+
+		const second = openPopup(demo);
+		expect(
+			await second.browser.bookmarks.search({ url: SAMPLE_TAB.url }),
+		).toHaveLength(1);
+		expect(await second.browser.storage.local.get('theme')).toEqual({
+			theme: 'dark',
+		});
+
+		staleListener.mockClear();
+		await second.browser.storage.local.set({ theme: 'light' });
+		expect(staleListener).not.toHaveBeenCalled();
+	});
+});
+
+describe('reset', () => {
+	it('restores the sample bookmarks and empties the storage', async () => {
+		const { browser, reset } = setup();
+		const before = await browser.bookmarks.getTree();
+		await browser.bookmarks.create({ parentId: TOOLBAR_ID, ...SAMPLE_TAB });
+		await browser.bookmarks.removeTree((await folderNamed(browser, 'Work')).id);
+		await browser.storage.local.set({ theme: 'dark' });
+
+		reset();
+
+		expect(await browser.bookmarks.getTree()).toEqual(before);
+		expect(await browser.storage.local.get()).toEqual({});
+	});
+});
+
+describe('what the popup hands to the page', () => {
+	it('passes a notification on and resolves the popup paths', async () => {
+		const { browser, onNotify } = setup();
+		await browser.runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
+		expect(onNotify).toHaveBeenCalledWith('Saved');
+		expect(browser.runtime.getURL('/_locales/fr/messages.json')).toBe(
+			'/demo/_locales/fr/messages.json',
+		);
+		expect(browser.i18n.getUILanguage()).toBe('fr');
+	});
+});

@@ -1,0 +1,226 @@
+import {
+	SAMPLE_BOOKMARKS,
+	SAMPLE_TAB,
+	type SampleFolder,
+} from '../../../screenshots/sample-bookmarks.mjs';
+
+type BookmarkNode = {
+	id: string;
+	parentId?: string;
+	title: string;
+	url?: string;
+	children?: BookmarkNode[];
+};
+type NewBookmark = { parentId?: string; title?: string; url?: string };
+type StorageChanges = Record<
+	string,
+	{ oldValue?: unknown; newValue?: unknown }
+>;
+type StorageListener = (changes: StorageChanges) => void;
+
+type Options = {
+	language: string;
+	/** Where the site serves the built popup, e.g. `/demo`. */
+	popupPath: string;
+	onNotify: (message: string) => void;
+	onClose: () => void;
+};
+
+// Firefox's own id: the popup looks for it there, and takes the first root on Chrome
+export const TOOLBAR_ID = 'toolbar_____';
+const OTHER_BOOKMARKS_ID = '2';
+
+const emptyTree = (): BookmarkNode => ({
+	id: '0',
+	title: '',
+	children: [
+		{ id: TOOLBAR_ID, parentId: '0', title: 'Bookmarks bar', children: [] },
+		{
+			id: OTHER_BOOKMARKS_ID,
+			parentId: '0',
+			title: 'Other bookmarks',
+			children: [],
+		},
+	],
+});
+
+const withoutChildren = ({ children, ...node }: BookmarkNode): BookmarkNode =>
+	node;
+
+const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+function* walk(node: BookmarkNode): Generator<BookmarkNode> {
+	yield node;
+	for (const child of node.children ?? []) yield* walk(child);
+}
+
+function createBookmarkTree() {
+	let root = emptyTree();
+	let nextId = 3;
+
+	const find = (id: string): BookmarkNode => {
+		for (const node of walk(root)) if (node.id === id) return node;
+		throw new Error(`Can't find bookmark for id ${id}`);
+	};
+
+	const create = ({
+		parentId = OTHER_BOOKMARKS_ID,
+		title = '',
+		url,
+	}: NewBookmark): BookmarkNode => {
+		const parent = find(parentId);
+		if (!parent.children) throw new Error(`${parentId} is not a folder`);
+		const node: BookmarkNode = url
+			? { id: String(nextId++), parentId, title, url }
+			: { id: String(nextId++), parentId, title, children: [] };
+		parent.children.push(node);
+		return node;
+	};
+
+	const detach = (id: string) => {
+		const siblings = find(find(id).parentId ?? '').children ?? [];
+		siblings.splice(
+			siblings.findIndex((node) => node.id === id),
+			1,
+		);
+	};
+
+	const seed = (parentId: string, folders: SampleFolder[]) => {
+		for (const { folder, items = [], children = [] } of folders) {
+			const created = create({ parentId, title: folder });
+			for (const item of items) create({ parentId: created.id, ...item });
+			seed(created.id, children);
+		}
+	};
+
+	const reset = () => {
+		root = emptyTree();
+		nextId = 3;
+		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
+	};
+
+	const api = {
+		getTree: async () => [structuredClone(root)],
+		getSubTree: async (id: string) => [structuredClone(find(id))],
+		get: async (id: string) => [withoutChildren(find(id))],
+		getChildren: async (id: string) =>
+			(find(id).children ?? []).map(withoutChildren),
+		search: async (query: { url?: string; title?: string }) =>
+			[...walk(root)]
+				.filter(
+					(node) =>
+						(query.url === undefined || node.url === query.url) &&
+						(query.title === undefined || node.title === query.title),
+				)
+				.map(withoutChildren),
+		create: async (bookmark: NewBookmark) => structuredClone(create(bookmark)),
+		remove: async (id: string) => {
+			if (find(id).children?.length) {
+				throw new Error("Can't remove non-empty folder (use recursive).");
+			}
+			detach(id);
+		},
+		removeTree: async (id: string) => detach(id),
+	};
+
+	reset();
+	return { api, reset };
+}
+
+function createStorageArea() {
+	let stored: Record<string, unknown> = {};
+	const listeners = new Set<StorageListener>();
+
+	const change = (changes: StorageChanges) => {
+		for (const [key, { newValue }] of Object.entries(changes)) {
+			if (newValue === undefined) delete stored[key];
+			else stored[key] = newValue;
+		}
+		for (const listener of listeners) listener(changes);
+	};
+
+	const pick = (keys: string[]) =>
+		keys.filter((key) => key in stored).map((key) => [key, stored[key]]);
+
+	const api = {
+		get: async (keys?: string | string[] | null) =>
+			jsonCopy(
+				Object.fromEntries(
+					pick(keys == null ? Object.keys(stored) : [keys].flat()),
+				),
+			),
+		set: async (items: Record<string, unknown>) =>
+			change(
+				Object.fromEntries(
+					Object.entries(jsonCopy(items)).map(([key, newValue]) => [
+						key,
+						{ oldValue: stored[key], newValue },
+					]),
+				),
+			),
+		remove: async (keys: string | string[]) =>
+			change(
+				Object.fromEntries(
+					pick([keys].flat()).map(([key, oldValue]) => [key, { oldValue }]),
+				),
+			),
+		onChanged: {
+			addListener: (listener: StorageListener) => {
+				listeners.add(listener);
+			},
+			removeListener: (listener: StorageListener) => {
+				listeners.delete(listener);
+			},
+		},
+	};
+
+	const reset = () => {
+		stored = {};
+	};
+	const forgetListeners = () => listeners.clear();
+
+	return { api, reset, forgetListeners };
+}
+
+/**
+ * The extension APIs the popup calls, on the sample bookmarks. The parent page
+ * owns it, so what the visitor changed outlives the popup's document.
+ */
+export function createInMemoryBrowser(options: Options) {
+	const bookmarks = createBookmarkTree();
+	const storage = createStorageArea();
+
+	const browser = {
+		runtime: {
+			id: 'searchmark-demo',
+			getURL: (path: string) => options.popupPath + path,
+			sendMessage: async (message: { type?: string; message?: string }) => {
+				if (message.type === 'NOTIFY') options.onNotify(message.message ?? '');
+			},
+			openOptionsPage: async () => {},
+		},
+		i18n: { getUILanguage: () => options.language },
+		commands: { getAll: async () => [] },
+		tabs: {
+			query: async () => [{ id: 1, index: 0, active: true, ...SAMPLE_TAB }],
+			create: async () => ({}),
+		},
+		bookmarks: bookmarks.api,
+		storage: { local: storage.api },
+	};
+
+	/** Called by each new popup document before its own script runs. */
+	const attach = (popup: { browser?: unknown; close: () => void }) => {
+		// the previous popup document is gone, and its listeners with it
+		storage.forgetListeners();
+		popup.browser = browser;
+		popup.close = options.onClose;
+	};
+
+	const reset = () => {
+		bookmarks.reset();
+		storage.reset();
+	};
+
+	return { browser, attach, reset };
+}
