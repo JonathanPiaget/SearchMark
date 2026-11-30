@@ -6,6 +6,7 @@ export default {
 		"Supercharge your browser's native bookmarks: fast fuzzy search, keyboard-first workflow, zero data collection.",
 	home: {
 		demoTitle: 'SearchMark demo',
+		demoReset: 'Reset the demo',
 		headline: 'Find and save bookmarks in seconds',
 		tagline:
 			"SearchMark is a browser extension that supercharges your browser's own bookmarks.",

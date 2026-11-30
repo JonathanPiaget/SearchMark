@@ -1,42 +1,169 @@
 ---
+import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
+
 interface Props {
 	title: string;
+	reset: string;
 }
 
-const { title } = Astro.props;
+const { title, reset } = Astro.props;
 ---
 
-<iframe id="demo" title={title}></iframe>
+<div class="fake-browser">
+	<div class="window">
+		<div class="tab-strip">
+			<span class="tab">{SAMPLE_TAB.title}</span>
+		</div>
+		<div class="toolbar">
+			<span class="address">{SAMPLE_TAB.url}</span>
+			<button
+				class="extension"
+				type="button"
+				aria-label="SearchMark"
+				aria-expanded="true"
+				aria-controls="demo-popup"
+			>
+				<img src="/icon.svg" alt="" width="20" height="20" />
+			</button>
+		</div>
+		<div class="viewport">
+			<div class="sample-page" aria-hidden="true">
+				<span></span><span></span><span></span>
+			</div>
+			<iframe id="demo-popup" title={title} inert></iframe>
+			<p class="notification" role="status"></p>
+		</div>
+	</div>
+	<button class="reset" type="button">{reset}</button>
+</div>
 
 <script>
-	import { createInMemoryBrowser } from '../demo/inMemoryBrowser';
+	import { startFakeBrowser } from '../demo/fakeBrowser';
 
-	const POPUP_PATH = '/demo';
-	const frame = document.querySelector<HTMLIFrameElement>('#demo');
-	if (!frame) throw new Error('No demo iframe on the page');
-
-	const demo = createInMemoryBrowser({
-		language: document.documentElement.lang,
-		popupPath: POPUP_PATH,
-		onNotify: () => {},
-		// until the fake browser has a toolbar icon to reopen it, a closed popup opens again
-		onClose: () => frame.contentWindow?.location.reload(),
-	});
-	// the popup document reaches it through `parent.searchmarkDemo`
-	Object.assign(window, { searchmarkDemo: demo });
-	// the popup mirrors its theme and flags in localStorage for its first paint: they must not outlive the page
-	for (const key of Object.keys(localStorage)) {
-		if (key.startsWith('searchmark_')) localStorage.removeItem(key);
-	}
-	frame.src = `${POPUP_PATH}/popup.html`;
+	const root = document.querySelector<HTMLElement>('.fake-browser');
+	if (!root) throw new Error('No fake browser on the page');
+	startFakeBrowser(root);
 </script>
 
 <style>
+	.fake-browser {
+		--gap: 8px;
+		max-width: 45rem;
+	}
+
+	.window {
+		border: 1px solid GrayText;
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.tab-strip,
+	.toolbar {
+		align-items: center;
+		background: ButtonFace;
+		display: flex;
+		gap: var(--gap);
+		padding: var(--gap) var(--gap) 0;
+	}
+
+	.toolbar {
+		background: Canvas;
+		border-bottom: 1px solid GrayText;
+		padding-bottom: var(--gap);
+	}
+
+	.tab,
+	.address {
+		font-size: 0.8125rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tab {
+		background: Canvas;
+		border-radius: 8px 8px 0 0;
+		max-width: 15rem;
+		padding: 0.375rem 0.75rem;
+	}
+
+	.address {
+		background: ButtonFace;
+		border-radius: 999px;
+		flex: 1;
+		padding: 0.25rem 0.75rem;
+	}
+
+	.extension {
+		background: none;
+		border: 0;
+		border-radius: 4px;
+		cursor: pointer;
+		display: flex;
+		padding: 4px;
+	}
+
+	.extension:hover,
+	.extension[aria-expanded='true'] {
+		background: ButtonFace;
+	}
+
+	.viewport {
+		/* the popup is scaled to the width left on narrow screens; the script sets the factor */
+		height: calc(600px * var(--popup-scale, 1) + 2 * var(--gap));
+		overflow: hidden;
+		position: relative;
+	}
+
+	.sample-page {
+		display: grid;
+		gap: 1rem;
+		padding: 2rem;
+	}
+
+	.sample-page span {
+		background: ButtonFace;
+		border-radius: 4px;
+		height: 1rem;
+		width: 60%;
+	}
+
+	.sample-page span:first-child {
+		height: 2rem;
+		width: 40%;
+	}
+
 	iframe {
 		border: 1px solid GrayText;
-		display: block;
+		border-radius: 8px;
+		box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
 		height: 600px;
-		max-width: 100%;
+		position: absolute;
+		right: var(--gap);
+		top: var(--gap);
+		transform: scale(var(--popup-scale, 1));
+		transform-origin: top right;
 		width: 450px;
+	}
+
+	.notification {
+		background: Canvas;
+		border: 1px solid GrayText;
+		border-radius: 8px;
+		bottom: var(--gap);
+		box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+		left: var(--gap);
+		margin: 0;
+		max-width: calc(100% - 2 * var(--gap));
+		padding: 0.5rem 0.75rem;
+		position: absolute;
+	}
+
+	.notification:empty {
+		display: none;
+	}
+
+	.reset {
+		margin-top: var(--gap);
 	}
 </style>
