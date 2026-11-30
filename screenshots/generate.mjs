@@ -2,6 +2,11 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import {
+	BOOKMARKED_TAB,
+	SAMPLE_BOOKMARKS,
+	SAMPLE_TAB,
+} from './sample-bookmarks.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -21,77 +26,6 @@ const LOCALE = 'en';
 export const TARGETS = [
 	{ store: 'chrome', viewport: { width: 640, height: 400 } }, // -> 1280x800
 	{ store: 'firefox', viewport: { width: 1200, height: 900 } }, // -> 2400x1800
-];
-
-// The current tab is simulated; the popup reads url/title from it automatically.
-const DEMO_TAB = {
-	url: 'https://piagetjonathan.ch',
-	title: 'Jonathan Piaget - Full-Stack Developer | Neuchâtel, Switzerland',
-};
-// A tab whose URL matches a demo bookmark, so the "already saved" card shows.
-const BOOKMARKED_TAB = {
-	url: 'https://news.ycombinator.com/',
-	title: 'Hacker News',
-};
-
-const DEMO_BOOKMARKS = [
-	{
-		folder: 'Work',
-		items: [
-			{ title: 'Linear', url: 'https://linear.app' },
-			{ title: 'Figma', url: 'https://figma.com' },
-			{ title: 'GitHub', url: 'https://github.com' },
-		],
-		children: [
-			{
-				folder: 'Design',
-				children: [
-					{
-						folder: 'Design Systems',
-						items: [{ title: 'Radix UI', url: 'https://www.radix-ui.com' }],
-					},
-				],
-			},
-		],
-	},
-	{
-		folder: 'Learning',
-		children: [
-			{
-				folder: 'Web Design',
-				items: [
-					{ title: 'Refactoring UI', url: 'https://www.refactoringui.com' },
-				],
-			},
-		],
-	},
-	{
-		folder: 'Reading',
-		items: [
-			{ title: 'Hacker News', url: BOOKMARKED_TAB.url },
-			{ title: 'GitHub Blog', url: 'https://github.blog' },
-			{ title: 'The Verge', url: 'https://www.theverge.com' },
-			{ title: 'Ars Technica', url: 'https://arstechnica.com' },
-		],
-		children: [
-			{
-				folder: 'Design Blogs',
-				items: [
-					{
-						title: 'Smashing Magazine',
-						url: 'https://www.smashingmagazine.com',
-					},
-				],
-			},
-		],
-	},
-	{
-		folder: 'Recipes',
-		items: [
-			{ title: 'Serious Eats', url: 'https://www.seriouseats.com' },
-			{ title: 'NYT Cooking', url: 'https://cooking.nytimes.com' },
-		],
-	},
 ];
 
 // One screenshot per scene; all light, with a final dark-mode showcase.
@@ -187,7 +121,7 @@ async function injectDemoBookmarks(serviceWorker) {
 			}
 		};
 		await createFolders(toolbarId, bookmarks);
-	}, DEMO_BOOKMARKS);
+	}, SAMPLE_BOOKMARKS);
 }
 
 async function disableFuzzy(serviceWorker) {
@@ -593,7 +527,7 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 				value: () => locale,
 			});
 		},
-		{ tab: scene.tab ?? DEMO_TAB, msgs: messages, locale: LOCALE },
+		{ tab: scene.tab ?? SAMPLE_TAB, msgs: messages, locale: LOCALE },
 	);
 
 	await page.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -610,7 +544,7 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 	await page.waitForTimeout(350);
 	const layout =
 		scene.layout ?? (scene.browserFrame ? layoutBrowserFrame : layoutFrame);
-	await layout(page, viewport, scene.caption ?? '', scene.tab ?? DEMO_TAB);
+	await layout(page, viewport, scene.caption ?? '', scene.tab ?? SAMPLE_TAB);
 	await page.waitForTimeout(150);
 
 	const outputPath = resolve(OUTPUT_DIR, target.store, `${scene.id}.png`);
