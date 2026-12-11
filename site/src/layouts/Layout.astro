@@ -1,6 +1,7 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import icon from '../../../public/icon.svg';
+import '../prototype-designs.css';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
 
 interface Props {
@@ -40,6 +41,17 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
 		/>
 		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
+		<script is:inline>
+			// PROTOTYPE (plan step 10a)
+			(() => {
+				const design =
+					new URLSearchParams(location.search).get('design') ??
+					sessionStorage.getItem('prototype-design') ??
+					'a';
+				sessionStorage.setItem('prototype-design', design);
+				if (design !== 'none') document.documentElement.dataset.design = design;
+			})();
+		</script>
 	</head>
 	<body>
 		<main>
@@ -56,6 +68,12 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 				))
 			}
 		</footer>
+		<nav class="prototype-bar" aria-label="Prototype">
+			<a href="?design=a" data-design="a">A · Stage</a>
+			<a href="?design=b" data-design="b">B · Editorial</a>
+			<a href="?design=c" data-design="c">C · Split</a>
+			<a href="?design=none">Before</a>
+		</nav>
 	</body>
 </html>
 

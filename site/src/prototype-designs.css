@@ -1,0 +1,356 @@
+/* PROTOTYPE (plan step 10a): three designs of the home page, switched with ?design=a|b|c.
+   Throwaway: the chosen one moves into the layout and the components, this file is deleted. */
+
+/* ---------- shared: the popup's own palette, so the page and the demo agree ---------- */
+
+html[data-design] {
+	--bg: light-dark(#faf9fc, #18161e);
+	--surface: light-dark(#ffffff, #211e29);
+	--surface-2: light-dark(#f3f1f8, #2a2633);
+	--text: light-dark(#1d1a25, #eceaf2);
+	--dim: light-dark(#6c6678, #a29db0);
+	--line: light-dark(rgb(25 18 45 / 12%), rgb(255 255 255 / 12%));
+	--line-strong: light-dark(rgb(25 18 45 / 22%), rgb(255 255 255 / 22%));
+	--accent: light-dark(oklch(0.5 0.2 295), oklch(0.76 0.13 295));
+	--highlight: #f3c44c;
+	--shadow: 0 24px 60px -20px light-dark(rgb(40 25 80 / 30%), rgb(0 0 0 / 70%));
+	--radius: 12px;
+	background: var(--bg);
+	color: var(--text);
+}
+
+html[data-design] body {
+	padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+}
+
+html[data-design] h1 {
+	font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+	margin: 0;
+	text-wrap: balance;
+}
+
+html[data-design] h1 + p {
+	color: var(--dim);
+	font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+	margin: 1.25rem 0 2.5rem;
+	text-wrap: pretty;
+}
+
+html[data-design] a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+}
+
+html[data-design] :focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+html[data-design] .window {
+	background: var(--surface);
+	border-color: var(--line-strong);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+html[data-design] .tab-strip,
+html[data-design] .address,
+html[data-design] .extension:hover,
+html[data-design] .extension[aria-expanded="true"] {
+	background: var(--surface-2);
+}
+
+html[data-design] .tab,
+html[data-design] .toolbar,
+html[data-design] .notification {
+	background: var(--surface);
+}
+
+html[data-design] .toolbar,
+html[data-design] .notification,
+html[data-design] iframe {
+	border-color: var(--line);
+}
+
+html[data-design] .address {
+	color: var(--dim);
+}
+
+html[data-design] .viewport {
+	background: var(--bg);
+}
+
+html[data-design] .reset {
+	background: none;
+	border: 0;
+	color: var(--dim);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875rem;
+	margin-top: 0.75rem;
+	padding: 0.5rem 0;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+html[data-design] .reset:hover {
+	color: var(--text);
+}
+
+html[data-design] .stores {
+	margin: 2.5rem 0 0;
+}
+
+html[data-design] .stores a {
+	border-radius: 8px;
+	display: flex;
+	transition: translate 150ms;
+}
+
+html[data-design] .stores a:hover {
+	translate: 0 -2px;
+}
+
+html[data-design] .points {
+	margin: clamp(3rem, 8vw, 6rem) 0 0;
+}
+
+html[data-design] .points h2 {
+	margin: 0 0 0.5rem;
+}
+
+html[data-design] .points p {
+	color: var(--dim);
+	margin: 0;
+}
+
+html[data-design] footer {
+	border-top: 1px solid var(--line);
+	font-size: 0.9375rem;
+	margin-top: clamp(3rem, 8vw, 6rem);
+	padding-top: 1.5rem;
+}
+
+/* ---------- A. Stage: centred, the demo on a tinted band, the popup's violet ---------- */
+
+html[data-design="a"] main:has(.fake-browser) > :is(h1, p) {
+	margin-inline: auto;
+	max-width: 22ch;
+	text-align: center;
+}
+
+html[data-design="a"] main:has(.fake-browser) > p {
+	max-width: 44ch;
+}
+
+html[data-design="a"] h1 {
+	font-weight: 750;
+}
+
+html[data-design="a"] .fake-browser {
+	background: var(--surface-2);
+	box-shadow: 0 0 0 100vmax var(--surface-2);
+	clip-path: inset(0 -100vmax);
+	margin-inline: auto;
+	padding-block: clamp(1.5rem, 4vw, 3rem) 1rem;
+}
+
+html[data-design="a"] .reset {
+	display: block;
+	margin-inline: auto;
+}
+
+html[data-design="a"] .stores {
+	justify-content: center;
+}
+
+html[data-design="a"] .points li {
+	border-top: 2px solid var(--accent);
+	padding-top: 1rem;
+}
+
+html[data-design="a"] footer {
+	justify-content: center;
+}
+
+/* ---------- B. Editorial: serif headline, paper ground, numbered rows ---------- */
+
+html[data-design="b"] {
+	--bg: light-dark(#f6f3ec, #161518);
+	--surface-2: light-dark(#ebe7dd, #26242a);
+	--radius: 4px;
+	--shadow: 8px 8px 0 var(--line);
+}
+
+html[data-design="b"] h1 {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-size: clamp(2.5rem, 7vw, 5rem);
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1;
+	max-width: 16ch;
+}
+
+html[data-design="b"] h1 + p {
+	border-left: 3px solid var(--highlight);
+	max-width: 42ch;
+	padding-left: 1rem;
+}
+
+html[data-design="b"] .fake-browser {
+	max-width: none;
+}
+
+html[data-design="b"] .tab {
+	border-radius: 4px 4px 0 0;
+}
+
+html[data-design="b"] iframe,
+html[data-design="b"] .notification {
+	border-radius: 4px;
+}
+
+html[data-design="b"] .points {
+	counter-reset: point;
+	display: block;
+}
+
+html[data-design="b"] .points li {
+	border-top: 1px solid var(--line-strong);
+	counter-increment: point;
+	display: grid;
+	gap: 0.5rem 2rem;
+	grid-template-columns: 3rem 16rem 1fr;
+	padding: 1.5rem 0;
+}
+
+html[data-design="b"] .points li::before {
+	color: var(--dim);
+	content: counter(point, decimal-leading-zero);
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-size: 1.25rem;
+}
+
+html[data-design="b"] .points h2 {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-size: 1.5rem;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+html[data-design="b"] .points p {
+	max-width: 52ch;
+}
+
+@media (width < 48rem) {
+	html[data-design="b"] .points li {
+		grid-template-columns: 3rem 1fr;
+	}
+
+	html[data-design="b"] .points p {
+		grid-column: 2;
+	}
+}
+
+/* ---------- C. Split: the demo beside the text on wide screens, monospace labels ---------- */
+
+html[data-design="c"] {
+	--radius: 8px;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-design="c"] body {
+	max-width: 78rem;
+}
+
+html[data-design="c"] h1 {
+	font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+	font-weight: 700;
+}
+
+html[data-design="c"] .points {
+	counter-reset: point;
+	grid-template-columns: 1fr;
+}
+
+html[data-design="c"] .points li {
+	border-left: 1px solid var(--line-strong);
+	counter-increment: point;
+	padding-left: 1.25rem;
+}
+
+html[data-design="c"] .points h2 {
+	font-family: var(--mono);
+	font-size: 1rem;
+}
+
+html[data-design="c"] .points h2::before {
+	color: var(--accent);
+	content: counter(point, decimal-leading-zero) " ";
+}
+
+html[data-design="c"] .reset,
+html[data-design="c"] footer {
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+}
+
+@media (width >= 70rem) {
+	html[data-design="c"] main:has(.fake-browser) {
+		align-items: start;
+		column-gap: 4rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 40rem;
+	}
+
+	html[data-design="c"] main:has(.fake-browser) > :not(.fake-browser) {
+		grid-column: 1;
+	}
+
+	html[data-design="c"] .fake-browser {
+		grid-column: 2;
+		grid-row: 1 / span 4;
+		position: sticky;
+		top: 2rem;
+	}
+
+	html[data-design="c"] .stores {
+		margin-top: 0;
+	}
+
+	html[data-design="c"] .points {
+		margin-top: 3rem;
+	}
+}
+
+/* ---------- the switch ---------- */
+
+.prototype-bar {
+	background: #1d1a25;
+	border-radius: 999px;
+	bottom: 1rem;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+	display: flex;
+	font-size: 0.8125rem;
+	gap: 0.25rem;
+	padding: 0.25rem;
+	position: fixed;
+	right: 1rem;
+	z-index: 10;
+}
+
+:root .prototype-bar a {
+	border-radius: 999px;
+	color: #eceaf2;
+	padding: 0.375rem 0.75rem;
+	text-decoration: none;
+}
+
+html[data-design="a"] .prototype-bar [data-design="a"],
+html[data-design="b"] .prototype-bar [data-design="b"],
+html[data-design="c"] .prototype-bar [data-design="c"] {
+	background: #f3c44c;
+	color: #1c1206;
+}
