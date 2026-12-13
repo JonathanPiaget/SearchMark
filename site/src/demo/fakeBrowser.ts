@@ -3,8 +3,6 @@ import { createInMemoryBrowser } from './inMemoryBrowser';
 import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
 import { startPrototypeScope } from './prototypeScope';
 
-type PopupWindow = Window & typeof globalThis;
-
 const POPUP_PATH = '/demo';
 const POPUP_URL = `${POPUP_PATH}/popup.html`;
 // the popup's own width plus the gap the stylesheet leaves on each side
@@ -41,24 +39,6 @@ const createNotification = (element: HTMLElement) => {
 	return { show, clear };
 };
 
-const popupElementUnder = (frame: HTMLIFrameElement, event: MouseEvent) => {
-	const box = frame.getBoundingClientRect();
-	const scale = box.width / frame.offsetWidth;
-	return frame.contentDocument?.elementFromPoint(
-		(event.clientX - box.left) / scale,
-		(event.clientY - box.top) / scale,
-	);
-};
-
-// Chrome lets a script in an inert iframe take the focus, and the popup focuses its
-// folder field. Taking the focus back afterwards leaves that field half-edited.
-const silenceWhileInert = (frame: HTMLIFrameElement, popup: PopupWindow) => {
-	const { focus } = popup.HTMLElement.prototype;
-	popup.HTMLElement.prototype.focus = function (options) {
-		if (!frame.inert) focus.call(this, options);
-	};
-};
-
 export function startFakeBrowser(root: HTMLElement) {
 	const frame = need<HTMLIFrameElement>(root, 'iframe');
 	const icon = need<HTMLButtonElement>(root, '.extension');
@@ -76,22 +56,9 @@ export function startFakeBrowser(root: HTMLElement) {
 	};
 
 	const open = () => {
-		frame.inert = false;
 		frame.hidden = false;
 		icon.setAttribute('aria-expanded', 'true');
 		loadPopup();
-	};
-
-	// The popup is shown at page load but inert, so it does not take the keyboard
-	// from the page. The click that wakes it is passed on to what it landed on.
-	const wake = (event: MouseEvent) => {
-		if (!frame.inert || frame.hidden) return;
-		frame.inert = false;
-		const target = popupElementUnder(frame, event);
-		if (!target) return;
-		frame.contentWindow?.focus();
-		target.closest<HTMLElement>('a, button, input, [tabindex]')?.focus();
-		target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 	};
 
 	const closeOnEscape = (event: KeyboardEvent) => {
@@ -112,11 +79,7 @@ export function startFakeBrowser(root: HTMLElement) {
 	});
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
 	// the popup document reaches it through `parent.searchmarkDemo`
-	const attach = (popup: PopupWindow) => {
-		demo.attach(popup);
-		silenceWhileInert(frame, popup);
-	};
-	Object.assign(window, { searchmarkDemo: { attach } });
+	Object.assign(window, { searchmarkDemo: { attach: demo.attach } });
 
 	const reset = () => {
 		demo.reset();
@@ -126,11 +89,8 @@ export function startFakeBrowser(root: HTMLElement) {
 		open();
 	};
 
-	icon.addEventListener('click', () =>
-		frame.hidden || frame.inert ? open() : close(),
-	);
+	icon.addEventListener('click', () => (frame.hidden ? open() : close()));
 	need(root, '.reset').addEventListener('click', reset);
-	viewport.addEventListener('click', wake);
 	frame.addEventListener('load', () =>
 		frame.contentWindow?.addEventListener('keydown', closeOnEscape),
 	);
