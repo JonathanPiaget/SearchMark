@@ -103,6 +103,9 @@ openAllFailed:
 bookmarkToolbar: Bookmark toolbar
 fuzzySearch: Typo-tolerant search
 fuzzySearchDescription: 'Tolerate typos and abbreviations when searching folders and bookmarks: "gudie" or "gd" find "Guide"'
+artificialIntelligence: Artificial intelligence
+aiRecommendation: AI recommendation (beta)
+aiRecommendationDescription: Show a button in the save view that asks an AI to suggest a folder for the current page
 clearSelection: Clear selection
 clearScope: Clear folder
 shortcutsTitle: Keyboard shortcuts

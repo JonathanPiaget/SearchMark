@@ -105,6 +105,9 @@ openAllFailed:
 bookmarkToolbar: Barre de favoris
 fuzzySearch: Recherche tolérante
 fuzzySearchDescription: "Tolérer les fautes et les abréviations dans la recherche de dossiers et de favoris : « vacanses » ou « vcnce » trouvent « Vacances »"
+artificialIntelligence: Intelligence artificielle
+aiRecommendation: Recommandation IA (bêta)
+aiRecommendationDescription: Afficher dans la vue d'enregistrement un bouton qui demande à une IA de proposer un dossier pour la page en cours
 clearSelection: Effacer la sélection
 clearScope: Retirer le dossier
 shortcutsTitle: Raccourcis clavier

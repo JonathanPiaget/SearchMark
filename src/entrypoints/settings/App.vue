@@ -120,6 +120,23 @@
         </div>
       </section>
 
+      <section class="settings-section">
+        <h2>{{ i18n.t('artificialIntelligence') }}</h2>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <label for="ai-recommendation-toggle" class="setting-label">{{ i18n.t('aiRecommendation') }}</label>
+            <p class="setting-description">{{ i18n.t('aiRecommendationDescription') }}</p>
+          </div>
+          <input
+            id="ai-recommendation-toggle"
+            v-model="aiRecommendation"
+            type="checkbox"
+            class="toggle-checkbox"
+          >
+        </div>
+      </section>
+
       <section class="settings-section support-section">
         <h2>{{ i18n.t('support') }}</h2>
 
@@ -168,7 +185,11 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { useCachedFlag, useFuzzyFlag } from '@/composables/useCachedFlag';
+import {
+	useAiRecommendationFlag,
+	useCachedFlag,
+	useFuzzyFlag,
+} from '@/composables/useCachedFlag';
 import type { BookmarkFolder } from '@/composables/useFolderTree';
 import type { Theme } from '@/composables/useTheme';
 import { useTheme } from '@/composables/useTheme';
@@ -197,6 +218,8 @@ const notificationsEnabled = ref(false);
 const { flag: stripTrackingParams, load: loadStripTrackingParams } =
 	useCachedFlag(STRIP_TRACKING_PARAMS_KEY);
 const { flag: fuzzySearch, load: loadFuzzySearch } = useFuzzyFlag();
+const { flag: aiRecommendation, load: loadAiRecommendation } =
+	useAiRecommendationFlag();
 
 const isFirefox = computed(() => navigator.userAgent.includes('Firefox'));
 
@@ -234,6 +257,7 @@ onMounted(async () => {
 	selectedLanguage.value = await languageItem.getValue();
 	await loadStripTrackingParams();
 	await loadFuzzySearch();
+	await loadAiRecommendation();
 	notificationsEnabled.value = await browser.permissions.contains({
 		permissions: ['notifications'],
 	});

@@ -21,6 +21,16 @@ describe('useCachedFlag', () => {
 		expect(flag.value).toBe(true);
 	});
 
+	it('defaults to false when asked, cached or stored values still winning', async () => {
+		const { flag, load } = useCachedFlag(KEY, false);
+		expect(flag.value).toBe(false);
+		await load();
+		expect(flag.value).toBe(false);
+
+		cache.set(KEY, 'true');
+		expect(useCachedFlag(KEY, false).flag.value).toBe(true);
+	});
+
 	it('starts from the cached value before storage answers', () => {
 		cache.set(KEY, 'false');
 		expect(useCachedFlag(KEY).flag.value).toBe(false);
