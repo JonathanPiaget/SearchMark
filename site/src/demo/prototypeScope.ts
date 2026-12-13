@@ -125,6 +125,7 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 	const tabElement = (tab: Tab, index: number) => {
 		const tabElement = firstTab.cloneNode() as HTMLElement;
 		tabElement.dataset.active = String(index === active);
+		tabElement.dataset.site = String(tab !== SETTINGS_TAB);
 		tabElement.append(element('span', 'tab-title', tab.title));
 		tabElement.addEventListener('click', () => activate(index));
 		if (index === 0) return tabElement;
@@ -141,6 +142,7 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 	function renderTabs() {
 		strip.replaceChildren(...tabs.map(tabElement));
 		address.textContent = currentTab().url;
+		address.dataset.site = String(currentTab() !== SETTINGS_TAB);
 		tabPage.hidden = active === 0;
 		tabPage.replaceChildren(...(active === 0 ? [] : [pageOf(currentTab())]));
 		void renderBookmarks();
