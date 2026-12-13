@@ -44,7 +44,10 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		<script is:inline>
 			// PROTOTYPE (plan step 10a)
 			(() => {
-				const choices = { design: 'a', scheme: 'auto' };
+				const choices = {
+					design: 'a',
+					scheme: 'auto',
+				};
 				const params = new URLSearchParams(location.search);
 				for (const [name, fallback] of Object.entries(choices)) {
 					const key = `prototype-${name}`;

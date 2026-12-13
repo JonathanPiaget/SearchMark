@@ -466,6 +466,147 @@ html[data-design="c"]:root :is(.points, footer) {
 	}
 }
 
+/* ---------- 3d. PROTOTYPE, scope of the fake browser: decided: bookmarks bar, badge, new tabs ---------- */
+
+.window {
+	position: relative;
+}
+
+.tab-page,
+.tab-page iframe {
+	border: 0;
+	height: 100%;
+	inset: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.tab-page {
+	background: var(--bg);
+}
+
+.badge[hidden] {
+	display: none;
+}
+
+html:root .toolbar {
+	border-bottom: 0;
+	padding-bottom: 4px;
+}
+
+.bookmarks-bar {
+	align-items: center;
+	background: var(--surface);
+	border-bottom: 1px solid var(--line);
+	display: flex;
+	font-size: 0.75rem;
+	gap: 2px;
+	height: 28px;
+	overflow: hidden;
+	padding: 0 8px 4px;
+}
+
+.bookmarks-bar :is(summary, .bookmark) {
+	align-items: center;
+	border-radius: 4px;
+	display: flex;
+	gap: 4px;
+	list-style: none;
+	padding: 3px 6px;
+	white-space: nowrap;
+}
+
+.bookmarks-bar summary {
+	cursor: pointer;
+}
+
+.bookmarks-bar summary::-webkit-details-marker {
+	display: none;
+}
+
+.bookmarks-bar :is(summary:hover, details[open] > summary) {
+	background: var(--surface-2);
+}
+
+.bookmarks-bar details > ul {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+	margin-top: 2px;
+	max-width: 18rem;
+	min-width: 12rem;
+	padding: 4px;
+	position: absolute;
+	z-index: 2;
+}
+
+.bookmarks-bar ul {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 12px;
+}
+
+.bookmarks-bar li > span {
+	border-radius: 3px;
+	display: block;
+	overflow: hidden;
+	padding: 3px 6px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bookmarks-bar .folder-name {
+	color: var(--dim);
+}
+
+.bookmarks-bar .is-new {
+	background: var(--highlight);
+	color: #1c1206;
+}
+
+.extension {
+	position: relative;
+}
+
+.badge {
+	background: #7f45e5;
+	border-radius: 3px;
+	bottom: 0;
+	color: #fff;
+	font-size: 9px;
+	font-weight: 700;
+	line-height: 1;
+	padding: 1px 3px;
+	position: absolute;
+	right: 0;
+}
+
+html:root .tab {
+	display: flex;
+	gap: 6px;
+	min-width: 0;
+}
+
+.tab-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+html:root .tab {
+	cursor: pointer;
+}
+
+html:root .tab[data-active="false"] {
+	background: transparent;
+	color: var(--dim);
+}
+
+.tab button {
+	all: unset;
+	cursor: pointer;
+}
+
 /* PROTOTYPE tool: ?scheme=light|dark forces the theme until step 5 adds the real switch */
 
 html[data-scheme="light"] {

@@ -1,4 +1,5 @@
 import { createInMemoryBrowser } from './inMemoryBrowser';
+import { startPrototypeScope } from './prototypeScope';
 
 type PopupWindow = Window & typeof globalThis;
 
@@ -8,7 +9,10 @@ const POPUP_URL = `${POPUP_PATH}/popup.html`;
 const POPUP_SPACE = 450 + 2 * 8;
 const NOTIFICATION_MS = 4000;
 
-const need = <T extends HTMLElement>(root: ParentNode, selector: string): T => {
+export const need = <T extends HTMLElement>(
+	root: ParentNode,
+	selector: string,
+): T => {
 	const element = root.querySelector<T>(selector);
 	if (!element) throw new Error(`No ${selector} in the fake browser`);
 	return element;
@@ -137,5 +141,7 @@ export function startFakeBrowser(root: HTMLElement) {
 
 	forgetPopupCache();
 	applyPrototypeScheme();
+	// PROTOTYPE (plan step 3d)
+	startPrototypeScope({ root, frame, icon, demo, close });
 	loadPopup();
 }
