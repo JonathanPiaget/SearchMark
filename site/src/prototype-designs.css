@@ -109,8 +109,10 @@ html[data-design] .stores a {
 	transition: translate 150ms;
 }
 
-html[data-design] .stores a:hover {
-	translate: 0 -2px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	html[data-design] .stores a:hover {
+		translate: 0 -2px;
+	}
 }
 
 html[data-design] .points {
@@ -670,4 +672,63 @@ html[data-design="c"]:root .points h2 {
 
 html[data-design="c"]:root .points h2::before {
 	content: none;
+}
+
+/* ---------- 3f. Store buttons and footer, decided: buttons that follow the theme, a footer in two groups ----------
+   The buttons reuse the badges' logo and lettering (site/src/prototype-stores/), recoloured by the theme. */
+
+html[data-design="c"]:root .stores .drawn {
+	background: light-dark(#ffffff, #222222);
+	border: 1px solid light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 16%));
+	border-radius: 8px;
+	box-sizing: border-box;
+	display: block;
+	height: 60px;
+	overflow: hidden;
+	position: relative;
+	width: 201px;
+}
+
+html[data-design="c"]:root .stores .drawn img {
+	height: 100%;
+	left: -1px;
+	position: absolute;
+	top: -1px;
+	width: auto;
+}
+
+html[data-design="c"]:root .stores .drawn::after {
+	background: light-dark(#5f6368, #c7c7c7);
+	content: "";
+	inset: -1px;
+	mask: var(--lettering) left / auto 100% no-repeat;
+	position: absolute;
+}
+
+html[data-design="c"]:root footer {
+	padding-top: var(--space-1);
+	row-gap: 0;
+}
+
+html[data-design="c"]:root footer a {
+	padding-block: 0.75rem;
+}
+
+html[data-design="c"]:root footer > a:first-child {
+	margin-right: auto;
+}
+
+html[data-design="c"]:root .theme-switch {
+	margin-left: 0;
+}
+
+@media (width < 30rem) {
+	html[data-design="c"]:root footer {
+		align-items: start;
+		flex-direction: column;
+	}
+
+	html[data-design="c"]:root .theme-switch {
+		margin-top: var(--space-1);
+	}
 }
