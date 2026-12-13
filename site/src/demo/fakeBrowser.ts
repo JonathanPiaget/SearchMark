@@ -70,6 +70,15 @@ export function startFakeBrowser(root: HTMLElement) {
 		root.style.setProperty('--popup-scale', String(scale));
 	};
 
+	// a real popup is as tall as its document; the stylesheet caps it as the browser does
+	const followPopupHeight = (popup: Window & typeof globalThis) => {
+		if (popup !== frame.contentWindow) return;
+		const page = popup.document.documentElement;
+		new popup.ResizeObserver(() => {
+			frame.style.height = `${page.offsetHeight}px`;
+		}).observe(page);
+	};
+
 	const demo = createInMemoryBrowser({
 		language: document.documentElement.lang,
 		popupPath: POPUP_PATH,
@@ -79,7 +88,11 @@ export function startFakeBrowser(root: HTMLElement) {
 	});
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
 	// the popup document reaches it through `parent.searchmarkDemo`
-	Object.assign(window, { searchmarkDemo: { attach: demo.attach } });
+	const attach = (popup: Window & typeof globalThis) => {
+		followPopupHeight(popup);
+		demo.attach(popup);
+	};
+	Object.assign(window, { searchmarkDemo: { attach } });
 
 	const reset = () => {
 		demo.reset();
