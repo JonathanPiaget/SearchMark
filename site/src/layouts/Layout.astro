@@ -71,7 +71,8 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 				))
 			}
 		</footer>
-		<nav class="prototype-bar" aria-label="Prototype">
+		<details class="prototype-bar" open>
+			<summary>Prototype</summary>
 			<div>
 				<span>Thème</span>
 				<a href="?scheme=auto">Système</a>
@@ -85,7 +86,7 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 				<a href="?design=c">C · Split</a>
 				<a href="?design=none">Before</a>
 			</div>
-		</nav>
+		</details>
 		<script is:inline>
 			// PROTOTYPE (plan step 3b)
 			for (const link of document.querySelectorAll('.prototype-bar a')) {
