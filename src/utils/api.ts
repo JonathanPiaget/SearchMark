@@ -33,11 +33,13 @@ export const callApi = async <T>(
 	method: 'GET' | 'POST',
 	path: string,
 	payload?: unknown,
+	extraHeaders: Record<string, string> = {},
 ): Promise<T> => {
 	const apiKey = await apiKeyItem.getValue();
 	const response = await fetch(`${API_URL}${path}`, {
 		method,
 		headers: {
+			...extraHeaders,
 			...(apiKey && { Authorization: `Bearer ${apiKey}` }),
 			...(payload !== undefined && { 'Content-Type': 'application/json' }),
 		},

@@ -45,6 +45,22 @@ describe('callApi', () => {
 		);
 	});
 
+	it('adds the extra headers to its own', async () => {
+		const fetchMock = answer(202);
+
+		await callApi('POST', '/auth/signup', {}, { 'Accept-Language': 'fr' });
+
+		expect(fetchMock.mock.calls[0]).toMatchObject([
+			expect.any(String),
+			{
+				headers: {
+					'Accept-Language': 'fr',
+					'Content-Type': 'application/json',
+				},
+			},
+		]);
+	});
+
 	it('throws an ApiError carrying the status and the detail', async () => {
 		answer(402, '{"detail":"No credits left"}');
 

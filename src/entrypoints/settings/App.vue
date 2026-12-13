@@ -135,6 +135,10 @@
             class="toggle-checkbox"
           >
         </div>
+
+        <div v-if="aiRecommendation" class="setting-item">
+          <SignupForm />
+        </div>
       </section>
 
       <section class="settings-section support-section">
@@ -203,6 +207,7 @@ import {
 import { STRIP_TRACKING_PARAMS_KEY } from '@/utils/trackingParams';
 import IconChevronDown from '~icons/lucide/chevron-down';
 import IconStar from '~icons/lucide/star';
+import SignupForm from './SignupForm.vue';
 
 const STORE_URLS = {
 	firefox: 'https://addons.mozilla.org/en-US/firefox/addon/searchmark/',
