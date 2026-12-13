@@ -103,6 +103,12 @@ export function startFakeBrowser(root: HTMLElement) {
 		onNotify: notification.show,
 		onClose: close,
 	});
+	// PROTOTYPE (plan step 3b): the ?scheme= switch also sets the popup's theme
+	const applyPrototypeScheme = () => {
+		const { scheme } = document.documentElement.dataset;
+		if (scheme === 'light' || scheme === 'dark')
+			demo.browser.storage.local.set({ searchmark_theme: scheme });
+	};
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: PopupWindow) => {
 		demo.attach(popup);
@@ -113,6 +119,7 @@ export function startFakeBrowser(root: HTMLElement) {
 	const reset = () => {
 		demo.reset();
 		forgetPopupCache();
+		applyPrototypeScheme();
 		notification.clear();
 		open();
 	};
@@ -129,5 +136,6 @@ export function startFakeBrowser(root: HTMLElement) {
 	new ResizeObserver(fitPopup).observe(need(root, '.toolbar'));
 
 	forgetPopupCache();
+	applyPrototypeScheme();
 	loadPopup();
 }

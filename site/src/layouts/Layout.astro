@@ -44,12 +44,15 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		<script is:inline>
 			// PROTOTYPE (plan step 10a)
 			(() => {
-				const design =
-					new URLSearchParams(location.search).get('design') ??
-					sessionStorage.getItem('prototype-design') ??
-					'a';
-				sessionStorage.setItem('prototype-design', design);
-				if (design !== 'none') document.documentElement.dataset.design = design;
+				const choices = { design: 'a', scheme: 'auto' };
+				const params = new URLSearchParams(location.search);
+				for (const [name, fallback] of Object.entries(choices)) {
+					const key = `prototype-${name}`;
+					const value = params.get(name) ?? sessionStorage.getItem(key) ?? fallback;
+					sessionStorage.setItem(key, value);
+					if (name !== 'design' || value !== 'none')
+						document.documentElement.dataset[name] = value;
+				}
 			})();
 		</script>
 	</head>
@@ -69,11 +72,28 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 			}
 		</footer>
 		<nav class="prototype-bar" aria-label="Prototype">
-			<a href="?design=a" data-design="a">A · Stage</a>
-			<a href="?design=b" data-design="b">B · Editorial</a>
-			<a href="?design=c" data-design="c">C · Split</a>
-			<a href="?design=none">Before</a>
+			<div>
+				<span>Thème</span>
+				<a href="?scheme=auto">Système</a>
+				<a href="?scheme=light">Clair</a>
+				<a href="?scheme=dark">Sombre</a>
+			</div>
+			<div>
+				<span>Design</span>
+				<a href="?design=a">A · Stage</a>
+				<a href="?design=b">B · Editorial</a>
+				<a href="?design=c">C · Split</a>
+				<a href="?design=none">Before</a>
+			</div>
 		</nav>
+		<script is:inline>
+			// PROTOTYPE (plan step 3b)
+			for (const link of document.querySelectorAll('.prototype-bar a')) {
+				const [name, value] = link.getAttribute('href').slice(1).split('=');
+				if (document.documentElement.dataset[name] === value)
+					link.setAttribute('aria-current', 'true');
+			}
+		</script>
 	</body>
 </html>
 
