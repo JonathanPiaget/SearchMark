@@ -109,15 +109,17 @@ artificialIntelligence: Intelligence artificielle
 aiRecommendation: Recommandation IA (bêta)
 aiRecommendationDescription: Afficher dans la vue d'enregistrement un bouton qui demande à une IA de proposer un dossier pour la page en cours
 signupTitle: Créer un compte
-signupDescription: Saisissez votre adresse e-mail, nous vous envoyons un lien qui vous donne votre clé d'API.
+signupDescription: La recommandation IA (bêta) propose un dossier pour la page que vous enregistrez. Saisissez votre adresse e-mail, nous vous envoyons un lien qui vous donne votre clé d'API.
 signupConsent: L'inscription envoie votre adresse e-mail à SearchMark. Chaque recommandation envoie ensuite l'URL de l'onglet en cours et le nom de tous vos dossiers de favoris.
 privacyPolicy: Politique de confidentialité
 signupEmailPlaceholder: vous@exemple.ch
 signupSubmit: Envoyer le lien
-signupSent: "Consultez votre boîte de réception : le lien de l'e-mail est valable 15 minutes."
+signupSentTitle: E-mail en route !
+signupSentHint: Ouvrez le lien envoyé à cette adresse. Il est valable 15 minutes.
+signupOtherAddress: Utiliser une autre adresse
 signupInvalidEmail: Cette adresse e-mail n'est pas valide.
 signupTooManyAttempts: Trop de tentatives. Réessayez dans quelques minutes.
-signupFailed: L'inscription n'a pas pu être envoyée. Réessayez plus tard.
+signupFailed: SearchMark est injoignable. Si vous venez d'essayer plusieurs fois, patientez quelques minutes.
 clearSelection: Effacer la sélection
 clearScope: Retirer le dossier
 shortcutsTitle: Raccourcis clavier

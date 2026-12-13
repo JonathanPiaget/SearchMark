@@ -40,6 +40,7 @@
 	--error-bg: #fef2f2;
 	--error-text: #dc2626;
 	--error-border: #fecaca;
+	--success: oklch(0.55 0.15 158);
 	--warning-bg: #fffbeb;
 	--warning-text: #b45309;
 	--warning-border: #fde68a;
@@ -64,6 +65,7 @@ html[data-theme="dark"] {
 	--error-bg: #3d1f1f;
 	--error-text: #ff6b6b;
 	--error-border: #5a2f2f;
+	--success: oklch(0.8 0.17 158);
 	--warning-bg: #3a2a12;
 	--warning-text: #fbbf24;
 	--warning-border: #5c4318;

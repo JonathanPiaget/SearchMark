@@ -61,7 +61,7 @@ interface ChromeRuntime {
 declare const chrome: {
 	bookmarks: ChromeBookmarks;
 	tabs: ChromeTabs;
-	storage: { local: ChromeStorageArea };
+	storage: { local: ChromeStorageArea; sync: ChromeStorageArea };
 	action: ChromeAction;
 	permissions: ChromePermissions;
 	runtime: ChromeRuntime;

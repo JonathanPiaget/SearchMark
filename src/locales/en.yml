@@ -107,15 +107,17 @@ artificialIntelligence: Artificial intelligence
 aiRecommendation: AI recommendation (beta)
 aiRecommendationDescription: Show a button in the save view that asks an AI to suggest a folder for the current page
 signupTitle: Create an account
-signupDescription: Enter your email address and we send you a link that gives you your API key.
+signupDescription: AI recommendation (beta) suggests a folder for the page you are saving. Enter your email address and we send you a link that gives you your API key.
 signupConsent: Signing up sends your email address to SearchMark. Each recommendation then sends the URL of the current tab and the names of all your bookmark folders.
 privacyPolicy: Privacy policy
 signupEmailPlaceholder: you@example.com
 signupSubmit: Email me the link
-signupSent: "Check your inbox: the link in the email is valid for 15 minutes."
+signupSentTitle: Email on its way!
+signupSentHint: Open the link we sent to this address. It is valid for 15 minutes.
+signupOtherAddress: Use another address
 signupInvalidEmail: This email address is not valid.
 signupTooManyAttempts: Too many attempts. Try again in a few minutes.
-signupFailed: The signup could not be sent. Try again later.
+signupFailed: SearchMark could not be reached. If you have just tried several times, wait a few minutes.
 clearSelection: Clear selection
 clearScope: Clear folder
 shortcutsTitle: Keyboard shortcuts

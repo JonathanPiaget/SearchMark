@@ -26,8 +26,7 @@ test('signing up in French sends the email and says to check the inbox', async (
 	await expect(settings.locator('html')).toHaveAttribute('lang', 'fr');
 	const requests = await openSignupForm(settings, 202);
 
-	await expect(settings.locator('.signup-form')).toHaveCount(0);
-	await settings.getByLabel('Recommandation IA (bêta)').check();
+	await expect(settings.getByLabel('Recommandation IA (bêta)')).toHaveCount(0);
 	await expect(
 		settings.getByRole('link', { name: 'Politique de confidentialité' }),
 	).toHaveAttribute('href', 'https://searchmark.ch/fr/privacy/');
@@ -36,7 +35,7 @@ test('signing up in French sends the email and says to check the inbox', async (
 	await settings.getByRole('button', { name: 'Envoyer le lien' }).click();
 
 	await expect(settings.getByRole('status')).toContainText(
-		"le lien de l'e-mail est valable 15 minutes",
+		'E-mail en route !a@b.ch',
 	);
 	expect(requests).toEqual([{ language: 'fr', body: { email: 'a@b.ch' } }]);
 });
@@ -48,7 +47,6 @@ test('a rate-limited signup says to try again later', async ({
 	const settings = await openSettings(context, extensionId);
 	await openSignupForm(settings, 429);
 
-	await settings.getByLabel('AI recommendation (beta)').check();
 	await settings.getByLabel('Create an account').fill('a@b.ch');
 	await settings.getByRole('button', { name: 'Email me the link' }).click();
 

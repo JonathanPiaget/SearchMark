@@ -123,7 +123,7 @@
       <section class="settings-section">
         <h2>{{ i18n.t('artificialIntelligence') }}</h2>
 
-        <div class="setting-item">
+        <div v-if="hasApiKey" class="setting-item">
           <div class="setting-info">
             <label for="ai-recommendation-toggle" class="setting-label">{{ i18n.t('aiRecommendation') }}</label>
             <p class="setting-description">{{ i18n.t('aiRecommendationDescription') }}</p>
@@ -136,7 +136,7 @@
           >
         </div>
 
-        <div v-if="aiRecommendation" class="setting-item">
+        <div v-else class="setting-item">
           <SignupForm />
         </div>
       </section>
@@ -198,6 +198,7 @@ import type { BookmarkFolder } from '@/composables/useFolderTree';
 import type { Theme } from '@/composables/useTheme';
 import { useTheme } from '@/composables/useTheme';
 import FolderSelector from '@/entrypoints/popup/components/FolderSelector.vue';
+import { apiKeyItem } from '@/utils/api';
 import { i18n, type Language, languageItem } from '@/utils/i18n';
 import {
 	getSeeLaterFolderId,
@@ -223,6 +224,7 @@ const notificationsEnabled = ref(false);
 const { flag: stripTrackingParams, load: loadStripTrackingParams } =
 	useCachedFlag(STRIP_TRACKING_PARAMS_KEY);
 const { flag: fuzzySearch, load: loadFuzzySearch } = useFuzzyFlag();
+const hasApiKey = ref(false);
 const { flag: aiRecommendation, load: loadAiRecommendation } =
 	useAiRecommendationFlag();
 
@@ -263,6 +265,7 @@ onMounted(async () => {
 	await loadStripTrackingParams();
 	await loadFuzzySearch();
 	await loadAiRecommendation();
+	hasApiKey.value = (await apiKeyItem.getValue()) !== null;
 	notificationsEnabled.value = await browser.permissions.contains({
 		permissions: ['notifications'],
 	});
@@ -272,7 +275,14 @@ const unwatchSeeLaterFolder = watchSeeLaterFolderId((id) => {
 	selectedFolderId.value = id ?? '';
 });
 
-onUnmounted(unwatchSeeLaterFolder);
+const unwatchApiKey = apiKeyItem.watch((key) => {
+	hasApiKey.value = key !== null;
+});
+
+onUnmounted(() => {
+	unwatchSeeLaterFolder();
+	unwatchApiKey();
+});
 
 const handleUseDefaultFolder = async () => {
 	selectedFolderId.value = '';
