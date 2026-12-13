@@ -4,6 +4,7 @@ export default {
 	languageName: 'Français',
 	title: 'SearchMark',
 	privacy: 'Politique de confidentialité',
+	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
 		'Donnez un coup de fouet aux favoris natifs de votre navigateur : recherche floue rapide, tout au clavier, aucune donnée collectée.',
 	home: {

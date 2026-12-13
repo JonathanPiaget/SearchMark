@@ -12,7 +12,7 @@ type BookmarkNode = {
 	children?: BookmarkNode[];
 };
 type NewBookmark = { parentId?: string; title?: string; url?: string };
-type StorageChanges = Record<
+export type StorageChanges = Record<
 	string,
 	{ oldValue?: unknown; newValue?: unknown }
 >;
@@ -24,6 +24,8 @@ type Options = {
 	popupPath: string;
 	onNotify: (message: string) => void;
 	onClose: () => void;
+	/** Outlives the popup's documents, unlike the listeners the popup adds. */
+	onStorageChange?: StorageListener;
 };
 
 // Firefox's own id: the popup looks for it there, and takes the first root on Chrome
@@ -48,6 +50,9 @@ const withoutChildren = ({ children, ...node }: BookmarkNode): BookmarkNode =>
 	node;
 
 const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+const sameJson = (a: unknown, b: unknown) =>
+	JSON.stringify(a) === JSON.stringify(b);
 
 function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	yield node;
@@ -127,16 +132,18 @@ function createBookmarkTree() {
 	return { api, reset };
 }
 
-function createStorageArea() {
+function createStorageArea(onChange?: StorageListener) {
 	let stored: Record<string, unknown> = {};
 	const listeners = new Set<StorageListener>();
 
 	const change = (changes: StorageChanges) => {
+		if (Object.keys(changes).length === 0) return;
 		for (const [key, { newValue }] of Object.entries(changes)) {
 			if (newValue === undefined) delete stored[key];
 			else stored[key] = newValue;
 		}
 		for (const listener of listeners) listener(changes);
+		onChange?.(changes);
 	};
 
 	const pick = (keys: string[]) =>
@@ -152,10 +159,12 @@ function createStorageArea() {
 		set: async (items: Record<string, unknown>) =>
 			change(
 				Object.fromEntries(
-					Object.entries(jsonCopy(items)).map(([key, newValue]) => [
-						key,
-						{ oldValue: stored[key], newValue },
-					]),
+					Object.entries(jsonCopy(items))
+						.filter(([key, newValue]) => !sameJson(stored[key], newValue))
+						.map(([key, newValue]) => [
+							key,
+							{ oldValue: stored[key], newValue },
+						]),
 				),
 			),
 		remove: async (keys: string | string[]) =>
@@ -188,7 +197,7 @@ function createStorageArea() {
  */
 export function createInMemoryBrowser(options: Options) {
 	const bookmarks = createBookmarkTree();
-	const storage = createStorageArea();
+	const storage = createStorageArea(options.onStorageChange);
 
 	const browser = {
 		runtime: {

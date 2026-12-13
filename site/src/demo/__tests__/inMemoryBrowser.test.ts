@@ -131,6 +131,18 @@ describe('storage', () => {
 		expect(await browser.storage.local.get()).toEqual({});
 		expect(listener).toHaveBeenLastCalledWith({ theme: { oldValue: 'dark' } });
 	});
+
+	it('tells no one about a write that changes nothing', async () => {
+		const { browser } = setup();
+		await browser.storage.local.set({ theme: 'dark' });
+		const listener = vi.fn();
+		browser.storage.local.onChanged.addListener(listener);
+
+		await browser.storage.local.set({ theme: 'dark' });
+		await browser.storage.local.remove('missing');
+
+		expect(listener).not.toHaveBeenCalled();
+	});
 });
 
 describe('the popup opened again', () => {

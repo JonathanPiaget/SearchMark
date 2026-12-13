@@ -13,7 +13,6 @@ type Bookmark = {
 	children?: Bookmark[];
 };
 type Tab = { title: string; url: string };
-type IsNew = (node: Bookmark) => boolean;
 type Parts = {
 	root: HTMLElement;
 	frame: HTMLIFrameElement;
@@ -44,24 +43,22 @@ function* walk(node: Bookmark): Generator<Bookmark> {
 	for (const child of node.children ?? []) yield* walk(child);
 }
 
-const folderList = (nodes: Bookmark[], isNew: IsNew) => {
+const folderList = (nodes: Bookmark[]) => {
 	const list = element('ul');
 	for (const node of nodes) {
 		const item = element('li');
 		const name = element('span', node.children ? 'folder-name' : '');
 		name.textContent = node.title || node.url || '';
-		name.classList.toggle('is-new', isNew(node));
 		item.append(name);
-		if (node.children?.length) item.append(folderList(node.children, isNew));
+		if (node.children?.length) item.append(folderList(node.children));
 		list.append(item);
 	}
 	return list;
 };
 
-const barItem = (node: Bookmark, isNew: IsNew) => {
+const barItem = (node: Bookmark) => {
 	if (!node.children) {
 		const bookmark = element('span', 'bookmark', node.title || node.url);
-		bookmark.classList.toggle('is-new', isNew(node));
 		return bookmark;
 	}
 	const folder = element('details');
@@ -69,7 +66,7 @@ const barItem = (node: Bookmark, isNew: IsNew) => {
 	const summary = element('summary');
 	summary.innerHTML = FOLDER_ICON;
 	summary.append(node.title);
-	folder.append(summary, folderList(node.children, isNew));
+	folder.append(summary, folderList(node.children));
 	return folder;
 };
 
@@ -86,23 +83,15 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 
 	let tabs: Tab[] = [SAMPLE_TAB];
 	let active = 0;
-	let seeded = new Set<string>();
 
 	const everyBookmark = async (): Promise<Bookmark[]> =>
 		(await bookmarks.getTree()).flatMap((node) => [...walk(node)]);
 	const currentTab = () => tabs[active] ?? SAMPLE_TAB;
 
-	const rememberSeed = async () => {
-		seeded = new Set((await everyBookmark()).map((node) => node.id));
-	};
-
 	const renderBookmarks = async () => {
 		const all = await everyBookmark();
-		const isNew: IsNew = (node) => !seeded.has(node.id);
 		const toolbar = all.find((node) => node.id === TOOLBAR_ID);
-		bar.replaceChildren(
-			...(toolbar?.children ?? []).map((node) => barItem(node, isNew)),
-		);
+		bar.replaceChildren(...(toolbar?.children ?? []).map(barItem));
 		badge.hidden = !all.some(
 			(node) => node.url && sameUrl(node.url, currentTab().url),
 		);
@@ -179,7 +168,7 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 	const closeOnOutsideClick = (event: MouseEvent) => {
 		const target = event.target as Element;
 		if (!browserWindow.contains(target) || frame.hidden) return;
-		if (target.closest('.extension, .reset, .prototype-bar')) return;
+		if (target.closest('.extension, .reset')) return;
 		const box = frame.getBoundingClientRect();
 		const onPopup =
 			event.clientX >= box.left &&
@@ -234,7 +223,7 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 		reset();
 		tabs = [SAMPLE_TAB];
 		active = 0;
-		void rememberSeed().then(renderTabs);
+		renderTabs();
 	};
 
 	need(root, '.toolbar').after(bar);
@@ -242,5 +231,5 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 	frame.before(tabPage);
 	document.addEventListener('click', closeOnOutsideClick);
 	document.addEventListener('click', closeBarFolders);
-	void rememberSeed().then(renderTabs);
+	renderTabs();
 }

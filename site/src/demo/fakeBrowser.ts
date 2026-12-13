@@ -1,4 +1,6 @@
+import { onPageThemeChange } from '../theme';
 import { createInMemoryBrowser } from './inMemoryBrowser';
+import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
 import { startPrototypeScope } from './prototypeScope';
 
 type PopupWindow = Window & typeof globalThis;
@@ -106,13 +108,9 @@ export function startFakeBrowser(root: HTMLElement) {
 		popupPath: POPUP_PATH,
 		onNotify: notification.show,
 		onClose: close,
+		onStorageChange: followPopupTheme,
 	});
-	// PROTOTYPE (plan step 3b): the ?scheme= switch also sets the popup's theme
-	const applyPrototypeScheme = () => {
-		const { scheme } = document.documentElement.dataset;
-		if (scheme === 'light' || scheme === 'dark')
-			demo.browser.storage.local.set({ searchmark_theme: scheme });
-	};
+	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: PopupWindow) => {
 		demo.attach(popup);
@@ -123,7 +121,7 @@ export function startFakeBrowser(root: HTMLElement) {
 	const reset = () => {
 		demo.reset();
 		forgetPopupCache();
-		applyPrototypeScheme();
+		showPageTheme();
 		notification.clear();
 		open();
 	};
@@ -139,8 +137,9 @@ export function startFakeBrowser(root: HTMLElement) {
 	// the toolbar is as wide as the viewport, and its height does not follow the scale
 	new ResizeObserver(fitPopup).observe(need(root, '.toolbar'));
 
+	onPageThemeChange(showPageTheme);
 	forgetPopupCache();
-	applyPrototypeScheme();
+	showPageTheme();
 	// PROTOTYPE (plan step 3d)
 	startPrototypeScope({ root, frame, icon, demo, close });
 	loadPopup();

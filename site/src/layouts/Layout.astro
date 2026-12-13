@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import icon from '../../../public/icon.svg';
 import '../prototype-designs.css';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
+import { THEMES } from '../theme';
 
 interface Props {
 	title?: string;
@@ -16,13 +17,25 @@ const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
+// the popup's own theme icons (Lucide: monitor, sun, moon)
+const THEME_ICONS = {
+	auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+	light:
+		'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+	dark: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+};
 ---
 
 <!doctype html>
-<html lang={language}>
+<html lang={language} data-design="c">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			document.querySelector('meta[name="color-scheme"]').content =
+				localStorage.getItem('theme') ?? 'light dark';
+		</script>
 		<meta name="description" content={strings.description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
@@ -42,20 +55,15 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		/>
 		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
 		<script is:inline>
-			// PROTOTYPE (plan step 10a)
+			// PROTOTYPE (plan step 5): three looks of the theme switch, ?control=icons|text|corner
 			(() => {
-				const choices = {
-					design: 'a',
-					scheme: 'auto',
-				};
-				const params = new URLSearchParams(location.search);
-				for (const [name, fallback] of Object.entries(choices)) {
-					const key = `prototype-${name}`;
-					const value = params.get(name) ?? sessionStorage.getItem(key) ?? fallback;
-					sessionStorage.setItem(key, value);
-					if (name !== 'design' || value !== 'none')
-						document.documentElement.dataset[name] = value;
-				}
+				const key = 'prototype-control';
+				const control =
+					new URLSearchParams(location.search).get('control') ??
+					sessionStorage.getItem(key) ??
+					'icons';
+				sessionStorage.setItem(key, control);
+				document.documentElement.dataset.control = control;
 			})();
 		</script>
 	</head>
@@ -73,30 +81,67 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 					</a>
 				))
 			}
+			<fieldset class="theme-switch">
+				<legend>{strings.theme.label}</legend>
+				{
+					THEMES.map((theme) => (
+						<label title={strings.theme[theme]}>
+							<input
+								type="radio"
+								name="theme"
+								value={theme}
+								checked={theme === 'auto'}
+								autocomplete="off"
+							/>
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								aria-hidden="true"
+								set:html={THEME_ICONS[theme]}
+							/>
+							<span>{strings.theme[theme]}</span>
+						</label>
+					))
+				}
+			</fieldset>
+			<script is:inline>
+				// before the first paint, as the script in the head
+				(() => {
+					const theme = localStorage.getItem('theme') ?? 'auto';
+					const option = document.querySelector(`.theme-switch [value="${theme}"]`);
+					if (option) option.checked = true;
+				})();
+			</script>
 		</footer>
-		<details class="prototype-bar" open>
-			<summary>Prototype</summary>
-			<div>
-				<span>Thème</span>
-				<a href="?scheme=auto">Système</a>
-				<a href="?scheme=light">Clair</a>
-				<a href="?scheme=dark">Sombre</a>
-			</div>
-			<div>
-				<span>Design</span>
-				<a href="?design=a">A · Stage</a>
-				<a href="?design=b">B · Editorial</a>
-				<a href="?design=c">C · Split</a>
-				<a href="?design=none">Before</a>
-			</div>
-		</details>
-		<script is:inline>
-			// PROTOTYPE (plan step 3b)
-			for (const link of document.querySelectorAll('.prototype-bar a')) {
-				const [name, value] = link.getAttribute('href').slice(1).split('=');
-				if (document.documentElement.dataset[name] === value)
-					link.setAttribute('aria-current', 'true');
-			}
+		<script>
+			import {
+				onPageThemeChange,
+				pageTheme,
+				setPageTheme,
+				THEME_STORAGE_KEY,
+				toTheme,
+			} from '../theme';
+
+			const control = document.querySelector<HTMLElement>('.theme-switch');
+			if (!control) throw new Error('No theme switch on the page');
+
+			const showTheme = () => {
+				const option = control.querySelector<HTMLInputElement>(
+					`[value="${pageTheme()}"]`,
+				);
+				if (option) option.checked = true;
+			};
+
+			control.addEventListener('change', (event) =>
+				setPageTheme(toTheme((event.target as HTMLInputElement).value)),
+			);
+			onPageThemeChange(showTheme);
+			// the theme was changed in another tab
+			window.addEventListener('storage', (event) => {
+				if (event.key === THEME_STORAGE_KEY) setPageTheme(toTheme(event.newValue));
+			});
+			showTheme();
 		</script>
 	</body>
 </html>
@@ -106,6 +151,14 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 		color-scheme: light dark;
 		font-family: system-ui, sans-serif;
 		line-height: 1.5;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
 	}
 
 	body {

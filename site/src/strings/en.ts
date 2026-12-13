@@ -2,6 +2,7 @@ export default {
 	languageName: 'English',
 	title: 'SearchMark',
 	privacy: 'Privacy policy',
+	theme: { label: 'Theme', auto: 'System', light: 'Light', dark: 'Dark' },
 	description:
 		"Supercharge your browser's native bookmarks: fast fuzzy search, keyboard-first workflow, zero data collection.",
 	home: {
