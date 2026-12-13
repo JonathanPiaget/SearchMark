@@ -4,8 +4,8 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "astro dev",
-		"build": "astro build"
+		"dev": "node copy-popup.mjs && astro dev",
+		"build": "node copy-popup.mjs && astro build"
 	},
 	"dependencies": {
 		"astro": "^7.4.0"

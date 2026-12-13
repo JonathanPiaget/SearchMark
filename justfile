@@ -9,8 +9,9 @@
 @chrome port="3000":
     pnpm run dev --port {{port}}
 
-# Run the public site's development server
+# Run the public site's development server (builds the extension first: the demo embeds its popup)
 @site:
+    pnpm run build
     pnpm --filter site dev
 
 # Run tests

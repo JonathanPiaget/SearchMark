@@ -1,0 +1,579 @@
+/* PROTOTYPE (plan step 10a): the design kept from the three prototypes, C.
+   Throwaway: it moves into the layout and the components, then this file is deleted. */
+
+/* ---------- shared: the popup's own palette, so the page and the demo agree ---------- */
+
+html[data-design] {
+	--bg: light-dark(#faf9fc, #18161e);
+	--surface: light-dark(#ffffff, #211e29);
+	--surface-2: light-dark(#f3f1f8, #2a2633);
+	--text: light-dark(#1d1a25, #eceaf2);
+	--dim: light-dark(#6c6678, #a29db0);
+	--line: light-dark(rgb(25 18 45 / 12%), rgb(255 255 255 / 12%));
+	--line-strong: light-dark(rgb(25 18 45 / 22%), rgb(255 255 255 / 22%));
+	--accent: light-dark(oklch(0.5 0.2 295), oklch(0.76 0.13 295));
+	--highlight: #f3c44c;
+	--shadow: 0 24px 60px -20px light-dark(rgb(40 25 80 / 30%), rgb(0 0 0 / 70%));
+	--radius: 12px;
+	background: var(--bg);
+	color: var(--text);
+}
+
+html[data-design] body {
+	padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+}
+
+html[data-design] h1 {
+	font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+	margin: 0;
+	text-wrap: balance;
+}
+
+html[data-design] h1 + p {
+	color: var(--dim);
+	font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+	margin: 1.25rem 0 2.5rem;
+	text-wrap: pretty;
+}
+
+html[data-design] a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+}
+
+html[data-design] :focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+html[data-design] .window {
+	background: var(--surface);
+	border-color: var(--line-strong);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+html[data-design] .tab-strip,
+html[data-design] .address,
+html[data-design] .extension:hover,
+html[data-design] .extension[aria-expanded="true"] {
+	background: var(--surface-2);
+}
+
+html[data-design] .tab,
+html[data-design] .toolbar,
+html[data-design] .notification {
+	background: var(--surface);
+}
+
+html[data-design] .toolbar,
+html[data-design] .notification,
+html[data-design] iframe {
+	border-color: var(--line);
+}
+
+html[data-design] .address {
+	color: var(--dim);
+}
+
+html[data-design] .viewport {
+	background: var(--bg);
+}
+
+html[data-design] .reset {
+	background: none;
+	border: 0;
+	color: var(--dim);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875rem;
+	margin-top: 0.75rem;
+	padding: 0.5rem 0;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+html[data-design] .reset:hover {
+	color: var(--text);
+}
+
+html[data-design] .stores {
+	margin: 2.5rem 0 0;
+}
+
+html[data-design] .stores a {
+	border-radius: 8px;
+	display: flex;
+	transition: translate 150ms;
+}
+
+html[data-design] .stores a:hover {
+	translate: 0 -2px;
+}
+
+html[data-design] .points {
+	margin: clamp(3rem, 8vw, 6rem) 0 0;
+}
+
+html[data-design] .points h2 {
+	margin: 0 0 0.5rem;
+}
+
+html[data-design] .points p {
+	color: var(--dim);
+	margin: 0;
+}
+
+html[data-design] footer {
+	border-top: 1px solid var(--line);
+	font-size: 0.9375rem;
+	margin-top: clamp(3rem, 8vw, 6rem);
+	padding-top: 1.5rem;
+}
+
+/* ---------- C. Split: the demo beside the text on wide screens, monospace labels ---------- */
+
+html[data-design="c"] {
+	--radius: 8px;
+}
+
+html[data-design="c"] body {
+	max-width: 78rem;
+}
+
+html[data-design="c"] h1 {
+	font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+	font-weight: 700;
+}
+
+html[data-design="c"] .points {
+	counter-reset: point;
+	grid-template-columns: 1fr;
+}
+
+html[data-design="c"] .points li {
+	border-left: 1px solid var(--line-strong);
+	counter-increment: point;
+	padding-left: 1.25rem;
+}
+
+html[data-design="c"] .points h2 {
+	font-family: var(--mono);
+	font-size: 1rem;
+}
+
+html[data-design="c"] .points h2::before {
+	color: var(--accent);
+	content: counter(point, decimal-leading-zero) " ";
+}
+
+html[data-design="c"] .reset,
+html[data-design="c"] footer {
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+}
+
+/* ---------- 3a. Typography, decided: Atkinson Hyperlegible Next and Mono, self-hosted ----------
+   :root raises the specificity above Astro's scoped rules (audit, finding 8). */
+
+@font-face {
+	font-display: swap;
+	font-family: "Atkinson Hyperlegible Next";
+	font-weight: 200 800;
+	src: url("./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-display: swap;
+	font-family: "Atkinson Hyperlegible Mono";
+	font-weight: 200 800;
+	src: url("./fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2")
+		format("woff2");
+}
+
+html[data-design="c"] {
+	--size-display: clamp(2.25rem, 4.2vw, 3.25rem);
+	--size-lead: clamp(1.125rem, 1.6vw, 1.25rem);
+	--size-body: 1rem;
+	--size-small: 0.875rem;
+	--sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+	--mono:
+		"Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+	font-family: var(--sans);
+	font-size: var(--size-body);
+}
+
+html[data-design="c"]:root h1 {
+	font-size: var(--size-display);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+html[data-design="c"]:root h1 + p {
+	color: var(--text);
+	font-size: var(--size-lead);
+	max-width: 34rem;
+}
+
+html[data-design="c"]:root .points h2 {
+	font-size: var(--size-body);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+html[data-design="c"]:root .points h2::before {
+	font-variant-numeric: tabular-nums;
+}
+
+html[data-design="c"]:root .points p {
+	max-width: 32rem;
+	text-wrap: pretty;
+}
+
+html[data-design="c"]:root .reset,
+html[data-design="c"]:root footer {
+	font-size: var(--size-small);
+}
+
+/* ---------- 3b. Colour, decided: neutral greys, violet on the focus ring only, yellow numbers and selection ----------
+   The page gets its own tokens so the fake browser keeps the popup's palette (its look is step 3d). */
+
+html[data-design="c"] {
+	--page: light-dark(#fafafa, #161616);
+	--ink: light-dark(#1a1a1a, #ededed);
+	--ink-dim: light-dark(#666666, #a3a3a3);
+	--highlight-ink: #1c1206;
+	background: var(--page);
+	color: var(--ink);
+}
+
+html[data-design="c"] .window {
+	color: var(--text);
+}
+
+html[data-design="c"]:root :is(.points p, .reset) {
+	color: var(--ink-dim);
+}
+
+html[data-design="c"]:root :is(main, footer) :is(a, .reset:hover) {
+	color: var(--ink);
+}
+
+html[data-design="c"]:root .points h2::before {
+	background: var(--highlight);
+	border-radius: 3px;
+	color: var(--highlight-ink);
+	content: counter(point, decimal-leading-zero);
+	margin-right: 0.5em;
+	padding: 0 0.3em;
+}
+
+html[data-design="c"] ::selection {
+	background: var(--highlight);
+	color: var(--highlight-ink);
+}
+
+/* ---------- 3c. Density and spacing, decided: one scale, a centred column of 45rem, two columns from 76rem ---------- */
+
+html[data-design="c"] {
+	--space-1: 0.5rem;
+	--space-2: 1rem;
+	--space-3: 1.5rem;
+	--space-4: 2rem;
+	--space-5: 3rem;
+	--space-6: 4rem;
+	--space-7: 6rem;
+	--gap-title: var(--space-3);
+	--gap-block: var(--space-5);
+	--gap-section: var(--space-6);
+}
+
+html[data-design="c"]:root body:has(.fake-browser) {
+	max-width: 45rem;
+}
+
+html[data-design="c"]:root h1 + p {
+	margin: var(--gap-title) 0 var(--gap-block);
+}
+
+html[data-design="c"]:root .stores {
+	margin-top: var(--gap-block);
+}
+
+html[data-design="c"]:root :is(.points, footer) {
+	margin-top: var(--gap-section);
+}
+
+@media (width >= 76rem) {
+	html[data-design="c"]:root body:has(.fake-browser) {
+		max-width: 84rem;
+		padding-top: var(--space-6);
+	}
+
+	html[data-design="c"]:root main:has(.fake-browser) {
+		align-items: start;
+		column-gap: var(--space-4);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(40rem, 50vw, 45rem);
+		grid-template-rows: repeat(3, auto) 1fr;
+	}
+
+	html[data-design="c"]:root
+		main:has(.fake-browser)
+		> :where(:not(.fake-browser)) {
+		grid-column: 1;
+	}
+
+	html[data-design="c"]:root .fake-browser {
+		grid-column: 2;
+		grid-row: 1 / span 4;
+	}
+
+	html[data-design="c"]:root .stores {
+		margin-top: 0;
+	}
+}
+
+@media (width >= 76rem) and (height >= 54rem) {
+	html[data-design="c"]:root .fake-browser {
+		position: sticky;
+		top: var(--space-6);
+	}
+}
+
+/* ---------- 3d. PROTOTYPE, scope of the fake browser: decided: bookmarks bar, badge, new tabs ---------- */
+
+.window {
+	position: relative;
+}
+
+.tab-page,
+.tab-page iframe {
+	border: 0;
+	height: 100%;
+	inset: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.tab-page {
+	background: var(--bg);
+}
+
+.badge[hidden] {
+	display: none;
+}
+
+html:root .toolbar {
+	border-bottom: 0;
+	padding-bottom: 4px;
+}
+
+.bookmarks-bar {
+	align-items: center;
+	background: var(--surface);
+	border-bottom: 1px solid var(--line);
+	display: flex;
+	font-size: 0.75rem;
+	gap: 2px;
+	height: 28px;
+	overflow: hidden;
+	padding: 0 8px 4px;
+}
+
+.bookmarks-bar :is(summary, .bookmark) {
+	align-items: center;
+	border-radius: 4px;
+	display: flex;
+	gap: 4px;
+	list-style: none;
+	padding: 3px 6px;
+	white-space: nowrap;
+}
+
+.bookmarks-bar summary {
+	cursor: pointer;
+}
+
+.bookmarks-bar summary::-webkit-details-marker {
+	display: none;
+}
+
+.bookmarks-bar :is(summary:hover, details[open] > summary) {
+	background: var(--surface-2);
+}
+
+.bookmarks-bar details > ul {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+	margin-top: 2px;
+	max-width: 18rem;
+	min-width: 12rem;
+	padding: 4px;
+	position: absolute;
+	z-index: 2;
+}
+
+.bookmarks-bar ul {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 12px;
+}
+
+.bookmarks-bar li > span {
+	border-radius: 3px;
+	display: block;
+	overflow: hidden;
+	padding: 3px 6px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bookmarks-bar .folder-name {
+	color: var(--dim);
+}
+
+.extension {
+	position: relative;
+}
+
+.bookmarks-bar .bookmark {
+	display: block;
+	max-width: 10rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.extension:is(:hover, [aria-expanded="true"]) {
+	--behind-badge: var(--surface-2);
+}
+
+.badge {
+	background: #7f45e5;
+	border-radius: 4px;
+	bottom: -2px;
+	box-shadow: 0 0 0 1.5px var(--behind-badge, var(--surface));
+	color: #fff;
+	font-size: 8px;
+	font-weight: 700;
+	line-height: 1;
+	padding: 1px 2.5px;
+	position: absolute;
+	right: -3px;
+}
+
+html:root .tab {
+	display: flex;
+	gap: 6px;
+	min-width: 0;
+}
+
+.tab-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+html:root .tab {
+	cursor: pointer;
+}
+
+html:root .tab[data-active="false"] {
+	background: transparent;
+	color: var(--dim);
+}
+
+.tab button {
+	all: unset;
+	cursor: pointer;
+}
+
+/* ---------- 5. Theme switch. PROTOTYPE: its three looks, ?control=icons|text|corner ---------- */
+
+html[data-design="c"]:root footer {
+	align-items: center;
+}
+
+.theme-switch {
+	border: 1px solid var(--line-strong);
+	border-radius: 999px;
+	display: flex;
+	gap: 2px;
+	margin: 0 0 0 auto;
+	min-inline-size: auto;
+	padding: 2px;
+}
+
+.theme-switch :is(legend, input),
+html:not([data-control="text"]) .theme-switch span {
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+.theme-switch label {
+	align-items: center;
+	border-radius: 999px;
+	color: var(--ink-dim);
+	cursor: pointer;
+	display: flex;
+	height: 28px;
+	justify-content: center;
+	width: 28px;
+}
+
+.theme-switch svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+.theme-switch label:hover {
+	color: var(--ink);
+}
+
+.theme-switch label:has(:checked) {
+	background: color-mix(in srgb, var(--ink) 10%, transparent);
+	color: var(--ink);
+}
+
+.theme-switch label:has(:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+html[data-control="text"] .theme-switch {
+	border: 0;
+	gap: var(--space-2);
+	padding: 0;
+}
+
+html[data-control="text"] .theme-switch svg {
+	display: none;
+}
+
+html[data-control="text"] .theme-switch label {
+	border-radius: 3px;
+	height: auto;
+	width: auto;
+}
+
+html[data-control="text"] .theme-switch label:has(:checked) {
+	background: none;
+}
+
+html[data-control="corner"] .theme-switch {
+	position: absolute;
+	right: clamp(1rem, 4vw, 2rem);
+	top: 1rem;
+}

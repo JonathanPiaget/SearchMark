@@ -13,6 +13,8 @@ stats.html
 stats-*.json
 .wxt
 site/dist
+site/public/demo
+site/public/icon.svg
 .astro
 playwright-report
 test-results

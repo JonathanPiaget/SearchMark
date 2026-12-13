@@ -1,0 +1,182 @@
+---
+import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
+
+interface Props {
+	title: string;
+	reset: string;
+}
+
+const { title, reset } = Astro.props;
+---
+
+<div class="fake-browser">
+	<div class="window">
+		<div class="tab-strip">
+			<span class="tab">{SAMPLE_TAB.title}</span>
+		</div>
+		<div class="toolbar">
+			<span class="address">{SAMPLE_TAB.url}</span>
+			<button
+				class="extension"
+				type="button"
+				aria-label="SearchMark"
+				aria-expanded="true"
+				aria-controls="demo-popup"
+			>
+				<img src="/icon.svg" alt="" width="20" height="20" />
+			</button>
+		</div>
+		<div class="viewport">
+			<div class="sample-page" aria-hidden="true">
+				<b>{SAMPLE_TAB.title.split(' - ')[0]}</b>
+				<span></span><span></span><span></span><span></span>
+			</div>
+			<iframe id="demo-popup" title={title} inert></iframe>
+			<p class="notification" role="status"></p>
+		</div>
+	</div>
+	<button class="reset" type="button">{reset}</button>
+</div>
+
+<script>
+	import { startFakeBrowser } from '../demo/fakeBrowser';
+
+	const root = document.querySelector<HTMLElement>('.fake-browser');
+	if (!root) throw new Error('No fake browser on the page');
+	startFakeBrowser(root);
+</script>
+
+<style>
+	.fake-browser {
+		--gap: 8px;
+		max-width: 45rem;
+	}
+
+	.window {
+		border: 1px solid GrayText;
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.tab-strip,
+	.toolbar {
+		align-items: center;
+		background: ButtonFace;
+		display: flex;
+		gap: var(--gap);
+		padding: var(--gap) var(--gap) 0;
+	}
+
+	.toolbar {
+		background: Canvas;
+		border-bottom: 1px solid GrayText;
+		padding-bottom: var(--gap);
+	}
+
+	.tab,
+	.address {
+		font-size: 0.8125rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tab {
+		background: Canvas;
+		border-radius: 8px 8px 0 0;
+		max-width: 15rem;
+		padding: 0.375rem 0.75rem;
+	}
+
+	.address {
+		background: ButtonFace;
+		border-radius: 999px;
+		flex: 1;
+		padding: 0.25rem 0.75rem;
+	}
+
+	.extension {
+		background: none;
+		border: 0;
+		border-radius: 4px;
+		cursor: pointer;
+		display: flex;
+		padding: 4px;
+	}
+
+	.extension:hover,
+	.extension[aria-expanded='true'] {
+		background: ButtonFace;
+	}
+
+	.viewport {
+		/* the popup is scaled to the width left on narrow screens; the script sets the factor */
+		height: calc(600px * var(--popup-scale, 1) + 2 * var(--gap));
+		overflow: hidden;
+		position: relative;
+	}
+
+	.sample-page {
+		display: grid;
+		gap: 0.75rem;
+		padding: 2rem;
+	}
+
+	.sample-page b {
+		font-size: 1.5rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.sample-page span {
+		background: color-mix(in srgb, currentColor 10%, transparent);
+		border-radius: 4px;
+		height: 0.75rem;
+		width: 30%;
+	}
+
+	.sample-page span:nth-of-type(even) {
+		width: 24%;
+	}
+
+	.sample-page span:last-child {
+		background: color-mix(in srgb, currentColor 20%, transparent);
+		border-radius: 999px;
+		height: 2rem;
+		margin-top: 0.5rem;
+		width: 7rem;
+	}
+
+	iframe {
+		border: 1px solid GrayText;
+		border-radius: 8px;
+		box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+		height: 600px;
+		position: absolute;
+		right: var(--gap);
+		top: var(--gap);
+		transform: scale(var(--popup-scale, 1));
+		transform-origin: top right;
+		width: 450px;
+	}
+
+	.notification {
+		background: Canvas;
+		border: 1px solid GrayText;
+		border-radius: 8px;
+		bottom: var(--gap);
+		box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+		left: var(--gap);
+		margin: 0;
+		max-width: calc(100% - 2 * var(--gap));
+		padding: 0.5rem 0.75rem;
+		position: absolute;
+	}
+
+	.notification:empty {
+		display: none;
+	}
+
+	.reset {
+		margin-top: var(--gap);
+	}
+</style>
