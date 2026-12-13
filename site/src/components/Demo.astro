@@ -25,13 +25,13 @@ const { title, reset } = Astro.props;
 			>
 				<img src="/icon.svg" alt="" width="20" height="20" />
 			</button>
+			<iframe id="demo-popup" title={title}></iframe>
 		</div>
 		<div class="viewport">
 			<div class="sample-page" aria-hidden="true">
 				<b>{SAMPLE_TAB.title.split(' - ')[0]}</b>
 				<span></span><span></span><span></span><span></span>
 			</div>
-			<iframe id="demo-popup" title={title}></iframe>
 			<p class="notification" role="status"></p>
 		</div>
 	</div>
@@ -71,6 +71,7 @@ const { title, reset } = Astro.props;
 		background: Canvas;
 		border-bottom: 1px solid GrayText;
 		padding-bottom: var(--gap);
+		position: relative;
 	}
 
 	.tab,
@@ -96,6 +97,7 @@ const { title, reset } = Astro.props;
 	}
 
 	.extension {
+		anchor-name: --extension;
 		background: none;
 		border: 0;
 		border-radius: 4px;
@@ -147,13 +149,22 @@ const { title, reset } = Astro.props;
 	}
 
 	iframe {
+		/* opaque under a translucent edge, so the window does not show through it */
+		background: Canvas;
 		border: 1px solid GrayText;
 		border-radius: 8px;
 		box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
 		max-height: 600px;
 		position: absolute;
 		right: var(--gap);
-		top: var(--gap);
+		/* under the icon's right edge, as far as the window leaves room for the popup */
+		right: max(
+			var(--gap),
+			min(anchor(--extension right), 100% - 450px - var(--gap))
+		);
+		/* a real popup hangs under the toolbar, over whatever the window shows below */
+		top: 100%;
+		z-index: 1;
 		transform: scale(var(--popup-scale, 1));
 		transform-origin: top right;
 		width: 450px;

@@ -230,7 +230,7 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 
 	need(root, '.toolbar').after(bar);
 	icon.append(badge);
-	frame.before(tabPage);
+	need(root, '.notification').before(tabPage);
 	document.addEventListener('click', closeOnOutsideClick);
 	document.addEventListener('click', closeBarFolders);
 	renderTabs();
