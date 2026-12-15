@@ -2,7 +2,6 @@
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import pngIcon from '../../../public/icon/96.png';
 import icon from '../../../public/icon.svg';
-import '../prototype-designs.css';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
 import { THEMES } from '../theme';
 
@@ -28,7 +27,7 @@ const THEME_ICONS = {
 ---
 
 <!doctype html>
-<html lang={language} data-design="c">
+<html lang={language}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -138,9 +137,52 @@ const THEME_ICONS = {
 </html>
 
 <style is:global>
+	@font-face {
+		font-display: swap;
+		font-family: 'Atkinson Hyperlegible Next';
+		font-weight: 200 800;
+		src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+			format('woff2');
+	}
+
+	@font-face {
+		font-display: swap;
+		font-family: 'Atkinson Hyperlegible Mono';
+		font-weight: 200 800;
+		src: url('../fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2')
+			format('woff2');
+	}
+
 	:root {
+		--page: light-dark(#fafafa, #161616);
+		--ink: light-dark(#1a1a1a, #ededed);
+		--ink-dim: light-dark(#666666, #a3a3a3);
+		--line: light-dark(rgb(25 18 45 / 12%), rgb(255 255 255 / 12%));
+		--line-strong: light-dark(rgb(25 18 45 / 22%), rgb(255 255 255 / 22%));
+		--accent: light-dark(oklch(0.5 0.2 295), oklch(0.76 0.13 295));
+		--highlight: #f3c44c;
+		--highlight-ink: #1c1206;
+		--size-display: clamp(2.25rem, 4.2vw, 3.25rem);
+		--size-lead: clamp(1.125rem, 1.6vw, 1.25rem);
+		--size-body: 1rem;
+		--size-small: 0.875rem;
+		--sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+		--mono:
+			'Atkinson Hyperlegible Mono', ui-monospace, Menlo, Consolas, monospace;
+		--space-1: 0.5rem;
+		--space-2: 1rem;
+		--space-3: 1.5rem;
+		--space-4: 2rem;
+		--space-5: 3rem;
+		--space-6: 4rem;
+		--space-7: 6rem;
+		--gap-title: var(--space-3);
+		--gap-block: var(--space-5);
+		--gap-section: var(--space-6);
+		background: var(--page);
+		color: var(--ink);
 		color-scheme: light dark;
-		font-family: system-ui, sans-serif;
+		font-family: var(--sans);
 		line-height: 1.5;
 	}
 
@@ -152,16 +194,124 @@ const THEME_ICONS = {
 		color-scheme: dark;
 	}
 
+	::selection {
+		background: var(--highlight);
+		color: var(--highlight-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
 	body {
 		margin: 0 auto;
-		max-width: 60rem;
-		padding: 2rem 1rem;
+		max-width: 78rem;
+		padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+	}
+
+	h1 {
+		font-size: var(--size-display);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		margin: 0;
+		text-wrap: balance;
+	}
+
+	h1 + p {
+		color: light-dark(#1d1a25, #eceaf2);
+		font-size: var(--size-lead);
+		margin: var(--gap-title) 0 var(--gap-block);
+		max-width: 34rem;
+		text-wrap: pretty;
+	}
+
+	a {
+		color: var(--ink);
+		text-underline-offset: 0.2em;
 	}
 
 	footer {
+		align-items: center;
+		border-top: 1px solid var(--line);
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
-		margin-top: 4rem;
+		font-family: var(--mono);
+		font-size: var(--size-small);
+		gap: 0 1.5rem;
+		margin-top: var(--gap-section);
+		padding-top: var(--space-1);
+	}
+
+	footer a {
+		padding-block: 0.75rem;
+	}
+
+	footer > a:first-child {
+		margin-right: auto;
+	}
+
+	.theme-switch {
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		display: flex;
+		gap: 2px;
+		margin: 0;
+		min-inline-size: auto;
+		padding: 2px;
+	}
+
+	.theme-switch :is(legend, input, span) {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+
+	.theme-switch label {
+		align-items: center;
+		border-radius: 999px;
+		color: var(--ink-dim);
+		cursor: pointer;
+		display: flex;
+		height: 28px;
+		justify-content: center;
+		width: 28px;
+	}
+
+	.theme-switch svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	.theme-switch label:hover {
+		color: var(--ink);
+	}
+
+	.theme-switch label:has(:checked) {
+		background: color-mix(in srgb, var(--ink) 10%, transparent);
+		color: var(--ink);
+	}
+
+	.theme-switch label:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	@media (width < 30rem) {
+		footer {
+			align-items: start;
+			flex-direction: column;
+		}
+
+		.theme-switch {
+			margin-top: var(--space-1);
+		}
 	}
 </style>
