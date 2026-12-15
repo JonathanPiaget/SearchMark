@@ -1,10 +1,11 @@
 ---
-import { Image } from 'astro:assets';
-import chromeStore from '../../../../.github/assets/chrome-store.svg';
-import firefoxAddons from '../../../../.github/assets/firefox-addons.svg';
 import Demo from '../../components/Demo.astro';
 import { languageOf, languagePaths, STRINGS } from '../../languages';
 import Layout from '../../layouts/Layout.astro';
+import chromeLettering from '../../prototype-stores/chrome-store-lettering.svg';
+import chromeLogo from '../../prototype-stores/chrome-store-logo.svg';
+import firefoxLettering from '../../prototype-stores/firefox-addons-lettering.svg';
+import firefoxLogo from '../../prototype-stores/firefox-addons-logo.svg';
 
 export const getStaticPaths = languagePaths;
 
@@ -19,10 +20,14 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 
 	<p class="stores">
 		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
-			<Image src={chromeStore} loading="eager" alt={stores.chrome} height="60" />
+			<span class="drawn" style={`--lettering: url(${chromeLettering.src})`}>
+				<img src={chromeLogo.src} alt={stores.chrome} />
+			</span>
 		</a>
 		<a href="https://addons.mozilla.org/firefox/addon/searchmark/">
-			<Image src={firefoxAddons} loading="eager" alt={stores.firefox} height="60" />
+			<span class="drawn" style={`--lettering: url(${firefoxLettering.src})`}>
+				<img src={firefoxLogo.src} alt={stores.firefox} />
+			</span>
 		</a>
 	</p>
 

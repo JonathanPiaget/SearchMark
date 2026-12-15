@@ -109,8 +109,10 @@ html[data-design] .stores a {
 	transition: translate 150ms;
 }
 
-html[data-design] .stores a:hover {
-	translate: 0 -2px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	html[data-design] .stores a:hover {
+		translate: 0 -2px;
+	}
 }
 
 html[data-design] .points {
@@ -493,7 +495,7 @@ html:root .tab[data-active="false"] {
 	cursor: pointer;
 }
 
-/* ---------- 5. Theme switch. PROTOTYPE: its three looks, ?control=icons|text|corner ---------- */
+/* ---------- 5. Theme switch, decided: the popup's three icons in a pill, in the footer ---------- */
 
 html[data-design="c"]:root footer {
 	align-items: center;
@@ -509,8 +511,7 @@ html[data-design="c"]:root footer {
 	padding: 2px;
 }
 
-.theme-switch :is(legend, input),
-html:not([data-control="text"]) .theme-switch span {
+.theme-switch :is(legend, input, span) {
 	clip-path: inset(50%);
 	height: 1px;
 	overflow: hidden;
@@ -552,28 +553,182 @@ html:not([data-control="text"]) .theme-switch span {
 	outline-offset: 2px;
 }
 
-html[data-control="text"] .theme-switch {
-	border: 0;
-	gap: var(--space-2);
-	padding: 0;
+/* ---------- 3d'. Look of the fake browser, decided: a browser's own controls, one neutral light, neutral greys ---------- */
+
+/* what a browser draws around the tab and the address (Lucide icons); the settings tab is no site */
+
+html[data-design="c"]:root :is(.toolbar, .tab, .address)::before,
+html[data-design="c"]:root :is(.toolbar, .tab-strip)::after {
+	background: var(--dim);
+	content: "";
+	flex: none;
+	height: 16px;
+	mask: var(--icon) center / contain no-repeat;
+	width: 16px;
 }
 
-html[data-control="text"] .theme-switch svg {
-	display: none;
+html[data-design="c"]:root .toolbar::before {
+	--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19l-7-7 7-7M19 12H5'/><path opacity='.4' d='M50 12h14M57 5l7 7-7 7'/><path d='M111 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L111 8M111 3v5h-5'/></svg>");
+	margin: 0 4px;
+	width: 76px;
 }
 
-html[data-control="text"] .theme-switch label {
+html[data-design="c"]:root .toolbar::after {
+	--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='5' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='12' cy='19' r='1.5'/></svg>");
+}
+
+html[data-design="c"]:root .tab-strip::after {
+	--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M5 12h14M12 5v14'/></svg>");
+}
+
+html[data-design="c"]:root .tab::before {
+	--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='10'/><path d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20'/></svg>");
+	align-self: center;
+	height: 14px;
+	width: 14px;
+}
+
+html[data-design="c"]:root .tab[data-site="false"]::before {
+	background: url("/icon.svg") center / contain no-repeat;
+	mask: none;
+}
+
+html[data-design="c"]:root .address::before {
+	--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>");
+	display: inline-block;
+	height: 12px;
+	margin-right: 6px;
+	vertical-align: -1px;
+	width: 12px;
+}
+
+html[data-design="c"]:root .address[data-site="false"]::before {
+	content: none;
+}
+
+/* one neutral light for the window and for what floats in it; in the dark theme a lighter edge carries it */
+
+html[data-design="c"]:root {
+	--radius: 12px;
+	--shadow:
+		0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 40%)),
+		0 8px 16px -4px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 40%)),
+		0 32px 64px -16px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 60%));
+	--float-edge: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 22%));
+	--float-shadow:
+		0 1px 2px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 50%)),
+		0 12px 28px -6px light-dark(rgb(0 0 0 / 22%), rgb(0 0 0 / 70%));
+}
+
+html[data-design="c"]:root .window {
+	border-color: light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 16%));
+}
+
+html[data-design="c"]:root
+	:is(.fake-browser iframe, .notification, .bookmarks-bar details > ul) {
+	border-color: var(--float-edge);
+	box-shadow: var(--float-shadow);
+}
+
+/* the window takes the page's neutral greys, the popup keeps its own */
+
+html[data-design="c"]:root .fake-browser {
+	--bg: var(--page);
+	--surface: light-dark(#ffffff, #222222);
+	--surface-2: light-dark(#f0f0f0, #2c2c2c);
+	--text: var(--ink);
+	--dim: var(--ink-dim);
+	--line: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
+	--line-strong: light-dark(rgb(0 0 0 / 22%), rgb(255 255 255 / 22%));
+}
+
+/* ---------- 3e. The three points, decided: the number in the margin, sans titles ---------- */
+
+html[data-design="c"]:root .points li {
+	border-left: 0;
+	column-gap: var(--space-2);
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	padding-left: 0;
+}
+
+html[data-design="c"]:root .points li::before {
+	align-self: start;
+	background: var(--highlight);
 	border-radius: 3px;
-	height: auto;
+	color: var(--highlight-ink);
+	content: counter(point, decimal-leading-zero);
+	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	grid-row: 1 / span 2;
+	line-height: 1.3;
+	padding: 0 0.3em;
+}
+
+html[data-design="c"]:root .points h2 {
+	font-family: var(--sans);
+}
+
+html[data-design="c"]:root .points h2::before {
+	content: none;
+}
+
+/* ---------- 3f. Store buttons and footer, decided: buttons that follow the theme, a footer in two groups ----------
+   The buttons reuse the badges' logo and lettering (site/src/prototype-stores/), recoloured by the theme. */
+
+html[data-design="c"]:root .stores .drawn {
+	background: light-dark(#ffffff, #222222);
+	border: 1px solid light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 16%));
+	border-radius: 8px;
+	box-sizing: border-box;
+	display: block;
+	height: 60px;
+	overflow: hidden;
+	position: relative;
+	width: 201px;
+}
+
+html[data-design="c"]:root .stores .drawn img {
+	height: 100%;
+	left: -1px;
+	position: absolute;
+	top: -1px;
 	width: auto;
 }
 
-html[data-control="text"] .theme-switch label:has(:checked) {
-	background: none;
+html[data-design="c"]:root .stores .drawn::after {
+	background: light-dark(#5f6368, #c7c7c7);
+	content: "";
+	inset: -1px;
+	mask: var(--lettering) left / auto 100% no-repeat;
+	position: absolute;
 }
 
-html[data-control="corner"] .theme-switch {
-	position: absolute;
-	right: clamp(1rem, 4vw, 2rem);
-	top: 1rem;
+html[data-design="c"]:root footer {
+	padding-top: var(--space-1);
+	row-gap: 0;
+}
+
+html[data-design="c"]:root footer a {
+	padding-block: 0.75rem;
+}
+
+html[data-design="c"]:root footer > a:first-child {
+	margin-right: auto;
+}
+
+html[data-design="c"]:root .theme-switch {
+	margin-left: 0;
+}
+
+@media (width < 30rem) {
+	html[data-design="c"]:root footer {
+		align-items: start;
+		flex-direction: column;
+	}
+
+	html[data-design="c"]:root .theme-switch {
+		margin-top: var(--space-1);
+	}
 }

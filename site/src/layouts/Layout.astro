@@ -57,18 +57,6 @@ const THEME_ICONS = {
 			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
 		/>
 		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
-		<script is:inline>
-			// PROTOTYPE (plan step 5): three looks of the theme switch, ?control=icons|text|corner
-			(() => {
-				const key = 'prototype-control';
-				const control =
-					new URLSearchParams(location.search).get('control') ??
-					sessionStorage.getItem(key) ??
-					'icons';
-				sessionStorage.setItem(key, control);
-				document.documentElement.dataset.control = control;
-			})();
-		</script>
 	</head>
 	<body>
 		<main>

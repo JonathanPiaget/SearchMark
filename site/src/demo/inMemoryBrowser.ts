@@ -17,6 +17,8 @@ export type StorageChanges = Record<
 	{ oldValue?: unknown; newValue?: unknown }
 >;
 type StorageListener = (changes: StorageChanges) => void;
+/** A window of the demo: `closed` once its iframe has left the page. */
+type Owner = { closed?: boolean };
 
 type Options = {
 	language: string;
@@ -134,7 +136,7 @@ function createBookmarkTree() {
 
 function createStorageArea(onChange?: StorageListener) {
 	let stored: Record<string, unknown> = {};
-	const listeners = new Set<StorageListener>();
+	const listeners = new Map<StorageListener, Owner | undefined>();
 
 	const change = (changes: StorageChanges) => {
 		if (Object.keys(changes).length === 0) return;
@@ -142,9 +144,21 @@ function createStorageArea(onChange?: StorageListener) {
 			if (newValue === undefined) delete stored[key];
 			else stored[key] = newValue;
 		}
-		for (const listener of listeners) listener(changes);
+		for (const [listener, owner] of [...listeners]) {
+			if (owner?.closed) listeners.delete(listener);
+			else listener(changes);
+		}
 		onChange?.(changes);
 	};
+
+	const onChangedOf = (owner?: Owner) => ({
+		addListener: (listener: StorageListener) => {
+			listeners.set(listener, owner);
+		},
+		removeListener: (listener: StorageListener) => {
+			listeners.delete(listener);
+		},
+	});
 
 	const pick = (keys: string[]) =>
 		keys.filter((key) => key in stored).map((key) => [key, stored[key]]);
@@ -173,22 +187,22 @@ function createStorageArea(onChange?: StorageListener) {
 					pick([keys].flat()).map(([key, oldValue]) => [key, { oldValue }]),
 				),
 			),
-		onChanged: {
-			addListener: (listener: StorageListener) => {
-				listeners.add(listener);
-			},
-			removeListener: (listener: StorageListener) => {
-				listeners.delete(listener);
-			},
-		},
+		onChanged: onChangedOf(),
+	};
+
+	/** The storage for a window's new document: the listeners of its previous one are gone. */
+	const apiOf = (owner: Owner) => {
+		for (const [listener, itsOwner] of [...listeners]) {
+			if (itsOwner === owner) listeners.delete(listener);
+		}
+		return { ...api, onChanged: onChangedOf(owner) };
 	};
 
 	const reset = () => {
 		stored = {};
 	};
-	const forgetListeners = () => listeners.clear();
 
-	return { api, reset, forgetListeners };
+	return { api, apiOf, reset };
 }
 
 /**
@@ -198,18 +212,32 @@ function createStorageArea(onChange?: StorageListener) {
 export function createInMemoryBrowser(options: Options) {
 	const bookmarks = createBookmarkTree();
 	const storage = createStorageArea(options.onStorageChange);
+	// the only optional permission of the extension; granted so the visitor sees the feedback of a save
+	let mayNotify = true;
 
 	const browser = {
 		runtime: {
 			id: 'searchmark-demo',
 			getURL: (path: string) => options.popupPath + path,
 			sendMessage: async (message: { type?: string; message?: string }) => {
-				if (message.type === 'NOTIFY') options.onNotify(message.message ?? '');
+				if (message.type === 'NOTIFY' && mayNotify)
+					options.onNotify(message.message ?? '');
 			},
 			openOptionsPage: async () => {},
 		},
 		i18n: { getUILanguage: () => options.language },
 		commands: { getAll: async () => [] },
+		permissions: {
+			contains: async () => mayNotify,
+			request: async () => {
+				mayNotify = true;
+				return true;
+			},
+			remove: async () => {
+				mayNotify = false;
+				return true;
+			},
+		},
 		tabs: {
 			query: async () => [{ id: 1, index: 0, active: true, ...SAMPLE_TAB }],
 			create: async () => ({}),
@@ -218,17 +246,16 @@ export function createInMemoryBrowser(options: Options) {
 		storage: { local: storage.api },
 	};
 
-	/** Called by each new popup document before its own script runs. */
-	const attach = (popup: { browser?: unknown; close: () => void }) => {
-		// the previous popup document is gone, and its listeners with it
-		storage.forgetListeners();
-		popup.browser = browser;
+	/** Called by each new document of the extension before its own script runs. */
+	const attach = (popup: Owner & { browser?: unknown; close: () => void }) => {
+		popup.browser = { ...browser, storage: { local: storage.apiOf(popup) } };
 		popup.close = options.onClose;
 	};
 
 	const reset = () => {
 		bookmarks.reset();
 		storage.reset();
+		mayNotify = true;
 	};
 
 	return { browser, attach, reset };

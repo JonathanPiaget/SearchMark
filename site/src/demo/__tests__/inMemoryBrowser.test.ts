@@ -17,11 +17,16 @@ const setup = () => {
 	return { ...demo, onNotify, onClose };
 };
 
-const openPopup = (demo: Pick<ReturnType<typeof setup>, 'attach'>) => {
-	const popup = { close: () => {} } as {
-		browser: ReturnType<typeof setup>['browser'];
-		close: () => void;
-	};
+type PopupWindow = {
+	browser: ReturnType<typeof setup>['browser'];
+	close: () => void;
+	closed?: boolean;
+};
+
+const openPopup = (
+	demo: Pick<ReturnType<typeof setup>, 'attach'>,
+	popup = { close: () => {} } as PopupWindow,
+) => {
 	demo.attach(popup);
 	return popup;
 };
@@ -159,7 +164,7 @@ describe('the popup opened again', () => {
 		first.close();
 		expect(demo.onClose).toHaveBeenCalledOnce();
 
-		const second = openPopup(demo);
+		const second = openPopup(demo, first);
 		expect(
 			await second.browser.bookmarks.search({ url: SAMPLE_TAB.url }),
 		).toHaveLength(1);
@@ -170,6 +175,32 @@ describe('the popup opened again', () => {
 		staleListener.mockClear();
 		await second.browser.storage.local.set({ theme: 'light' });
 		expect(staleListener).not.toHaveBeenCalled();
+	});
+});
+
+describe('two documents open at once, as the popup and the settings tab', () => {
+	it('keeps the listeners of one when the other loads a new document', async () => {
+		const demo = setup();
+		const settings = openPopup(demo);
+		const listener = vi.fn();
+		settings.browser.storage.local.onChanged.addListener(listener);
+
+		const popup = openPopup(demo);
+		await popup.browser.storage.local.set({ theme: 'dark' });
+
+		expect(listener).toHaveBeenCalledOnce();
+	});
+
+	it('stops telling a window that has left the page', async () => {
+		const demo = setup();
+		const settings = openPopup(demo);
+		const listener = vi.fn();
+		settings.browser.storage.local.onChanged.addListener(listener);
+
+		settings.closed = true;
+		await demo.browser.storage.local.set({ theme: 'dark' });
+
+		expect(listener).not.toHaveBeenCalled();
 	});
 });
 
@@ -197,5 +228,24 @@ describe('what the popup hands to the page', () => {
 			'/demo/_locales/fr/messages.json',
 		);
 		expect(browser.i18n.getUILanguage()).toBe('fr');
+	});
+
+	it('notifies only while the notifications permission is granted, as it is at the start and after a reset', async () => {
+		const { browser, reset, onNotify } = setup();
+		const { permissions, runtime } = browser;
+		expect(await permissions.contains()).toBe(true);
+
+		await permissions.remove();
+		await runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
+		expect(await permissions.contains()).toBe(false);
+		expect(onNotify).not.toHaveBeenCalled();
+
+		expect(await permissions.request()).toBe(true);
+		await runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
+		expect(onNotify).toHaveBeenCalledWith('Saved');
+
+		await permissions.remove();
+		reset();
+		expect(await permissions.contains()).toBe(true);
 	});
 });
