@@ -732,3 +732,11 @@ html[data-design="c"]:root .theme-switch {
 		margin-top: var(--space-1);
 	}
 }
+
+/* ---------- 3g. Motion and effects, decided: a still halo around the window, nothing moves ---------- */
+
+html[data-design="c"]:root .window {
+	box-shadow:
+		var(--shadow),
+		0 0 120px 24px light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 10%));
+}
