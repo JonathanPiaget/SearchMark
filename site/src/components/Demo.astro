@@ -25,7 +25,7 @@ const { title, reset } = Astro.props;
 			>
 				<img src="/icon.svg" alt="" width="20" height="20" />
 			</button>
-			<iframe id="demo-popup" title={title}></iframe>
+			<iframe id="demo-popup" title={title} data-pending></iframe>
 		</div>
 		<div class="viewport">
 			<div class="sample-page" aria-hidden="true">
@@ -247,6 +247,11 @@ const { title, reset } = Astro.props;
 		transform: scale(var(--popup-scale, 1));
 		transform-origin: top right;
 		width: 450px;
+	}
+
+	iframe[data-pending] {
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	.notification {

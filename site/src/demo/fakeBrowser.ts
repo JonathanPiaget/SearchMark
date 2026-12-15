@@ -45,8 +45,14 @@ export function startFakeBrowser(root: HTMLElement) {
 	const viewport = need(root, '.viewport');
 	const notification = createNotification(need(root, '.notification'));
 
+	let popupHeight: ResizeObserver | undefined;
+
 	// a new document each time, as a real popup; replace() keeps it out of the page's history
-	const loadPopup = () => frame.contentWindow?.location.replace(POPUP_URL);
+	const loadPopup = () => {
+		popupHeight?.disconnect();
+		frame.dataset.pending = '';
+		frame.contentWindow?.location.replace(POPUP_URL);
+	};
 
 	const close = () => {
 		const hadFocus = document.activeElement === frame;
@@ -70,13 +76,17 @@ export function startFakeBrowser(root: HTMLElement) {
 		root.style.setProperty('--popup-scale', String(scale));
 	};
 
-	// a real popup is as tall as its document; the stylesheet caps it as the browser does
+	// a real popup is as tall as its document, and shows once it has one; the stylesheet caps it as the browser does
 	const followPopupHeight = (popup: Window & typeof globalThis) => {
 		if (popup !== frame.contentWindow) return;
 		const page = popup.document.documentElement;
-		new popup.ResizeObserver(() => {
+		popupHeight = new popup.ResizeObserver(() => {
+			// the document has no height until the popup's app is mounted
+			if (!page.offsetHeight) return;
 			frame.style.height = `${page.offsetHeight}px`;
-		}).observe(page);
+			delete frame.dataset.pending;
+		});
+		popupHeight.observe(page);
 	};
 
 	const demo = createInMemoryBrowser({
