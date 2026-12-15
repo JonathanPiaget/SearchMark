@@ -211,14 +211,6 @@ export function startPrototypeScope({ root, frame, icon, demo, close }: Parts) {
 				? activate(tabs.indexOf(SETTINGS_TAB))
 				: openTab(SETTINGS_TAB, true),
 	});
-	// the settings page asks for the notifications permission
-	Object.assign(demo.browser, {
-		permissions: {
-			contains: async () => false,
-			request: async () => true,
-			remove: async () => true,
-		},
-	});
 
 	const { reset } = demo;
 	demo.reset = () => {

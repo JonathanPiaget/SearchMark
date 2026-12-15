@@ -229,4 +229,23 @@ describe('what the popup hands to the page', () => {
 		);
 		expect(browser.i18n.getUILanguage()).toBe('fr');
 	});
+
+	it('notifies only while the notifications permission is granted, as it is at the start and after a reset', async () => {
+		const { browser, reset, onNotify } = setup();
+		const { permissions, runtime } = browser;
+		expect(await permissions.contains()).toBe(true);
+
+		await permissions.remove();
+		await runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
+		expect(await permissions.contains()).toBe(false);
+		expect(onNotify).not.toHaveBeenCalled();
+
+		expect(await permissions.request()).toBe(true);
+		await runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
+		expect(onNotify).toHaveBeenCalledWith('Saved');
+
+		await permissions.remove();
+		reset();
+		expect(await permissions.contains()).toBe(true);
+	});
 });

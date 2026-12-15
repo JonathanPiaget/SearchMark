@@ -212,18 +212,32 @@ function createStorageArea(onChange?: StorageListener) {
 export function createInMemoryBrowser(options: Options) {
 	const bookmarks = createBookmarkTree();
 	const storage = createStorageArea(options.onStorageChange);
+	// the only optional permission of the extension; granted so the visitor sees the feedback of a save
+	let mayNotify = true;
 
 	const browser = {
 		runtime: {
 			id: 'searchmark-demo',
 			getURL: (path: string) => options.popupPath + path,
 			sendMessage: async (message: { type?: string; message?: string }) => {
-				if (message.type === 'NOTIFY') options.onNotify(message.message ?? '');
+				if (message.type === 'NOTIFY' && mayNotify)
+					options.onNotify(message.message ?? '');
 			},
 			openOptionsPage: async () => {},
 		},
 		i18n: { getUILanguage: () => options.language },
 		commands: { getAll: async () => [] },
+		permissions: {
+			contains: async () => mayNotify,
+			request: async () => {
+				mayNotify = true;
+				return true;
+			},
+			remove: async () => {
+				mayNotify = false;
+				return true;
+			},
+		},
 		tabs: {
 			query: async () => [{ id: 1, index: 0, active: true, ...SAMPLE_TAB }],
 			create: async () => ({}),
@@ -241,6 +255,7 @@ export function createInMemoryBrowser(options: Options) {
 	const reset = () => {
 		bookmarks.reset();
 		storage.reset();
+		mayNotify = true;
 	};
 
 	return { browser, attach, reset };
