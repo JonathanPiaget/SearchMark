@@ -34,19 +34,31 @@ type Options = {
 export const TOOLBAR_ID = 'toolbar_____';
 const OTHER_BOOKMARKS_ID = '2';
 
-const emptyTree = (): BookmarkNode => ({
-	id: '0',
-	title: '',
-	children: [
-		{ id: TOOLBAR_ID, parentId: '0', title: 'Bookmarks bar', children: [] },
-		{
-			id: OTHER_BOOKMARKS_ID,
-			parentId: '0',
-			title: 'Other bookmarks',
-			children: [],
-		},
-	],
-});
+// Chrome's own names: a browser names its root folders in its language
+const ENGLISH_ROOT_TITLES = {
+	toolbar: 'Bookmarks bar',
+	other: 'Other bookmarks',
+};
+const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
+	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
+};
+
+const emptyTree = (language: string): BookmarkNode => {
+	const titles = ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
+	return {
+		id: '0',
+		title: '',
+		children: [
+			{ id: TOOLBAR_ID, parentId: '0', title: titles.toolbar, children: [] },
+			{
+				id: OTHER_BOOKMARKS_ID,
+				parentId: '0',
+				title: titles.other,
+				children: [],
+			},
+		],
+	};
+};
 
 const withoutChildren = ({ children, ...node }: BookmarkNode): BookmarkNode =>
 	node;
@@ -61,8 +73,8 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	for (const child of node.children ?? []) yield* walk(child);
 }
 
-function createBookmarkTree() {
-	let root = emptyTree();
+function createBookmarkTree(language: string) {
+	let root = emptyTree(language);
 	let nextId = 3;
 
 	const find = (id: string): BookmarkNode => {
@@ -101,7 +113,7 @@ function createBookmarkTree() {
 	};
 
 	const reset = () => {
-		root = emptyTree();
+		root = emptyTree(language);
 		nextId = 3;
 		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
 	};
@@ -210,7 +222,7 @@ function createStorageArea(onChange?: StorageListener) {
  * owns it, so what the visitor changed outlives the popup's document.
  */
 export function createInMemoryBrowser(options: Options) {
-	const bookmarks = createBookmarkTree();
+	const bookmarks = createBookmarkTree(options.language);
 	const storage = createStorageArea(options.onStorageChange);
 	// the only optional permission of the extension; granted so the visitor sees the feedback of a save
 	let mayNotify = true;

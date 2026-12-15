@@ -204,6 +204,18 @@ describe('two documents open at once, as the popup and the settings tab', () => 
 	});
 });
 
+describe('root folders', () => {
+	it('are named as Chrome names them in the page language, also after a reset', async () => {
+		const { browser, reset } = setup();
+		const rootTitles = async () =>
+			(await browser.bookmarks.getChildren('0')).map(({ title }) => title);
+
+		expect(await rootTitles()).toEqual(['Barre de favoris', 'Autres favoris']);
+		reset();
+		expect(await rootTitles()).toEqual(['Barre de favoris', 'Autres favoris']);
+	});
+});
+
 describe('reset', () => {
 	it('restores the sample bookmarks and empties the storage', async () => {
 		const { browser, reset } = setup();
