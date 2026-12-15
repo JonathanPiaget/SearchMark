@@ -182,6 +182,7 @@ const handleDeleted = async (id: string) => {
 const confirmOpenAllVisible = ref(false);
 const refusedCount = ref(0);
 
+const DOUBLE_CLICK_GUARD_MS = 500;
 const isOpeningAll = ref(false);
 
 const openAll = async () => {
@@ -192,7 +193,9 @@ const openAll = async () => {
 			openable.value.map((bookmark) => bookmark.url),
 		);
 	} finally {
-		isOpeningAll.value = false;
+		setTimeout(() => {
+			isOpeningAll.value = false;
+		}, DOUBLE_CLICK_GUARD_MS);
 	}
 };
 

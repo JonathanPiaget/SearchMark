@@ -2,6 +2,9 @@ import type { Page, Worker } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { openPopup, seedBookmarks } from '../helpers';
 
+const HUMAN_DOUBLE_CLICK_PAUSE_MS = 200;
+const TABS_SETTLE_MS = 500;
+
 const seedWork = (serviceWorker: Worker, count: number) =>
 	seedBookmarks(serviceWorker, [
 		{
@@ -57,11 +60,15 @@ test('open all opens each bookmark once on a double click', async ({
 
 	const popup = await openPopup(context, extensionId);
 	await scopeToWork(popup);
-	await popup.getByRole('button', { name: 'Open all (3)' }).dblclick();
+	const openAll = popup.getByRole('button', { name: 'Open all (3)' });
+	await openAll.click();
+	await popup.waitForTimeout(HUMAN_DOUBLE_CLICK_PAUSE_MS);
+	await openAll.click();
+	await popup.waitForTimeout(TABS_SETTLE_MS);
 
-	await expect
-		.poll(() => docTabUrls(serviceWorker))
-		.toEqual([0, 1, 2].map((i) => `https://example.com/doc/${i}`));
+	expect(await docTabUrls(serviceWorker)).toEqual(
+		[0, 1, 2].map((i) => `https://example.com/doc/${i}`),
+	);
 });
 
 test('open all asks before opening 15 tabs and opens nothing on cancel', async ({
