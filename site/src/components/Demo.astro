@@ -47,7 +47,7 @@ const { title, reset, controls } = Astro.props;
 					title={controls.reload}
 				></button>
 			</span>
-			<label class="address">
+			<div class="address">
 				<input
 					aria-label={controls.addressLabel}
 					placeholder={controls.address}
@@ -55,7 +55,7 @@ const { title, reset, controls } = Astro.props;
 					autocomplete="off"
 					spellcheck="false"
 				/>
-			</label>
+			</div>
 			<button
 				class="extension"
 				type="button"
