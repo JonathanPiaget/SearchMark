@@ -56,6 +56,10 @@ const barItem = (node: Bookmark, open: Open) => {
 	summary.innerHTML = FOLDER_ICON;
 	summary.append(node.title);
 	folder.append(summary, folderList(node.children, open));
+	summary.addEventListener('mouseenter', () => {
+		if (folder.parentElement?.querySelector(':scope > details[open]'))
+			folder.setAttribute('open', '');
+	});
 	return folder;
 };
 

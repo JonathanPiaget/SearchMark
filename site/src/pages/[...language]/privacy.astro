@@ -1,4 +1,5 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { MarkdownInstance } from 'astro';
 import * as english from '../../../../PRIVACY.md';
 import {
@@ -26,17 +27,32 @@ const { Content } = policy;
 ---
 
 <Layout title={STRINGS[language].privacy}>
+	<a class="back-home" href={getRelativeLocaleUrl(language, '')}><span aria-hidden="true">←</span> {STRINGS[language].homePage}</a>
 	<article class="policy">
 		<Content />
 	</article>
 </Layout>
 
 <style>
+	.back-home {
+		color: var(--ink-dim);
+		display: inline-block;
+		font-family: var(--mono);
+		font-size: var(--size-small);
+		margin-bottom: var(--space-4);
+		padding-block: 0.75rem;
+	}
+
+	.back-home:hover {
+		color: var(--ink);
+	}
+
 	.policy :global(:is(p, ul)) {
 		max-width: 32rem;
 	}
 
 	.policy :global(h1) {
+		font-size: clamp(1.75rem, 3vw, 2.25rem);
 		margin-bottom: var(--gap-title);
 	}
 

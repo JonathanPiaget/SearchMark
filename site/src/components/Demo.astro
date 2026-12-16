@@ -4,7 +4,10 @@ import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 interface Props {
 	title: string;
 	reset: string;
-	controls: Record<'back' | 'forward' | 'reload' | 'newTab', string>;
+	controls: Record<
+		'back' | 'forward' | 'reload' | 'newTab' | 'address' | 'addressLabel',
+		string
+	>;
 }
 
 const { title, reset, controls } = Astro.props;
@@ -44,7 +47,15 @@ const { title, reset, controls } = Astro.props;
 					title={controls.reload}
 				></button>
 			</span>
-			<span class="address">{SAMPLE_TAB.url}</span>
+			<div class="address">
+				<input
+					aria-label={controls.addressLabel}
+					placeholder={controls.address}
+					value={SAMPLE_TAB.url}
+					autocomplete="off"
+					spellcheck="false"
+				/>
+			</div>
 			<button
 				class="extension"
 				type="button"
@@ -149,11 +160,38 @@ const { title, reset, controls } = Astro.props;
 	}
 
 	.address {
+		align-items: center;
 		background: var(--surface-2);
 		border-radius: 999px;
 		color: var(--dim);
+		cursor: text;
+		display: flex;
 		flex: 1;
+		min-width: 0;
 		padding: 0.25rem 0.75rem;
+	}
+
+	.address input {
+		background: none;
+		border: 0;
+		color: inherit;
+		flex: 1;
+		font: inherit;
+		min-width: 0;
+		outline: none;
+		padding: 0;
+		text-overflow: ellipsis;
+	}
+
+	.address input::placeholder {
+		color: inherit;
+		opacity: 1;
+	}
+
+	.address:has(input:focus-visible) {
+		color: var(--text);
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	:is(.control, .tab, .address)::before {
@@ -257,10 +295,8 @@ const { title, reset, controls } = Astro.props;
 
 	.address::before {
 		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>");
-		display: inline-block;
 		height: 12px;
 		margin-right: 6px;
-		vertical-align: -1px;
 		width: 12px;
 	}
 
@@ -521,5 +557,22 @@ const { title, reset, controls } = Astro.props;
 
 	.tab-page {
 		background: var(--bg);
+	}
+
+	.tab-page :global(.surprise) {
+		display: grid;
+		gap: 1rem;
+		max-width: 32rem;
+		padding: 2rem;
+	}
+
+	.tab-page :global(.surprise h2) {
+		font-size: 1.5rem;
+		margin: 0;
+	}
+
+	.tab-page :global(.surprise p) {
+		color: var(--dim);
+		margin: 0;
 	}
 </style>

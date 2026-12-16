@@ -17,6 +17,8 @@ const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const AUTHOR_URL = 'https://piagetjonathan.ch';
+const SUPPORT = 'support@searchmark.ch';
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
 // the popup's own theme icons (Lucide: monitor, sun, moon)
 const THEME_ICONS = {
@@ -65,7 +67,8 @@ const THEME_ICONS = {
 			<slot />
 		</main>
 		<footer>
-			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget</a></span>
+			<a class="contact" href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
 			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
 			{
 				otherLanguages.map((other) => (
@@ -211,8 +214,15 @@ const THEME_ICONS = {
 
 	body {
 		margin: 0 auto;
-		max-width: 78rem;
+		max-width: 45rem;
 		padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+	}
+
+	@media (width >= 76rem) {
+		body {
+			max-width: 84rem;
+			padding-top: var(--space-6);
+		}
 	}
 
 	h1 {
@@ -245,8 +255,19 @@ const THEME_ICONS = {
 		padding-block: 0.75rem;
 	}
 
-	footer > a:first-child {
+	.credit {
+		color: var(--ink-dim);
+	}
+
+	.contact {
 		margin-right: auto;
+	}
+
+	.contact::before {
+		color: var(--ink-dim);
+		content: '·';
+		display: inline-block;
+		margin-right: 1.5rem;
 	}
 
 	.theme-switch {
@@ -305,6 +326,16 @@ const THEME_ICONS = {
 		footer {
 			align-items: start;
 			flex-direction: column;
+			padding-top: var(--space-2);
+		}
+
+		footer a,
+		.credit {
+			padding-block: 0.5rem;
+		}
+
+		.contact::before {
+			content: none;
 		}
 
 		.theme-switch {

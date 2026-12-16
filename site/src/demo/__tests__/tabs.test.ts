@@ -4,7 +4,7 @@ import {
 	SAMPLE_TAB,
 } from '../../../../screenshots/sample-bookmarks.mjs';
 import { createInMemoryBrowser } from '../inMemoryBrowser';
-import { createTabs, SETTINGS_TAB } from '../tabs';
+import { addressOf, createTabs, SETTINGS_TAB, urlTyped } from '../tabs';
 
 const setup = () => {
 	const { browser } = createInMemoryBrowser({
@@ -19,6 +19,7 @@ const setup = () => {
 		first: SAMPLE_TAB,
 		bookmarks: browser.bookmarks,
 		newTabTitle: 'New Tab',
+		searchTitle: 'Search',
 		onChange,
 		closePopup,
 	});
@@ -196,5 +197,41 @@ describe('a new tab', () => {
 		const [front] = await tabs.api.query();
 		expect(front).toMatchObject({ title: 'New Tab', url: 'chrome://newtab/' });
 		expect(closePopup).toHaveBeenCalledOnce();
+	});
+});
+
+describe('the address bar', () => {
+	it.each([
+		['github.com', 'https://github.com/'],
+		['  neal.fun/deep-sea  ', 'https://neal.fun/deep-sea'],
+		['http://example.com', 'http://example.com/'],
+		['localhost:4321', 'https://localhost:4321/'],
+	])('opens the address "%s" names', (typed, url) => {
+		expect(urlTyped(typed)).toBe(url);
+	});
+
+	it.each(['chats drôles', 'searchmark', '1.5'])(
+		'searches for "%s", which names no address',
+		(typed) => {
+			const url = urlTyped(typed);
+			expect(url).toMatch(/^https:\/\/search\.example\//);
+			expect(addressOf(url ?? '')).toBe(typed);
+		},
+	);
+
+	it('opens nothing for an empty text', () => {
+		expect(urlTyped('   ')).toBeUndefined();
+	});
+
+	it('shows the address of a page that is not a search', () => {
+		expect(addressOf(SAMPLE_TAB.url)).toBe(SAMPLE_TAB.url);
+	});
+
+	it('titles a search with its text, and goes back to the page before', async () => {
+		const { tabs } = setup();
+		await tabs.navigate(urlTyped('chats drôles') ?? '');
+		expect(tabs.current().title).toBe('chats drôles - Search');
+		tabs.back();
+		expect(tabs.current()).toBe(SAMPLE_TAB);
 	});
 });

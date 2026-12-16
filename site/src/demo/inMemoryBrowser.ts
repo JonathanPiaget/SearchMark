@@ -3,6 +3,7 @@ import {
 	SAMPLE_TAB,
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
+import { SURPRISE_FOLDERS, SURPRISE_TITLES_FR } from './surprise';
 import { createTabs, type TabsState } from './tabs';
 
 type BookmarkNode = {
@@ -54,6 +55,19 @@ const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
 };
 const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
+const SEARCH_TITLES: Record<string, string> = { fr: 'Recherche' };
+const SAMPLE_TITLES: Record<string, Record<string, string>> = {
+	fr: {
+		Work: 'Travail',
+		Learning: 'Apprentissage',
+		Reading: 'Lecture',
+		Recipes: 'Recettes',
+		'Design Systems': 'Systèmes de design',
+		'Web Design': 'Design web',
+		'Design Blogs': 'Blogs de design',
+		...SURPRISE_TITLES_FR,
+	},
+};
 
 const rootTitlesIn = (language: string) =>
 	ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
@@ -83,6 +97,10 @@ const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const sameJson = (a: unknown, b: unknown) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
+// Chrome keeps a bookmark's URL in its canonical form: "https://github.com" becomes "https://github.com/"
+const canonical = (url: string) =>
+	URL.canParse(url) ? new URL(url).href : url;
+
 function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	yield node;
 	for (const child of node.children ?? []) yield* walk(child);
@@ -91,6 +109,8 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 function createBookmarkTree(language: string, onChange = () => {}) {
 	let root = emptyTree(language);
 	let nextId = 3;
+	// the seed gives the sample bookmarks the same ids on every page
+	const sampleTitles = new Map<string, string>();
 
 	const find = (id: string): BookmarkNode => {
 		for (const node of walk(root)) if (node.id === id) return node;
@@ -105,7 +125,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		const parent = find(parentId);
 		if (!parent.children) throw new Error(`${parentId} is not a folder`);
 		const node: BookmarkNode = url
-			? { id: String(nextId++), parentId, title, url }
+			? { id: String(nextId++), parentId, title, url: canonical(url) }
 			: { id: String(nextId++), parentId, title, children: [] };
 		parent.children.push(node);
 		return node;
@@ -119,10 +139,17 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		);
 	};
 
+	const createSample = ({ title = '', ...bookmark }: NewBookmark) => {
+		const named = SAMPLE_TITLES[language]?.[title] ?? title;
+		const created = create({ ...bookmark, title: named });
+		sampleTitles.set(created.id, named);
+		return created;
+	};
+
 	const seed = (parentId: string, folders: SampleFolder[]) => {
 		for (const { folder, items = [], children = [] } of folders) {
-			const created = create({ parentId, title: folder });
-			for (const item of items) create({ parentId: created.id, ...item });
+			const created = createSample({ parentId, title: folder });
+			for (const item of items) createSample({ parentId: created.id, ...item });
 			seed(created.id, children);
 		}
 	};
@@ -131,6 +158,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		root = emptyTree(language);
 		nextId = 3;
 		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
+		seed(OTHER_BOOKMARKS_ID, SURPRISE_FOLDERS);
 	};
 
 	const state = (): BookmarksState => ({
@@ -138,13 +166,15 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		nextId,
 	});
 
-	/** A tree saved on a page in another language: its root folders take this one's names. */
+	/** A tree saved on a page in another language: its root folders and sample bookmarks take this one's names. */
 	const restore = (saved: BookmarksState) => {
 		root = structuredClone(saved.root);
 		nextId = saved.nextId;
 		const titles = rootTitlesIn(language);
 		find(TOOLBAR_ID).title = titles.toolbar;
 		find(OTHER_BOOKMARKS_ID).title = titles.other;
+		for (const node of walk(root))
+			node.title = sampleTitles.get(node.id) ?? node.title;
 	};
 
 	const api = {
@@ -157,7 +187,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 			[...walk(root)]
 				.filter(
 					(node) =>
-						(query.url === undefined || node.url === query.url) &&
+						(query.url === undefined || node.url === canonical(query.url)) &&
 						(query.title === undefined || node.title === query.title),
 				)
 				.map(withoutChildren),
@@ -274,6 +304,7 @@ export function createInMemoryBrowser(options: Options) {
 		first: SAMPLE_TAB,
 		bookmarks: bookmarks.api,
 		newTabTitle: NEW_TAB_TITLES[options.language] ?? 'New Tab',
+		searchTitle: SEARCH_TITLES[options.language] ?? 'Search',
 		onChange: options.onTabsChange ?? (() => {}),
 		closePopup: options.onClose,
 	});

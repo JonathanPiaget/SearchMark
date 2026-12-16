@@ -1,12 +1,40 @@
 import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 import { element } from './bookmarksBar';
 import { need } from './fakeBrowser';
-import { type createTabs, NEW_TAB_URL, type Tab } from './tabs';
+import { surprisePage } from './surprise';
+import {
+	addressOf,
+	type createTabs,
+	NEW_TAB_URL,
+	type Tab,
+	urlTyped,
+} from './tabs';
 
 type Tabs = ReturnType<typeof createTabs>;
 
 const SETTINGS_URL = '/demo/settings.html';
 const LOADING_MS = 300;
+
+/** The address bar: Enter opens what was typed in the tab in front, Escape or leaving it brings the address back. */
+function createAddressBar(input: HTMLInputElement, tabs: Tabs) {
+	let shown = input.value;
+	const show = (url: string) => {
+		shown = url === NEW_TAB_URL ? '' : addressOf(url);
+		input.value = shown;
+	};
+	input.addEventListener('focus', () => input.select());
+	input.addEventListener('blur', () => {
+		input.value = shown;
+	});
+	input.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape') input.blur();
+		if (event.key !== 'Enter') return;
+		const url = urlTyped(input.value);
+		input.blur();
+		if (url) void tabs.navigate(url);
+	});
+	return show;
+}
 
 /** Draws the tabs, the address, the arrows and the page of the tab in front. */
 export function createTabStrip(root: HTMLElement, tabs: Tabs) {
@@ -16,10 +44,16 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 	const skeleton = need(root, '.sample-page');
 	const tabPage = need(root, '.tab-page');
 	const newTab = need(root, '.new-tab');
+	const input = need<HTMLInputElement>(address, 'input');
+	const showAddress = createAddressBar(input, tabs);
 	const backButton = need(root, '.back');
 	const forwardButton = need(root, '.forward');
 
-	newTab.addEventListener('click', tabs.openNewTab);
+	// Chrome puts the cursor in the address bar of a new tab
+	newTab.addEventListener('click', () => {
+		tabs.openNewTab();
+		input.focus();
+	});
 	backButton.addEventListener('click', tabs.back);
 	forwardButton.addEventListener('click', tabs.forward);
 	let loading: number | undefined;
@@ -39,8 +73,22 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 			settings.title = tab.title;
 			return settings;
 		}
+		const surprise = surprisePage(tab.url, document.documentElement.lang);
+		if (surprise) return surprisePageOf(surprise);
 		const page = skeleton.cloneNode(true) as HTMLElement;
 		need(page, 'b').textContent = tab.title;
+		return page;
+	};
+
+	const surprisePageOf = ({
+		heading,
+		text,
+	}: {
+		heading: string;
+		text: string;
+	}) => {
+		const page = element('div', 'surprise');
+		page.append(element('h2', '', heading), element('p', '', text));
 		return page;
 	};
 
@@ -75,8 +123,9 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 		// the redraw drops the focused tab: a real browser keeps focus on the tab strip
 		if (hadFocus) need(strip, '[aria-current]').focus();
 		const blank = current.url === NEW_TAB_URL;
-		address.textContent = blank ? '' : current.url;
-		address.dataset.site = String(!current.settings && !blank);
+		showAddress(current.url);
+		const search = addressOf(current.url) !== current.url;
+		address.dataset.site = String(!current.settings && !blank && !search);
 		// aria-disabled keeps the focus on an arrow that has nowhere left to go
 		backButton.ariaDisabled = String(!tabs.canGoBack());
 		forwardButton.ariaDisabled = String(!tabs.canGoForward());

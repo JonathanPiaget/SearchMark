@@ -9,6 +9,8 @@ type Options = {
 	bookmarks: Bookmarks;
 	/** The browser's own name for an empty tab, in its language. */
 	newTabTitle: string;
+	/** The word a search's title ends with, in its language. */
+	searchTitle: string;
 	onChange: () => void;
 	/** A real browser closes the popup when the visitor lands on another tab. */
 	closePopup: () => void;
@@ -26,6 +28,30 @@ export const SETTINGS_TAB: Tab = {
 // Chrome's empty tab, which the popup reads as a page with nothing to save
 export const NEW_TAB_URL = 'chrome://newtab/';
 
+// a reserved domain: the demo names no search engine and sends nothing
+const SEARCH_URL = 'https://search.example/';
+const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
+const HOST = /^(localhost|[^\s/:?#]+\.[a-z]{2,})(:\d+)?([/?#]\S*)?$/i;
+
+/** The page a text typed in the address bar opens: the address it names, else a search for it. */
+export function urlTyped(text: string) {
+	const typed = text.trim();
+	if (!typed) return undefined;
+	if (SCHEME.test(typed) && URL.canParse(typed)) return new URL(typed).href;
+	if (HOST.test(typed)) return new URL(`https://${typed}`).href;
+	const search = new URL(SEARCH_URL);
+	search.searchParams.set('q', typed);
+	return search.href;
+}
+
+const searchedFor = (url: string) =>
+	url.startsWith(SEARCH_URL)
+		? (new URL(url).searchParams.get('q') ?? undefined)
+		: undefined;
+
+/** What the address bar shows: a search shows its text, as Chrome does. */
+export const addressOf = (url: string) => searchedFor(url) ?? url;
+
 export type TabsState = { entries: Entry[]; active: number };
 
 const entryOf = (page: Tab): Entry => ({ page, back: [], forward: [] });
@@ -35,6 +61,7 @@ export function createTabs({
 	first,
 	bookmarks,
 	newTabTitle,
+	searchTitle,
 	onChange,
 	closePopup,
 }: Options) {
@@ -67,8 +94,14 @@ export function createTabs({
 		onChange();
 	};
 
-	const titleOf = async (url: string) =>
-		(await bookmarks.search({ url }))[0]?.title || new URL(url).hostname;
+	const titleOf = async (url: string) => {
+		const bookmarked = (await bookmarks.search({ url }))[0]?.title;
+		if (bookmarked) return bookmarked;
+		const query = searchedFor(url);
+		return query === undefined
+			? new URL(url).hostname
+			: `${query} - ${searchTitle}`;
+	};
 
 	const show = (page: Tab) => {
 		activeEntry().page = page;

@@ -42,7 +42,7 @@ const folderNamed = async (
 
 describe('bookmarks', () => {
 	it('seeds the sample folders under the toolbar, as the popup expects', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const [tree] = await browser.bookmarks.getTree();
 		const toolbar = tree?.children?.[0];
 		expect(toolbar?.id).toBe('toolbar_____');
@@ -54,8 +54,25 @@ describe('bookmarks', () => {
 		]);
 	});
 
+	it('keeps the surprise folders out of the bar', async () => {
+		const { browser } = setup('en');
+		const [secret] = await browser.bookmarks.search({ title: 'Secret' });
+		expect(secret?.parentId).toBe('2');
+	});
+
+	it('names the sample folders in the page language', async () => {
+		const { browser } = setup('fr');
+		const [tree] = await browser.bookmarks.getTree();
+		expect(tree?.children?.[0]?.children?.map((node) => node.title)).toEqual([
+			'Travail',
+			'Apprentissage',
+			'Lecture',
+			'Recettes',
+		]);
+	});
+
 	it('creates a bookmark that search then finds by its url', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const work = await folderNamed(browser, 'Work');
 		const created = await browser.bookmarks.create({
 			parentId: work.id,
@@ -70,7 +87,7 @@ describe('bookmarks', () => {
 	});
 
 	it('finds a sample bookmark by url and a folder by exact title', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const [bookmark] = await browser.bookmarks.search({
 			url: BOOKMARKED_TAB.url,
 		});
@@ -78,8 +95,16 @@ describe('bookmarks', () => {
 		expect(await browser.bookmarks.search({ title: 'Wor' })).toEqual([]);
 	});
 
+	it('keeps urls in canonical form, as Chrome does', async () => {
+		const { browser } = setup('en');
+		const [github] = await browser.bookmarks.search({
+			url: 'https://github.com/',
+		});
+		expect(github?.url).toBe('https://github.com/');
+	});
+
 	it('returns copies, so a caller cannot change the tree', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const [tree] = await browser.bookmarks.getTree();
 		tree?.children?.splice(0);
 		const [again] = await browser.bookmarks.getTree();
@@ -87,7 +112,7 @@ describe('bookmarks', () => {
 	});
 
 	it('removes a bookmark', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const [bookmark] = await browser.bookmarks.search({
 			url: BOOKMARKED_TAB.url,
 		});
@@ -98,7 +123,7 @@ describe('bookmarks', () => {
 	});
 
 	it('refuses to remove a folder that still has children', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const work = await folderNamed(browser, 'Work');
 		await expect(browser.bookmarks.remove(work.id)).rejects.toThrow(
 			'non-empty',
@@ -106,7 +131,7 @@ describe('bookmarks', () => {
 	});
 
 	it('removes a folder with everything under it', async () => {
-		const { browser } = setup();
+		const { browser } = setup('en');
 		const work = await folderNamed(browser, 'Work');
 		await browser.bookmarks.removeTree(work.id);
 
@@ -272,6 +297,31 @@ describe('the state carried to the page in another language', () => {
 		]);
 	});
 
+	it('names the sample folders in the new page language', async () => {
+		const { state } = await leftOnEnglishPage();
+		const french = setup('fr');
+
+		french.restore(state);
+
+		expect(
+			await french.browser.bookmarks.search({ title: 'Travail' }),
+		).toHaveLength(1);
+		expect(await french.browser.bookmarks.search({ title: 'Work' })).toEqual(
+			[],
+		);
+	});
+
+	it('names the sample bookmarks in the new page language', async () => {
+		const { state } = await leftOnEnglishPage();
+		const french = setup('fr');
+
+		french.restore(state);
+
+		expect(
+			await french.browser.bookmarks.search({ title: 'Bravo, trouvé' }),
+		).toHaveLength(1);
+	});
+
 	it('gives the next bookmark a new id', async () => {
 		const { saved, state } = await leftOnEnglishPage();
 		const french = setup('fr');
@@ -292,7 +342,9 @@ describe('reset', () => {
 		const { browser, reset } = setup();
 		const before = await browser.bookmarks.getTree();
 		await browser.bookmarks.create({ parentId: TOOLBAR_ID, ...SAMPLE_TAB });
-		await browser.bookmarks.removeTree((await folderNamed(browser, 'Work')).id);
+		await browser.bookmarks.removeTree(
+			(await folderNamed(browser, 'Travail')).id,
+		);
 		await browser.storage.local.set({ theme: 'dark' });
 
 		reset();
