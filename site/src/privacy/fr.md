@@ -1,6 +1,6 @@
 # Politique de confidentialité de SearchMark
 
-**Dernière mise à jour :** 10 juin 2026
+**Dernière mise à jour&nbsp;:** 10 juin 2026
 
 ## Collecte de données
 
@@ -8,12 +8,12 @@ SearchMark ne collecte, ne stocke et ne transmet aucune donnée personnelle. Tou
 
 ## Autorisations
 
-SearchMark demande les autorisations suivantes :
+SearchMark demande les autorisations suivantes&nbsp;:
 
-- **Favoris :** pour lire et créer des favoris dans votre navigateur
-- **Onglets :** pour obtenir l'adresse et le titre de la page en cours afin de l'enregistrer en favori
-- **Stockage :** pour enregistrer vos préférences (comme le thème) localement dans votre navigateur
-- **Notifications :** pour afficher les messages natifs de succès ou d'erreur après l'enregistrement d'un favori
+- **Favoris&nbsp;:** pour lire et créer des favoris dans votre navigateur
+- **Onglets&nbsp;:** pour obtenir l'adresse et le titre de la page en cours afin de l'enregistrer en favori
+- **Stockage&nbsp;:** pour enregistrer vos préférences (comme le thème) localement dans votre navigateur
+- **Notifications&nbsp;:** pour afficher les messages natifs de succès ou d'erreur après l'enregistrement d'un favori
 
 ## Utilisation des données
 

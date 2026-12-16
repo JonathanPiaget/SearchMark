@@ -6,7 +6,7 @@ export default {
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
-		'Donnez un coup de fouet aux favoris natifs de votre navigateur : recherche floue rapide, tout au clavier, aucune donnée collectée.',
+		'Donnez un coup de fouet aux favoris natifs de votre navigateur\u00a0: recherche floue rapide, tout au clavier, aucune donnée collectée.',
 	home: {
 		demoTitle: 'Démo de SearchMark',
 		demoReset: 'Réinitialiser la démo',
@@ -22,11 +22,11 @@ export default {
 		points: [
 			{
 				title: 'Favoris natifs',
-				text: 'SearchMark travaille directement sur les favoris de votre navigateur. Pas de compte, pas de service de synchronisation, pas de dépendance : désinstallez-la et vos favoris sont exactement là où ils ont toujours été.',
+				text: 'SearchMark travaille directement sur les favoris de votre navigateur. Pas de compte, pas de service de synchronisation, pas de dépendance\u00a0: désinstallez-la et vos favoris sont exactement là où ils ont toujours été.',
 			},
 			{
 				title: 'Tout au clavier',
-				text: 'Ouvrez la popup, choisissez un dossier, enregistrez : le tout sans toucher la souris, sur n’importe quelle page.',
+				text: 'Ouvrez la popup, choisissez un dossier, enregistrez\u00a0: le tout sans toucher la souris, sur n’importe quelle page.',
 			},
 			{
 				title: 'Aucune donnée collectée',
