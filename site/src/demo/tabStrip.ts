@@ -6,6 +6,7 @@ import { type createTabs, NEW_TAB_URL, type Tab } from './tabs';
 type Tabs = ReturnType<typeof createTabs>;
 
 const SETTINGS_URL = '/demo/settings.html';
+const LOADING_MS = 300;
 
 /** Draws the tabs, the address, the arrows and the page of the tab in front. */
 export function createTabStrip(root: HTMLElement, tabs: Tabs) {
@@ -21,7 +22,14 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 	newTab.addEventListener('click', tabs.openNewTab);
 	backButton.addEventListener('click', tabs.back);
 	forwardButton.addEventListener('click', tabs.forward);
-	need(root, '.reload').addEventListener('click', tabs.reload);
+	let loading: number | undefined;
+	// the page comes back the same: a real browser still shows it loads
+	need(root, '.reload').addEventListener('click', () => {
+		tabs.reload();
+		window.clearTimeout(loading);
+		root.dataset.loading = '';
+		loading = window.setTimeout(() => delete root.dataset.loading, LOADING_MS);
+	});
 
 	const pageOf = (tab: Tab) => {
 		if (tab.url === NEW_TAB_URL) return element('div');
