@@ -307,10 +307,13 @@ const { title, reset } = Astro.props;
 		outline-offset: -2px;
 	}
 
-	/* no specificity, so the focus ring survives the unset */
-	:where(.tab) :global(button) {
-		all: unset;
+	.tab :global(button) {
+		background: none;
+		border: 0;
+		color: inherit;
 		cursor: pointer;
+		font: inherit;
+		padding: 0;
 	}
 
 	.badge {
