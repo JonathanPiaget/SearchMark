@@ -4,7 +4,10 @@ import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 interface Props {
 	title: string;
 	reset: string;
-	controls: Record<'back' | 'forward' | 'reload' | 'newTab', string>;
+	controls: Record<
+		'back' | 'forward' | 'reload' | 'newTab' | 'address',
+		string
+	>;
 }
 
 const { title, reset, controls } = Astro.props;
@@ -44,7 +47,7 @@ const { title, reset, controls } = Astro.props;
 					title={controls.reload}
 				></button>
 			</span>
-			<span class="address">{SAMPLE_TAB.url}</span>
+			<span class="address" data-placeholder={controls.address}>{SAMPLE_TAB.url}</span>
 			<button
 				class="extension"
 				type="button"
@@ -266,6 +269,10 @@ const { title, reset, controls } = Astro.props;
 
 	.address[data-site='false']::before {
 		content: none;
+	}
+
+	.address:empty::after {
+		content: attr(data-placeholder);
 	}
 
 	.extension {

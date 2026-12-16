@@ -13,6 +13,7 @@ export default {
 			forward: 'Forward',
 			reload: 'Reload this page',
 			newTab: 'New tab',
+			address: 'Search or enter address',
 		},
 		headline: 'Find and save bookmarks in seconds',
 		tagline:

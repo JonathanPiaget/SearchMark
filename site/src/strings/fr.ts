@@ -15,6 +15,7 @@ export default {
 			forward: 'Passer à la page suivante',
 			reload: 'Actualiser cette page',
 			newTab: 'Nouvel onglet',
+			address: 'Rechercher ou saisir une adresse',
 		},
 		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
 		tagline:
