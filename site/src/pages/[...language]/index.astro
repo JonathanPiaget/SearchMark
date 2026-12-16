@@ -166,6 +166,7 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) clamp(40rem, 50vw, 45rem);
 			grid-template-rows: repeat(3, auto) 1fr;
+			reading-flow: grid-columns;
 		}
 
 		main:has(.fake-browser) > :where(:not(.fake-browser)) {
