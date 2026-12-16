@@ -5,11 +5,11 @@ import {
 } from '../../../../screenshots/sample-bookmarks.mjs';
 import { createInMemoryBrowser, TOOLBAR_ID } from '../inMemoryBrowser';
 
-const setup = () => {
+const setup = (language = 'fr') => {
 	const onNotify = vi.fn();
 	const onClose = vi.fn();
 	const demo = createInMemoryBrowser({
-		language: 'fr',
+		language,
 		popupPath: '/demo',
 		onNotify,
 		onClose,
@@ -213,6 +213,77 @@ describe('root folders', () => {
 		expect(await rootTitles()).toEqual(['Barre de favoris', 'Autres favoris']);
 		reset();
 		expect(await rootTitles()).toEqual(['Barre de favoris', 'Autres favoris']);
+	});
+});
+
+describe('the state carried to the page in another language', () => {
+	const leftOnEnglishPage = async () => {
+		const english = setup('en');
+		const { browser, tabs } = english;
+		const saved = await browser.bookmarks.create({
+			parentId: (await folderNamed(browser, 'Work')).id,
+			...BOOKMARKED_TAB,
+		});
+		await browser.storage.local.set({ searchmark_language: 'fr' });
+		await browser.permissions.remove();
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		tabs.openNewTab();
+		await browser.runtime.openOptionsPage();
+		tabs.activate(0);
+		// the page keeps it in sessionStorage, as text
+		const state = JSON.parse(JSON.stringify(english.snapshot()));
+		return { english, saved, state };
+	};
+
+	it('brings back the bookmarks, the storage, the permission and the tabs', async () => {
+		const { english, saved, state } = await leftOnEnglishPage();
+		const french = setup('fr');
+
+		french.restore(state);
+
+		const [found] = await french.browser.bookmarks.search({
+			url: BOOKMARKED_TAB.url,
+		});
+		expect(found?.id).toBe(saved.id);
+		expect(await french.browser.storage.local.get()).toEqual(
+			await english.browser.storage.local.get(),
+		);
+		expect(await french.browser.permissions.contains()).toBe(false);
+		expect(french.tabs.list()).toEqual([
+			BOOKMARKED_TAB,
+			{ title: 'Nouvel onglet', url: 'chrome://newtab/' },
+			expect.objectContaining({ settings: true }),
+		]);
+		expect(french.tabs.activeIndex()).toBe(0);
+		french.tabs.back();
+		expect(french.tabs.current()).toEqual(SAMPLE_TAB);
+	});
+
+	it('names the root folders in the new page language', async () => {
+		const { state } = await leftOnEnglishPage();
+		const french = setup('fr');
+
+		french.restore(state);
+
+		const roots = await french.browser.bookmarks.getChildren('0');
+		expect(roots.map(({ title }) => title)).toEqual([
+			'Barre de favoris',
+			'Autres favoris',
+		]);
+	});
+
+	it('gives the next bookmark a new id', async () => {
+		const { saved, state } = await leftOnEnglishPage();
+		const french = setup('fr');
+		french.restore(state);
+
+		const next = await french.browser.bookmarks.create({
+			parentId: TOOLBAR_ID,
+			...SAMPLE_TAB,
+		});
+
+		expect(next.id).not.toBe(saved.id);
+		expect(await french.browser.bookmarks.get(saved.id)).toHaveLength(1);
 	});
 });
 

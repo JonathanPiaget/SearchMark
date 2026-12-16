@@ -3,7 +3,7 @@ import {
 	SAMPLE_TAB,
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
-import { createTabs } from './tabs';
+import { createTabs, type TabsState } from './tabs';
 
 type BookmarkNode = {
 	id: string;
@@ -17,6 +17,14 @@ export type StorageChanges = Record<
 	string,
 	{ oldValue?: unknown; newValue?: unknown }
 >;
+type BookmarksState = { root: BookmarkNode; nextId: number };
+/** What the visitor changed, as plain data that survives a page load. */
+export type DemoState = {
+	bookmarks: BookmarksState;
+	storage: Record<string, unknown>;
+	mayNotify: boolean;
+	tabs: TabsState;
+};
 type StorageListener = (changes: StorageChanges) => void;
 /** A window of the demo: `closed` once its iframe has left the page. */
 type Owner = { closed?: boolean };
@@ -47,8 +55,11 @@ const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 };
 const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
 
+const rootTitlesIn = (language: string) =>
+	ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
+
 const emptyTree = (language: string): BookmarkNode => {
-	const titles = ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
+	const titles = rootTitlesIn(language);
 	return {
 		id: '0',
 		title: '',
@@ -122,6 +133,20 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
 	};
 
+	const state = (): BookmarksState => ({
+		root: structuredClone(root),
+		nextId,
+	});
+
+	/** A tree saved on a page in another language: its root folders take this one's names. */
+	const restore = (saved: BookmarksState) => {
+		root = structuredClone(saved.root);
+		nextId = saved.nextId;
+		const titles = rootTitlesIn(language);
+		find(TOOLBAR_ID).title = titles.toolbar;
+		find(OTHER_BOOKMARKS_ID).title = titles.other;
+	};
+
 	const api = {
 		getTree: async () => [structuredClone(root)],
 		getSubTree: async (id: string) => [structuredClone(find(id))],
@@ -155,7 +180,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 	};
 
 	reset();
-	return { api, reset };
+	return { api, reset, state, restore };
 }
 
 function createStorageArea(onChange?: StorageListener) {
@@ -226,7 +251,13 @@ function createStorageArea(onChange?: StorageListener) {
 		stored = {};
 	};
 
-	return { api, apiOf, reset };
+	const state = () => jsonCopy(stored);
+
+	const restore = (saved: Record<string, unknown>) => {
+		stored = jsonCopy(saved);
+	};
+
+	return { api, apiOf, reset, state, restore };
 }
 
 /**
@@ -290,5 +321,19 @@ export function createInMemoryBrowser(options: Options) {
 		mayNotify = true;
 	};
 
-	return { browser, attach, reset, tabs };
+	const snapshot = (): DemoState => ({
+		bookmarks: bookmarks.state(),
+		storage: storage.state(),
+		mayNotify,
+		tabs: tabs.state(),
+	});
+
+	const restore = (state: DemoState) => {
+		bookmarks.restore(state.bookmarks);
+		storage.restore(state.storage);
+		mayNotify = state.mayNotify;
+		tabs.restore(state.tabs);
+	};
+
+	return { browser, attach, reset, snapshot, restore, tabs };
 }

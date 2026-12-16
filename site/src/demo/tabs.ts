@@ -26,6 +26,8 @@ export const SETTINGS_TAB: Tab = {
 // Chrome's empty tab, which the popup reads as a page with nothing to save
 export const NEW_TAB_URL = 'chrome://newtab/';
 
+export type TabsState = { entries: Entry[]; active: number };
+
 const entryOf = (page: Tab): Entry => ({ page, back: [], forward: [] });
 
 /** The tabs of the fake browser, and the extension APIs that read or open them. */
@@ -134,6 +136,23 @@ export function createTabs({
 		onChange();
 	};
 
+	const state = (): TabsState => structuredClone({ entries, active });
+
+	// a browser names its empty tab in its own language
+	const renamed = (page: Tab) =>
+		page.url === NEW_TAB_URL ? { ...page, title: newTabTitle } : page;
+
+	/** Tabs saved on a page in another language. */
+	const restore = (saved: TabsState) => {
+		entries = saved.entries.map(({ page, back, forward }) => ({
+			page: renamed(page),
+			back: back.map(renamed),
+			forward: forward.map(renamed),
+		}));
+		active = saved.active;
+		onChange();
+	};
+
 	return {
 		list: () => entries.map(({ page }) => page),
 		activeIndex: () => active,
@@ -151,5 +170,7 @@ export function createTabs({
 		openNewTab,
 		openOptionsPage,
 		reset,
+		state,
+		restore,
 	};
 }
