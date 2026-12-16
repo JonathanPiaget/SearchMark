@@ -361,7 +361,16 @@ const { title, reset } = Astro.props;
 		display: none;
 	}
 
-	.bookmarks-bar :global(:is(summary:hover, details[open] > summary)) {
+	.bookmarks-bar :global(button) {
+		background: none;
+		border: 0;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		text-align: start;
+	}
+
+	.bookmarks-bar :global(:is(summary:hover, details[open] > summary, button:hover)) {
 		background: var(--surface-2);
 	}
 
@@ -391,9 +400,10 @@ const { title, reset } = Astro.props;
 		z-index: 2;
 	}
 
-	.bookmarks-bar :global(li > span) {
+	.bookmarks-bar :global(li > :is(span, button)) {
 		border-radius: 3px;
 		display: block;
+		width: 100%;
 		overflow: hidden;
 		padding: 3px 6px;
 		text-overflow: ellipsis;

@@ -56,6 +56,13 @@ export function createTabs({
 	const titleOf = async (url: string) =>
 		(await bookmarks.search({ url }))[0]?.title || new URL(url).hostname;
 
+	/** A link followed in the tab in front, as a click on a bookmark of the bar. */
+	const navigate = async (url: string) => {
+		tabs[active] = { url, title: await titleOf(url) };
+		closePopup();
+		onChange();
+	};
+
 	const settingsIndex = () => tabs.findIndex((tab) => tab.settings);
 
 	// the extension's own rule for its badge
@@ -95,6 +102,7 @@ export function createTabs({
 		close,
 		isBookmarked,
 		api,
+		navigate,
 		openOptionsPage,
 		reset,
 	};

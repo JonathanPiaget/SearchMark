@@ -1,3 +1,4 @@
+import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 import { element } from './bookmarksBar';
 import { need } from './fakeBrowser';
 import type { createTabs, Tab } from './tabs';
@@ -51,7 +52,7 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 
 	return () => {
 		const current = tabs.current();
-		const onSample = tabs.activeIndex() === 0;
+		const onSample = current === SAMPLE_TAB;
 		const hadFocus = strip.contains(document.activeElement);
 		strip.replaceChildren(...tabs.list().map(tabElement));
 		// the redraw drops the focused tab: a real browser keeps focus on the tab strip

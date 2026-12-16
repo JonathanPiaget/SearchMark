@@ -115,6 +115,10 @@ export function startFakeBrowser(root: HTMLElement) {
 	const showBar = createBookmarksBar(
 		need(root, '.bookmarks-bar'),
 		demo.browser.bookmarks.getTree,
+		(url, inNewTab) =>
+			void (inNewTab
+				? demo.tabs.api.create({ url, active: false })
+				: demo.tabs.navigate(url)),
 	);
 	const showBookmarks = async () => {
 		await showBar();

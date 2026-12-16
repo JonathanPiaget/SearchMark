@@ -17,32 +17,45 @@ export const element = (tag: string, className = '', text = '') => {
 	return created;
 };
 
-const folderList = (nodes: Bookmark[]) => {
+type Open = (url: string, inNewTab: boolean) => void;
+
+const bookmarkButton = (node: Bookmark, open: Open, className = '') => {
+	const button = element('button', className, node.title || node.url);
+	const follow = (inNewTab: boolean) => {
+		button.closest('details')?.removeAttribute('open');
+		if (node.url) open(node.url, inNewTab);
+	};
+	button.addEventListener('click', (event) =>
+		follow(event.metaKey || event.ctrlKey),
+	);
+	button.addEventListener('auxclick', (event) => {
+		if (event.button === 1) follow(true);
+	});
+	return button;
+};
+
+const folderList = (nodes: Bookmark[], open: Open) => {
 	const list = element('ul');
 	for (const node of nodes) {
 		const item = element('li');
-		item.append(
-			element(
-				'span',
-				node.children ? 'folder-name' : '',
-				node.title || node.url,
-			),
-		);
-		if (node.children?.length) item.append(folderList(node.children));
+		if (!node.children) item.append(bookmarkButton(node, open));
+		else {
+			item.append(element('span', 'folder-name', node.title));
+			if (node.children.length) item.append(folderList(node.children, open));
+		}
 		list.append(item);
 	}
 	return list;
 };
 
-const barItem = (node: Bookmark) => {
-	if (!node.children)
-		return element('span', 'bookmark', node.title || node.url);
+const barItem = (node: Bookmark, open: Open) => {
+	if (!node.children) return bookmarkButton(node, open, 'bookmark');
 	const folder = element('details');
 	folder.setAttribute('name', 'bookmarks-bar');
 	const summary = element('summary');
 	summary.innerHTML = FOLDER_ICON;
 	summary.append(node.title);
-	folder.append(summary, folderList(node.children));
+	folder.append(summary, folderList(node.children, open));
 	return folder;
 };
 
@@ -55,6 +68,7 @@ const toolbarOf = (tree: Bookmark[]) =>
 export function createBookmarksBar(
 	bar: HTMLElement,
 	getTree: () => Promise<Bookmark[]>,
+	open: Open,
 ) {
 	const closeFoldersOutside = (event: MouseEvent) => {
 		for (const folder of bar.querySelectorAll('details[open]')) {
@@ -66,6 +80,8 @@ export function createBookmarksBar(
 
 	return async () => {
 		const toolbar = toolbarOf(await getTree());
-		bar.replaceChildren(...(toolbar?.children ?? []).map(barItem));
+		bar.replaceChildren(
+			...(toolbar?.children ?? []).map((node) => barItem(node, open)),
+		);
 	};
 }

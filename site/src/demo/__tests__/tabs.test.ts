@@ -101,8 +101,20 @@ describe('switching and closing tabs', () => {
 		expect(tabs.current().url).toBe('https://example.com');
 	});
 
+	it('follows a link in the tab in front, and closes the popup', async () => {
+		const { tabs, closePopup } = setup();
+		await tabs.api.create({ url: 'https://example.com', active: false });
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		expect(tabs.list()).toEqual([
+			{ url: BOOKMARKED_TAB.url, title: BOOKMARKED_TAB.title },
+			{ url: 'https://example.com', title: 'example.com' },
+		]);
+		expect(closePopup).toHaveBeenCalledOnce();
+	});
+
 	it('comes back to the sample tab alone on reset', async () => {
 		const { tabs } = setup();
+		await tabs.navigate(BOOKMARKED_TAB.url);
 		await tabs.api.create({ url: BOOKMARKED_TAB.url });
 		await tabs.openOptionsPage();
 		tabs.reset();
