@@ -1,6 +1,11 @@
 import { onPageThemeChange } from '../theme';
 import { createBookmarksBar } from './bookmarksBar';
-import { createInMemoryBrowser } from './inMemoryBrowser';
+import { createInMemoryBrowser, type StorageChanges } from './inMemoryBrowser';
+import {
+	carryState,
+	languageToFollow,
+	takeCarriedState,
+} from './popupLanguage';
 import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
 import { createTabStrip } from './tabStrip';
 
@@ -104,7 +109,10 @@ export function startFakeBrowser(root: HTMLElement) {
 		popupPath: POPUP_PATH,
 		onNotify: notification.show,
 		onClose: close,
-		onStorageChange: followPopupTheme,
+		onStorageChange: (changes) => {
+			followPopupTheme(changes);
+			followPopupLanguage(changes);
+		},
 		onBookmarksChange: () => void showBookmarks(),
 		onTabsChange: () => {
 			showTabs();
@@ -125,6 +133,15 @@ export function startFakeBrowser(root: HTMLElement) {
 		badge.hidden = !(await demo.tabs.isBookmarked());
 	};
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
+	// the page's language is its address: the demo crosses the load to the same page in the chosen one
+	const followPopupLanguage = (changes: StorageChanges) => {
+		const language = languageToFollow(changes, document.documentElement.lang);
+		if (!language) return;
+		carryState({ demo: demo.snapshot(), popupOpen: !frame.hidden });
+		location.assign(
+			need<HTMLAnchorElement>(document, `a[hreflang="${language}"]`).href,
+		);
+	};
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: Window & typeof globalThis) => {
 		followPopupHeight(popup);
@@ -150,9 +167,13 @@ export function startFakeBrowser(root: HTMLElement) {
 	new ResizeObserver(fitPopup).observe(need(root, '.toolbar'));
 
 	onPageThemeChange(showPageTheme);
-	forgetPopupCache();
+	const carried = takeCarriedState();
+	// the popup's cache matches a carried state, not the sample
+	if (carried) demo.restore(carried.demo);
+	else forgetPopupCache();
 	showPageTheme();
 	showTabs();
 	void showBookmarks();
-	loadPopup();
+	if (carried?.popupOpen === false) close();
+	else loadPopup();
 }
