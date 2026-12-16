@@ -14,7 +14,7 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 
 <Layout>
 	<h1>{home.headline}</h1>
-	<p>{home.tagline}</p>
+	<p class="tagline">{home.tagline}</p>
 
 	<Demo title={home.demoTitle} reset={home.demoReset} />
 
@@ -44,6 +44,13 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 </Layout>
 
 <style>
+	.tagline {
+		font-size: var(--size-lead);
+		margin: var(--gap-title) 0 var(--gap-block);
+		max-width: 34rem;
+		text-wrap: pretty;
+	}
+
 	.stores {
 		display: flex;
 		flex-wrap: wrap;
