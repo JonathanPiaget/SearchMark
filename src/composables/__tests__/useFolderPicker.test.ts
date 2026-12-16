@@ -93,8 +93,8 @@ describe('useFolderPicker', () => {
 		expect(picker.highlighted.value.row).toBe(0);
 	});
 
-	it('ArrowUp at the first folder reaches the toolbar row; Enter selects it with the row title', async () => {
-		const { picker, onChange } = await setup({ toolbarRowTitle: 'Toolbar' });
+	it('ArrowUp at the first folder reaches the toolbar row; Enter selects it with the browser title', async () => {
+		const { picker, onChange } = await setup({ showToolbarRow: true });
 
 		type(picker, 'w');
 		expect(picker.rows.value[0]?.kind).toBe('toolbar');
@@ -107,13 +107,13 @@ describe('useFolderPicker', () => {
 
 		picker.onKeydown(key('Enter'));
 		expect(onChange).toHaveBeenCalledWith(
-			expect.objectContaining({ id: 'toolbar', title: 'Toolbar' }),
+			expect.objectContaining({ id: 'toolbar', title: 'Bookmarks Bar' }),
 		);
-		expect(picker.inputText.value).toBe('Toolbar');
+		expect(picker.inputText.value).toBe('Bookmarks Bar');
 	});
 
 	it('toolbar row is reachable even when nothing matches', async () => {
-		const { picker, onChange } = await setup({ toolbarRowTitle: 'Toolbar' });
+		const { picker, onChange } = await setup({ showToolbarRow: true });
 
 		type(picker, 'zzz');
 		expect(picker.highlighted.value.row).toBe(-1);
@@ -181,22 +181,19 @@ describe('useFolderPicker', () => {
 	});
 
 	it.each([
-		['with a toolbar row', 'Toolbar', 'Toolbar'],
-		['without a toolbar row', undefined, 'Bookmarks Bar'],
-	])(
-		'autoSelectDefault selects the toolbar %s',
-		async (_, toolbarRowTitle, title) => {
-			const { picker, onChange } = await setup({
-				autoSelectDefault: true,
-				toolbarRowTitle,
-			});
+		['with a toolbar row', true],
+		['without a toolbar row', false],
+	])('autoSelectDefault selects the toolbar %s', async (_, showToolbarRow) => {
+		const { picker, onChange } = await setup({
+			autoSelectDefault: true,
+			showToolbarRow,
+		});
 
-			expect(onChange).toHaveBeenCalledWith(
-				expect.objectContaining({ id: 'toolbar', title }),
-			);
-			expect(picker.inputText.value).toBe(title);
-		},
-	);
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({ id: 'toolbar', title: 'Bookmarks Bar' }),
+		);
+		expect(picker.inputText.value).toBe('Bookmarks Bar');
+	});
 
 	it('autoSelectDefault yields to a preset modelValue', async () => {
 		const { onChange } = await setup({
@@ -414,13 +411,13 @@ describe('useFolderPicker', () => {
 		});
 
 		it.each([
-			['with a toolbar row', 'Toolbar'],
-			['without a toolbar row', undefined],
+			['with a toolbar row', true],
+			['without a toolbar row', false],
 		])(
 			'Enter with no folder match makes a pending folder %s, a second Enter submits',
-			async (_, toolbarRowTitle) => {
+			async (_, showToolbarRow) => {
 				const { picker, onPending, onSubmit } = await setupCreate({
-					toolbarRowTitle,
+					showToolbarRow,
 				});
 				type(picker, 'tarts');
 
@@ -538,7 +535,7 @@ describe('useFolderPicker', () => {
 
 		it('is off without onPending: Shift+Enter picks the highlighted folder, Enter with no match submits', async () => {
 			const { picker, onChange, onSubmit } = await setup({
-				toolbarRowTitle: 'Toolbar',
+				showToolbarRow: true,
 			});
 			type(picker, 'wine');
 			expect(picker.canCreate.value).toBe(false);
@@ -555,7 +552,7 @@ describe('useFolderPicker', () => {
 
 		it('Enter with no folder match picks the bookmark toolbar row when it is highlighted', async () => {
 			const { picker, onPending, onChange } = await setupCreate({
-				toolbarRowTitle: 'Toolbar',
+				showToolbarRow: true,
 			});
 			type(picker, 'tarts');
 			picker.onKeydown(key('ArrowUp'));
@@ -613,7 +610,7 @@ describe('useFolderPicker', () => {
 			const onPending = vi.fn();
 			const result = await setup({
 				folders: ref(TREE),
-				toolbarRowTitle: 'Toolbar',
+				showToolbarRow: true,
 				onPending,
 				...overrides,
 			});
@@ -752,7 +749,7 @@ describe('useFolderPicker', () => {
 			expect(picker.scope.value).toBeNull();
 			expect(picker.selected.value?.id).toBe('toolbar');
 			expect(onChange).toHaveBeenLastCalledWith(
-				expect.objectContaining({ id: 'toolbar', title: 'Toolbar' }),
+				expect.objectContaining({ id: 'toolbar', title: 'Bookmarks Bar' }),
 			);
 			expect(picker.inputText.value).toBe('');
 			expect(picker.isOpen.value).toBe(false);

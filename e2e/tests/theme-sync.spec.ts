@@ -19,3 +19,17 @@ test('changing the theme in Settings updates an open popup live', async ({
 	await settings.selectOption('#theme-select', 'light');
 	await expect.poll(() => themeOf(popup)).toBe('light');
 });
+
+test('changing the theme in the popup updates an open Settings select', async ({
+	context,
+	extensionId,
+}) => {
+	const settings = await openSettings(context, extensionId);
+	await expect(settings.locator('#theme-select')).toHaveValue('auto');
+
+	const popup = await openPopup(context, extensionId);
+	await popup.emulateMedia({ reducedMotion: 'reduce' });
+	await popup.getByRole('button', { name: /^Theme/ }).click();
+
+	await expect(settings.locator('#theme-select')).toHaveValue('light');
+});

@@ -1,7 +1,15 @@
+import { type Language, languageOf } from '../languages';
 import { onPageThemeChange } from '../theme';
-import { createInMemoryBrowser } from './inMemoryBrowser';
+import { createBookmarksBar } from './bookmarksBar';
+import { createInMemoryBrowser, type StorageChanges } from './inMemoryBrowser';
+import {
+	carryState,
+	languageToFollow,
+	speakingIn,
+	takeCarriedState,
+} from './popupLanguage';
 import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
-import { startPrototypeScope } from './prototypeScope';
+import { createTabStrip } from './tabStrip';
 
 const POPUP_PATH = '/demo';
 const POPUP_URL = `${POPUP_PATH}/popup.html`;
@@ -42,11 +50,19 @@ const createNotification = (element: HTMLElement) => {
 export function startFakeBrowser(root: HTMLElement) {
 	const frame = need<HTMLIFrameElement>(root, 'iframe');
 	const icon = need<HTMLButtonElement>(root, '.extension');
+	const browserWindow = need(root, '.window');
+	const badge = need(root, '.badge');
 	const viewport = need(root, '.viewport');
 	const notification = createNotification(need(root, '.notification'));
 
+	let popupHeight: ResizeObserver | undefined;
+
 	// a new document each time, as a real popup; replace() keeps it out of the page's history
-	const loadPopup = () => frame.contentWindow?.location.replace(POPUP_URL);
+	const loadPopup = () => {
+		popupHeight?.disconnect();
+		frame.dataset.pending = '';
+		frame.contentWindow?.location.replace(POPUP_URL);
+	};
 
 	const close = () => {
 		const hadFocus = document.activeElement === frame;
@@ -65,18 +81,29 @@ export function startFakeBrowser(root: HTMLElement) {
 		if (event.key === 'Escape' && !event.defaultPrevented) close();
 	};
 
+	// a click in the popup's document never reaches the page, one on its border does
+	const closeOnClickInWindow = (event: MouseEvent) => {
+		const target = event.target as Element;
+		if (frame.hidden || !browserWindow.contains(target)) return;
+		if (target !== frame && !target.closest('.extension')) close();
+	};
+
 	const fitPopup = () => {
 		const scale = Math.min(1, viewport.clientWidth / POPUP_SPACE);
 		root.style.setProperty('--popup-scale', String(scale));
 	};
 
-	// a real popup is as tall as its document; the stylesheet caps it as the browser does
+	// a real popup is as tall as its document, and shows once it has one; the stylesheet caps it as the browser does
 	const followPopupHeight = (popup: Window & typeof globalThis) => {
 		if (popup !== frame.contentWindow) return;
 		const page = popup.document.documentElement;
-		new popup.ResizeObserver(() => {
+		popupHeight = new popup.ResizeObserver(() => {
+			// the document has no height until the popup's app is mounted
+			if (!page.offsetHeight) return;
 			frame.style.height = `${page.offsetHeight}px`;
-		}).observe(page);
+			delete frame.dataset.pending;
+		});
+		popupHeight.observe(page);
 	};
 
 	const demo = createInMemoryBrowser({
@@ -84,9 +111,54 @@ export function startFakeBrowser(root: HTMLElement) {
 		popupPath: POPUP_PATH,
 		onNotify: notification.show,
 		onClose: close,
-		onStorageChange: followPopupTheme,
+		onStorageChange: (changes) => {
+			followPopupTheme(changes);
+			followPopupLanguage(changes);
+		},
+		onBookmarksChange: () => void showBookmarks(),
+		onTabsChange: () => {
+			showTabs();
+			void showBookmarks();
+		},
 	});
+	const showTabs = createTabStrip(root, demo.tabs);
+	const showBar = createBookmarksBar(
+		need(root, '.bookmarks-bar'),
+		demo.browser.bookmarks.getTree,
+		(url, inNewTab) =>
+			void (inNewTab
+				? demo.tabs.api.create({ url, active: false })
+				: demo.tabs.navigate(url)),
+	);
+	const showBookmarks = async () => {
+		await showBar();
+		badge.hidden = !(await demo.tabs.isBookmarked());
+	};
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
+	// the page's language is its address: the demo crosses the load to the same page in the chosen one
+	const carryDemo = (language: Language) =>
+		carryState({
+			demo: speakingIn(demo.snapshot(), language),
+			popupOpen: !frame.hidden,
+		});
+	const followPopupLanguage = (changes: StorageChanges) => {
+		const language = languageToFollow(changes, document.documentElement.lang);
+		if (!language) return;
+		carryDemo(language);
+		location.assign(
+			need<HTMLAnchorElement>(document, `a[hreflang="${language}"]`).href,
+		);
+	};
+	// a link opened in another tab leaves this page as it is: nothing to carry
+	const carryOnLanguageLink = (event: MouseEvent) => {
+		const link = (event.target as Element).closest<HTMLAnchorElement>(
+			'a[hreflang]',
+		);
+		const plainClick =
+			event.button === 0 &&
+			!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+		if (link && plainClick) carryDemo(languageOf(link.hreflang));
+	};
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: Window & typeof globalThis) => {
 		followPopupHeight(popup);
@@ -103,6 +175,8 @@ export function startFakeBrowser(root: HTMLElement) {
 	};
 
 	icon.addEventListener('click', () => (frame.hidden ? open() : close()));
+	document.addEventListener('click', closeOnClickInWindow);
+	document.addEventListener('click', carryOnLanguageLink);
 	need(root, '.reset').addEventListener('click', reset);
 	frame.addEventListener('load', () =>
 		frame.contentWindow?.addEventListener('keydown', closeOnEscape),
@@ -111,9 +185,13 @@ export function startFakeBrowser(root: HTMLElement) {
 	new ResizeObserver(fitPopup).observe(need(root, '.toolbar'));
 
 	onPageThemeChange(showPageTheme);
-	forgetPopupCache();
+	const carried = takeCarriedState();
+	// the popup's cache matches a carried state, not the sample
+	if (carried) demo.restore(carried.demo);
+	else forgetPopupCache();
 	showPageTheme();
-	// PROTOTYPE (plan step 3d)
-	startPrototypeScope({ root, frame, icon, demo, close });
-	loadPopup();
+	showTabs();
+	void showBookmarks();
+	if (carried?.popupOpen === false) close();
+	else loadPopup();
 }

@@ -30,11 +30,21 @@ const pressEnterToSave = (popup: Page) =>
 		if (!popup.isClosed()) throw error;
 	});
 
-const expectPendingField = async (popup: Page, title: string) => {
+const toolbarTitle = (serviceWorker: Worker) =>
+	serviceWorker.evaluate(async () => {
+		const [tree] = await chrome.bookmarks.getTree();
+		return tree?.children?.[0]?.title ?? '';
+	});
+
+const expectPendingField = async (
+	popup: Page,
+	serviceWorker: Worker,
+	title: string,
+) => {
 	await expect(popup.locator('#folder-search')).toHaveValue(title);
 	await expect(popup.locator('.pending-badge')).toBeVisible();
 	await expect(popup.locator('.pending-path')).toContainText(
-		'Bookmark toolbar',
+		await toolbarTitle(serviceWorker),
 	);
 	await expect(popup.locator('.dropdown-container')).toBeHidden();
 };
@@ -50,7 +60,7 @@ test('the footer button stages a pending folder that is created on save', async 
 	await popup.fill('#folder-search', 'Tarts');
 	await popup.locator('.create-folder-button').click();
 
-	await expectPendingField(popup, 'Tarts');
+	await expectPendingField(popup, serviceWorker, 'Tarts');
 	expect(await toolbarFolder(serviceWorker, 'Tarts')).toBeUndefined();
 
 	await popup.click('.save-button');
@@ -72,7 +82,7 @@ test('Enter with no match stages a pending folder, a second Enter saves into it'
 	await expect(popup.locator('.no-results')).toContainText('Quiches');
 	await popup.press('#folder-search', 'Enter');
 
-	await expectPendingField(popup, 'Quiches');
+	await expectPendingField(popup, serviceWorker, 'Quiches');
 
 	await pressEnterToSave(popup);
 

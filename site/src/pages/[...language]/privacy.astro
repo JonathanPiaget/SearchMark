@@ -26,5 +26,28 @@ const { Content } = policy;
 ---
 
 <Layout title={STRINGS[language].privacy}>
-	<Content />
+	<article class="policy">
+		<Content />
+	</article>
 </Layout>
+
+<style>
+	.policy :global(:is(p, ul)) {
+		max-width: 32rem;
+	}
+
+	.policy :global(h1) {
+		margin-bottom: var(--gap-title);
+	}
+
+	.policy :global(h2) {
+		font-size: var(--size-lead);
+		font-weight: 600;
+		line-height: 1.3;
+		margin: var(--gap-block) 0 var(--space-2);
+	}
+
+	.policy :global(ul) {
+		padding-inline-start: 1.25em;
+	}
+</style>

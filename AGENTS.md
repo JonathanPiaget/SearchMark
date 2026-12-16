@@ -122,6 +122,7 @@ Commit / PR conventions:
 - Internationalization: every user-facing string must exist in both [src/locales/en.yml](src/locales/en.yml) and [src/locales/fr.yml](src/locales/fr.yml).
 - Theming uses CSS variables ([src/entrypoints/theme-variables.css](src/entrypoints/theme-variables.css)) with Auto/Light/Dark modes persisted in storage and synced across popup + settings.
 - Icons come from Lucide via `unplugin-icons`; import as components (e.g. `import IconSun from '~icons/lucide/sun'`).
+- Public site (`site/`, Astro): read [site/DESIGN.md](site/DESIGN.md) before adding or restyling a page.
 
 ## Agent skills
 

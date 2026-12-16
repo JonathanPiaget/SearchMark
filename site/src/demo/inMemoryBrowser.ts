@@ -3,6 +3,7 @@ import {
 	SAMPLE_TAB,
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
+import { createTabs, type TabsState } from './tabs';
 
 type BookmarkNode = {
 	id: string;
@@ -16,6 +17,14 @@ export type StorageChanges = Record<
 	string,
 	{ oldValue?: unknown; newValue?: unknown }
 >;
+type BookmarksState = { root: BookmarkNode; nextId: number };
+/** What the visitor changed, as plain data that survives a page load. */
+export type DemoState = {
+	bookmarks: BookmarksState;
+	storage: Record<string, unknown>;
+	mayNotify: boolean;
+	tabs: TabsState;
+};
 type StorageListener = (changes: StorageChanges) => void;
 /** A window of the demo: `closed` once its iframe has left the page. */
 type Owner = { closed?: boolean };
@@ -28,25 +37,43 @@ type Options = {
 	onClose: () => void;
 	/** Outlives the popup's documents, unlike the listeners the popup adds. */
 	onStorageChange?: StorageListener;
+	onBookmarksChange?: () => void;
+	onTabsChange?: () => void;
 };
 
 // Firefox's own id: the popup looks for it there, and takes the first root on Chrome
 export const TOOLBAR_ID = 'toolbar_____';
 const OTHER_BOOKMARKS_ID = '2';
 
-const emptyTree = (): BookmarkNode => ({
-	id: '0',
-	title: '',
-	children: [
-		{ id: TOOLBAR_ID, parentId: '0', title: 'Bookmarks bar', children: [] },
-		{
-			id: OTHER_BOOKMARKS_ID,
-			parentId: '0',
-			title: 'Other bookmarks',
-			children: [],
-		},
-	],
-});
+// Chrome's own names: a browser names its root folders and its empty tab in its language
+const ENGLISH_ROOT_TITLES = {
+	toolbar: 'Bookmarks Bar',
+	other: 'Other Bookmarks',
+};
+const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
+	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
+};
+const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
+
+const rootTitlesIn = (language: string) =>
+	ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
+
+const emptyTree = (language: string): BookmarkNode => {
+	const titles = rootTitlesIn(language);
+	return {
+		id: '0',
+		title: '',
+		children: [
+			{ id: TOOLBAR_ID, parentId: '0', title: titles.toolbar, children: [] },
+			{
+				id: OTHER_BOOKMARKS_ID,
+				parentId: '0',
+				title: titles.other,
+				children: [],
+			},
+		],
+	};
+};
 
 const withoutChildren = ({ children, ...node }: BookmarkNode): BookmarkNode =>
 	node;
@@ -61,8 +88,8 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	for (const child of node.children ?? []) yield* walk(child);
 }
 
-function createBookmarkTree() {
-	let root = emptyTree();
+function createBookmarkTree(language: string, onChange = () => {}) {
+	let root = emptyTree(language);
 	let nextId = 3;
 
 	const find = (id: string): BookmarkNode => {
@@ -101,9 +128,23 @@ function createBookmarkTree() {
 	};
 
 	const reset = () => {
-		root = emptyTree();
+		root = emptyTree(language);
 		nextId = 3;
 		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
+	};
+
+	const state = (): BookmarksState => ({
+		root: structuredClone(root),
+		nextId,
+	});
+
+	/** A tree saved on a page in another language: its root folders take this one's names. */
+	const restore = (saved: BookmarksState) => {
+		root = structuredClone(saved.root);
+		nextId = saved.nextId;
+		const titles = rootTitlesIn(language);
+		find(TOOLBAR_ID).title = titles.toolbar;
+		find(OTHER_BOOKMARKS_ID).title = titles.other;
 	};
 
 	const api = {
@@ -120,18 +161,26 @@ function createBookmarkTree() {
 						(query.title === undefined || node.title === query.title),
 				)
 				.map(withoutChildren),
-		create: async (bookmark: NewBookmark) => structuredClone(create(bookmark)),
+		create: async (bookmark: NewBookmark) => {
+			const created = structuredClone(create(bookmark));
+			onChange();
+			return created;
+		},
 		remove: async (id: string) => {
 			if (find(id).children?.length) {
 				throw new Error("Can't remove non-empty folder (use recursive).");
 			}
 			detach(id);
+			onChange();
 		},
-		removeTree: async (id: string) => detach(id),
+		removeTree: async (id: string) => {
+			detach(id);
+			onChange();
+		},
 	};
 
 	reset();
-	return { api, reset };
+	return { api, reset, state, restore };
 }
 
 function createStorageArea(onChange?: StorageListener) {
@@ -202,7 +251,13 @@ function createStorageArea(onChange?: StorageListener) {
 		stored = {};
 	};
 
-	return { api, apiOf, reset };
+	const state = () => jsonCopy(stored);
+
+	const restore = (saved: Record<string, unknown>) => {
+		stored = jsonCopy(saved);
+	};
+
+	return { api, apiOf, reset, state, restore };
 }
 
 /**
@@ -210,8 +265,18 @@ function createStorageArea(onChange?: StorageListener) {
  * owns it, so what the visitor changed outlives the popup's document.
  */
 export function createInMemoryBrowser(options: Options) {
-	const bookmarks = createBookmarkTree();
+	const bookmarks = createBookmarkTree(
+		options.language,
+		options.onBookmarksChange,
+	);
 	const storage = createStorageArea(options.onStorageChange);
+	const tabs = createTabs({
+		first: SAMPLE_TAB,
+		bookmarks: bookmarks.api,
+		newTabTitle: NEW_TAB_TITLES[options.language] ?? 'New Tab',
+		onChange: options.onTabsChange ?? (() => {}),
+		closePopup: options.onClose,
+	});
 	// the only optional permission of the extension; granted so the visitor sees the feedback of a save
 	let mayNotify = true;
 
@@ -223,7 +288,7 @@ export function createInMemoryBrowser(options: Options) {
 				if (message.type === 'NOTIFY' && mayNotify)
 					options.onNotify(message.message ?? '');
 			},
-			openOptionsPage: async () => {},
+			openOptionsPage: tabs.openOptionsPage,
 		},
 		i18n: { getUILanguage: () => options.language },
 		commands: { getAll: async () => [] },
@@ -238,10 +303,7 @@ export function createInMemoryBrowser(options: Options) {
 				return true;
 			},
 		},
-		tabs: {
-			query: async () => [{ id: 1, index: 0, active: true, ...SAMPLE_TAB }],
-			create: async () => ({}),
-		},
+		tabs: tabs.api,
 		bookmarks: bookmarks.api,
 		storage: { local: storage.api },
 	};
@@ -255,8 +317,23 @@ export function createInMemoryBrowser(options: Options) {
 	const reset = () => {
 		bookmarks.reset();
 		storage.reset();
+		tabs.reset();
 		mayNotify = true;
 	};
 
-	return { browser, attach, reset };
+	const snapshot = (): DemoState => ({
+		bookmarks: bookmarks.state(),
+		storage: storage.state(),
+		mayNotify,
+		tabs: tabs.state(),
+	});
+
+	const restore = (state: DemoState) => {
+		bookmarks.restore(state.bookmarks);
+		storage.restore(state.storage);
+		mayNotify = state.mayNotify;
+		tabs.restore(state.tabs);
+	};
+
+	return { browser, attach, reset, snapshot, restore, tabs };
 }

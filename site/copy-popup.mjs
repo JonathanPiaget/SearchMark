@@ -35,7 +35,6 @@ for (const folder of ['chunks', 'assets', '_locales']) {
 // the popup's logo is a root-absolute /icon.svg
 cpSync(resolve(EXTENSION, 'icon.svg'), resolve(PUBLIC, 'icon.svg'));
 
-// PROTOTYPE (plan step 3d): settings.html is copied for the second tab
 for (const page of ['popup.html', 'settings.html']) {
 	const html = readFileSync(resolve(EXTENSION, page), 'utf8');
 	const underDemo = replaceOrThrow(html, /(src|href)="\//g, '$1="');
