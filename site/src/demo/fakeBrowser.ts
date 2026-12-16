@@ -1,9 +1,11 @@
+import { type Language, languageOf } from '../languages';
 import { onPageThemeChange } from '../theme';
 import { createBookmarksBar } from './bookmarksBar';
 import { createInMemoryBrowser, type StorageChanges } from './inMemoryBrowser';
 import {
 	carryState,
 	languageToFollow,
+	speakingIn,
 	takeCarriedState,
 } from './popupLanguage';
 import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
@@ -134,13 +136,28 @@ export function startFakeBrowser(root: HTMLElement) {
 	};
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
 	// the page's language is its address: the demo crosses the load to the same page in the chosen one
+	const carryDemo = (language: Language) =>
+		carryState({
+			demo: speakingIn(demo.snapshot(), language),
+			popupOpen: !frame.hidden,
+		});
 	const followPopupLanguage = (changes: StorageChanges) => {
 		const language = languageToFollow(changes, document.documentElement.lang);
 		if (!language) return;
-		carryState({ demo: demo.snapshot(), popupOpen: !frame.hidden });
+		carryDemo(language);
 		location.assign(
 			need<HTMLAnchorElement>(document, `a[hreflang="${language}"]`).href,
 		);
+	};
+	// a link opened in another tab leaves this page as it is: nothing to carry
+	const carryOnLanguageLink = (event: MouseEvent) => {
+		const link = (event.target as Element).closest<HTMLAnchorElement>(
+			'a[hreflang]',
+		);
+		const plainClick =
+			event.button === 0 &&
+			!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+		if (link && plainClick) carryDemo(languageOf(link.hreflang));
 	};
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: Window & typeof globalThis) => {
@@ -159,6 +176,7 @@ export function startFakeBrowser(root: HTMLElement) {
 
 	icon.addEventListener('click', () => (frame.hidden ? open() : close()));
 	document.addEventListener('click', closeOnClickInWindow);
+	document.addEventListener('click', carryOnLanguageLink);
 	need(root, '.reset').addEventListener('click', reset);
 	frame.addEventListener('load', () =>
 		frame.contentWindow?.addEventListener('keydown', closeOnEscape),

@@ -18,6 +18,13 @@ export const languageToFollow = (
 	);
 };
 
+/** A language chosen in the popup becomes the one of the page the visitor goes to; `auto` already follows it. */
+export const speakingIn = (state: DemoState, language: Language): DemoState => {
+	const chosen = state.storage[LANGUAGE_KEY];
+	if (chosen === undefined || chosen === 'auto') return state;
+	return { ...state, storage: { ...state.storage, [LANGUAGE_KEY]: language } };
+};
+
 export const carryState = (state: CarriedState) =>
 	sessionStorage.setItem(CARRIED_KEY, JSON.stringify(state));
 
