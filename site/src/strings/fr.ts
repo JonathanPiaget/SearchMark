@@ -3,6 +3,8 @@ import type { Strings } from '../languages';
 export default {
 	languageName: 'Français',
 	title: 'SearchMark',
+	contact: 'Contact',
+	credit: 'Fait par',
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:

@@ -17,6 +17,8 @@ const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const AUTHOR_URL = 'https://piagetjonathan.ch';
+const SUPPORT = 'support@searchmark.ch';
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
 // the popup's own theme icons (Lucide: monitor, sun, moon)
 const THEME_ICONS = {
@@ -65,7 +67,8 @@ const THEME_ICONS = {
 			<slot />
 		</main>
 		<footer>
-			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget</a></span>
+			<a class="contact" href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
 			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
 			{
 				otherLanguages.map((other) => (
@@ -245,8 +248,19 @@ const THEME_ICONS = {
 		padding-block: 0.75rem;
 	}
 
-	footer > a:first-child {
+	.credit {
+		color: var(--ink-dim);
+	}
+
+	.contact {
 		margin-right: auto;
+	}
+
+	.contact::before {
+		color: var(--ink-dim);
+		content: '·';
+		display: inline-block;
+		margin-right: 1.5rem;
 	}
 
 	.theme-switch {
@@ -309,6 +323,10 @@ const THEME_ICONS = {
 
 		.theme-switch {
 			margin-top: var(--space-1);
+		}
+
+		.contact::before {
+			content: none;
 		}
 	}
 </style>
