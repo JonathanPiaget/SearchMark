@@ -558,4 +558,21 @@ const { title, reset, controls } = Astro.props;
 	.tab-page {
 		background: var(--bg);
 	}
+
+	.tab-page :global(.surprise) {
+		display: grid;
+		gap: 1rem;
+		max-width: 32rem;
+		padding: 2rem;
+	}
+
+	.tab-page :global(.surprise h2) {
+		font-size: 1.5rem;
+		margin: 0;
+	}
+
+	.tab-page :global(.surprise p) {
+		color: var(--dim);
+		margin: 0;
+	}
 </style>

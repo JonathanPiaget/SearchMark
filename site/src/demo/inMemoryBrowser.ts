@@ -3,6 +3,7 @@ import {
 	SAMPLE_TAB,
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
+import { SURPRISE_FOLDERS, SURPRISE_TITLES_FR } from './surprise';
 import { createTabs, type TabsState } from './tabs';
 
 type BookmarkNode = {
@@ -55,7 +56,7 @@ const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 };
 const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
 const SEARCH_TITLES: Record<string, string> = { fr: 'Recherche' };
-const SAMPLE_FOLDER_TITLES: Record<string, Record<string, string>> = {
+const SAMPLE_TITLES: Record<string, Record<string, string>> = {
 	fr: {
 		Work: 'Travail',
 		Learning: 'Apprentissage',
@@ -64,6 +65,7 @@ const SAMPLE_FOLDER_TITLES: Record<string, Record<string, string>> = {
 		'Design Systems': 'Systèmes de design',
 		'Web Design': 'Design web',
 		'Design Blogs': 'Blogs de design',
+		...SURPRISE_TITLES_FR,
 	},
 };
 
@@ -107,8 +109,8 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 function createBookmarkTree(language: string, onChange = () => {}) {
 	let root = emptyTree(language);
 	let nextId = 3;
-	// the seed gives the sample folders the same ids on every page
-	const sampleFolderTitles = new Map<string, string>();
+	// the seed gives the sample bookmarks the same ids on every page
+	const sampleTitles = new Map<string, string>();
 
 	const find = (id: string): BookmarkNode => {
 		for (const node of walk(root)) if (node.id === id) return node;
@@ -137,12 +139,17 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		);
 	};
 
+	const createSample = ({ title = '', ...bookmark }: NewBookmark) => {
+		const named = SAMPLE_TITLES[language]?.[title] ?? title;
+		const created = create({ ...bookmark, title: named });
+		sampleTitles.set(created.id, named);
+		return created;
+	};
+
 	const seed = (parentId: string, folders: SampleFolder[]) => {
 		for (const { folder, items = [], children = [] } of folders) {
-			const title = SAMPLE_FOLDER_TITLES[language]?.[folder] ?? folder;
-			const created = create({ parentId, title });
-			sampleFolderTitles.set(created.id, title);
-			for (const item of items) create({ parentId: created.id, ...item });
+			const created = createSample({ parentId, title: folder });
+			for (const item of items) createSample({ parentId: created.id, ...item });
 			seed(created.id, children);
 		}
 	};
@@ -151,6 +158,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		root = emptyTree(language);
 		nextId = 3;
 		seed(TOOLBAR_ID, SAMPLE_BOOKMARKS);
+		seed(OTHER_BOOKMARKS_ID, SURPRISE_FOLDERS);
 	};
 
 	const state = (): BookmarksState => ({
@@ -158,7 +166,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		nextId,
 	});
 
-	/** A tree saved on a page in another language: its root and sample folders take this one's names. */
+	/** A tree saved on a page in another language: its root folders and sample bookmarks take this one's names. */
 	const restore = (saved: BookmarksState) => {
 		root = structuredClone(saved.root);
 		nextId = saved.nextId;
@@ -166,7 +174,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		find(TOOLBAR_ID).title = titles.toolbar;
 		find(OTHER_BOOKMARKS_ID).title = titles.other;
 		for (const node of walk(root))
-			node.title = sampleFolderTitles.get(node.id) ?? node.title;
+			node.title = sampleTitles.get(node.id) ?? node.title;
 	};
 
 	const api = {

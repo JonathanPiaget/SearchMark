@@ -1,6 +1,7 @@
 import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 import { element } from './bookmarksBar';
 import { need } from './fakeBrowser';
+import { surprisePage } from './surprise';
 import {
 	addressOf,
 	type createTabs,
@@ -72,8 +73,22 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 			settings.title = tab.title;
 			return settings;
 		}
+		const surprise = surprisePage(tab.url, document.documentElement.lang);
+		if (surprise) return surprisePageOf(surprise);
 		const page = skeleton.cloneNode(true) as HTMLElement;
 		need(page, 'b').textContent = tab.title;
+		return page;
+	};
+
+	const surprisePageOf = ({
+		heading,
+		text,
+	}: {
+		heading: string;
+		text: string;
+	}) => {
+		const page = element('div', 'surprise');
+		page.append(element('h2', '', heading), element('p', '', text));
 		return page;
 	};
 

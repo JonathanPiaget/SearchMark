@@ -54,6 +54,12 @@ describe('bookmarks', () => {
 		]);
 	});
 
+	it('keeps the surprise folders out of the bar', async () => {
+		const { browser } = setup('en');
+		const [secret] = await browser.bookmarks.search({ title: 'Secret' });
+		expect(secret?.parentId).toBe('2');
+	});
+
 	it('names the sample folders in the page language', async () => {
 		const { browser } = setup('fr');
 		const [tree] = await browser.bookmarks.getTree();
@@ -303,6 +309,17 @@ describe('the state carried to the page in another language', () => {
 		expect(await french.browser.bookmarks.search({ title: 'Work' })).toEqual(
 			[],
 		);
+	});
+
+	it('names the sample bookmarks in the new page language', async () => {
+		const { state } = await leftOnEnglishPage();
+		const french = setup('fr');
+
+		french.restore(state);
+
+		expect(
+			await french.browser.bookmarks.search({ title: 'Bravo, trouvé' }),
+		).toHaveLength(1);
 	});
 
 	it('gives the next bookmark a new id', async () => {
