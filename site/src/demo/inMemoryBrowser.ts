@@ -39,8 +39,8 @@ const OTHER_BOOKMARKS_ID = '2';
 
 // Chrome's own names: a browser names its root folders and its empty tab in its language
 const ENGLISH_ROOT_TITLES = {
-	toolbar: 'Bookmarks bar',
-	other: 'Other bookmarks',
+	toolbar: 'Bookmarks Bar',
+	other: 'Other Bookmarks',
 };
 const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
