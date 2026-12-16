@@ -16,6 +16,7 @@ export default {
 			reload: 'Actualiser cette page',
 			newTab: 'Nouvel onglet',
 			address: 'Rechercher ou saisir une adresse',
+			addressLabel: "Barre d'adresse et de recherche",
 		},
 		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
 		tagline:

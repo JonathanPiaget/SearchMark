@@ -54,6 +54,7 @@ const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
 };
 const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
+const SEARCH_TITLES: Record<string, string> = { fr: 'Recherche' };
 const SAMPLE_FOLDER_TITLES: Record<string, Record<string, string>> = {
 	fr: {
 		Work: 'Travail',
@@ -94,6 +95,10 @@ const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const sameJson = (a: unknown, b: unknown) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
+// Chrome keeps a bookmark's URL in its canonical form: "https://github.com" becomes "https://github.com/"
+const canonical = (url: string) =>
+	URL.canParse(url) ? new URL(url).href : url;
+
 function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	yield node;
 	for (const child of node.children ?? []) yield* walk(child);
@@ -118,7 +123,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		const parent = find(parentId);
 		if (!parent.children) throw new Error(`${parentId} is not a folder`);
 		const node: BookmarkNode = url
-			? { id: String(nextId++), parentId, title, url }
+			? { id: String(nextId++), parentId, title, url: canonical(url) }
 			: { id: String(nextId++), parentId, title, children: [] };
 		parent.children.push(node);
 		return node;
@@ -174,7 +179,7 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 			[...walk(root)]
 				.filter(
 					(node) =>
-						(query.url === undefined || node.url === query.url) &&
+						(query.url === undefined || node.url === canonical(query.url)) &&
 						(query.title === undefined || node.title === query.title),
 				)
 				.map(withoutChildren),
@@ -291,6 +296,7 @@ export function createInMemoryBrowser(options: Options) {
 		first: SAMPLE_TAB,
 		bookmarks: bookmarks.api,
 		newTabTitle: NEW_TAB_TITLES[options.language] ?? 'New Tab',
+		searchTitle: SEARCH_TITLES[options.language] ?? 'Search',
 		onChange: options.onTabsChange ?? (() => {}),
 		closePopup: options.onClose,
 	});

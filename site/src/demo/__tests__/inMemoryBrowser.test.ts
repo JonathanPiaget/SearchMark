@@ -89,6 +89,14 @@ describe('bookmarks', () => {
 		expect(await browser.bookmarks.search({ title: 'Wor' })).toEqual([]);
 	});
 
+	it('keeps urls in canonical form, as Chrome does', async () => {
+		const { browser } = setup('en');
+		const [github] = await browser.bookmarks.search({
+			url: 'https://github.com/',
+		});
+		expect(github?.url).toBe('https://github.com/');
+	});
+
 	it('returns copies, so a caller cannot change the tree', async () => {
 		const { browser } = setup('en');
 		const [tree] = await browser.bookmarks.getTree();

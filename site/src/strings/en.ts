@@ -14,6 +14,7 @@ export default {
 			reload: 'Reload this page',
 			newTab: 'New tab',
 			address: 'Search or enter address',
+			addressLabel: 'Address and search bar',
 		},
 		headline: 'Find and save bookmarks in seconds',
 		tagline:
