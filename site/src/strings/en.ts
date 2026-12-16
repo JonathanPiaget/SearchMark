@@ -3,6 +3,7 @@ export default {
 	title: 'SearchMark',
 	privacy: 'Privacy policy',
 	contact: 'Contact',
+	homePage: 'Home',
 	credit: 'Made by',
 	theme: { label: 'Theme', auto: 'System', light: 'Light', dark: 'Dark' },
 	description:

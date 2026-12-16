@@ -4,6 +4,7 @@ export default {
 	languageName: 'Français',
 	title: 'SearchMark',
 	contact: 'Contact',
+	homePage: 'Accueil',
 	credit: 'Fait par',
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
