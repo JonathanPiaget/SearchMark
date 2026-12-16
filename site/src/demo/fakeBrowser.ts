@@ -16,6 +16,8 @@ const POPUP_URL = `${POPUP_PATH}/popup.html`;
 // the popup's own width plus the gap the stylesheet leaves on each side
 const POPUP_SPACE = 450 + 2 * 8;
 const NOTIFICATION_MS = 4000;
+// how far below the popup's top its folder field ends: the popup focuses it at load
+const FOLDER_FIELD_BOTTOM = 185;
 
 export const need = <T extends HTMLElement>(
 	root: ParentNode,
@@ -88,10 +90,15 @@ export function startFakeBrowser(root: HTMLElement) {
 		if (target !== frame && !target.closest('.extension')) close();
 	};
 
+	const popupScale = () => Math.min(1, viewport.clientWidth / POPUP_SPACE);
 	const fitPopup = () => {
-		const scale = Math.min(1, viewport.clientWidth / POPUP_SPACE);
-		root.style.setProperty('--popup-scale', String(scale));
+		root.style.setProperty('--popup-scale', String(popupScale()));
 	};
+	// the browser scrolls the page to a focused field out of sight
+	const folderFieldInSight = () =>
+		frame.offsetParent !== null &&
+		frame.getBoundingClientRect().top + FOLDER_FIELD_BOTTOM * popupScale() <=
+			window.innerHeight;
 
 	// a real popup is as tall as its document, and shows once it has one; the stylesheet caps it as the browser does
 	const followPopupHeight = (popup: Window & typeof globalThis) => {
@@ -192,6 +199,6 @@ export function startFakeBrowser(root: HTMLElement) {
 	showPageTheme();
 	showTabs();
 	void showBookmarks();
-	if (carried?.popupOpen === false) close();
+	if (carried?.popupOpen === false || !folderFieldInSight()) close();
 	else loadPopup();
 }
