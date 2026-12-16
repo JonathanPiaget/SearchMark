@@ -45,6 +45,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - It shows only what a real browser shows: no invented marker or highlight to point at a result (the badge on the toolbar icon is the extension's own).
 - Every control that looks clickable works as in Chrome; one with no honest behaviour (the menu, the padlock) stays drawn and inert.
 - It embeds the real popup and settings page: a behaviour the extension does not have is a bug in the demo, not a feature.
+- Below 40rem it gives way to a still picture of the popup (`src/components/PopupPicture.astro`), one per language and theme, captured from the demo by `just site-popup`: recapture it when the popup or the sample bookmarks change.
 
 ## Motion
 

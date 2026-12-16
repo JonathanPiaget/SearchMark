@@ -11,6 +11,8 @@ export default {
 	description:
 		'Donnez un coup de fouet aux favoris natifs de votre navigateur\u00a0: recherche floue rapide, tout au clavier, aucune donnée collectée.',
 	home: {
+		popupPicture:
+			'La popup de SearchMark\u00a0: taper «\u00a0design\u00a0» trouve quatre dossiers',
 		demoTitle: 'Démo de SearchMark',
 		demoReset: 'Réinitialiser la démo',
 		demoControls: {

@@ -9,6 +9,7 @@ export default {
 	description:
 		"Supercharge your browser's native bookmarks: fast fuzzy search, keyboard-first workflow, zero data collection.",
 	home: {
+		popupPicture: 'The SearchMark popup: typing "design" finds four folders',
 		demoTitle: 'SearchMark demo',
 		demoReset: 'Reset the demo',
 		demoControls: {

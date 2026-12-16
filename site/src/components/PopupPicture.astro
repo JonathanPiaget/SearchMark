@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Language } from '../languages';
+
+interface Props {
+	language: Language;
+	alt: string;
+}
+
+const { language, alt } = Astro.props;
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+	'../popup-pictures/*.png',
+	{ eager: true },
+);
+const picture = (theme: string) => {
+	const found = pictures[`../popup-pictures/${language}-${theme}.png`];
+	if (!found) throw new Error(`No popup picture ${language}-${theme}`);
+	return found.default;
+};
+---
+
+<div class="popup-picture">
+	{
+		['light', 'dark'].map((theme) => (
+			<Image
+				class={theme}
+				src={picture(theme)}
+				alt={alt}
+				width={452}
+				densities={[1, 2]}
+				format="webp"
+			/>
+		))
+	}
+</div>
+
+<style>
+	.popup-picture {
+		display: none;
+		margin-top: var(--gap-section);
+	}
+
+	@media (width < 40rem) {
+		.popup-picture {
+			display: block;
+		}
+	}
+
+	img {
+		border-radius: 12px;
+		box-shadow:
+			0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 40%)),
+			0 8px 16px -4px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 40%)),
+			0 32px 64px -16px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 60%));
+		display: block;
+		height: auto;
+		max-width: 100%;
+	}
+
+	.dark {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root:not(:has(> head > meta[name='color-scheme'][content='light'])) .light {
+			display: none;
+		}
+
+		:root:not(:has(> head > meta[name='color-scheme'][content='light'])) .dark {
+			display: block;
+		}
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) .light {
+		display: none;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) .dark {
+		display: block;
+	}
+</style>

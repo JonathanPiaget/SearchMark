@@ -1,5 +1,6 @@
 ---
 import Demo from '../../components/Demo.astro';
+import PopupPicture from '../../components/PopupPicture.astro';
 import { languageOf, languagePaths, STRINGS } from '../../languages';
 import Layout from '../../layouts/Layout.astro';
 import chromeLettering from '../../store-badges/chrome-store-lettering.svg';
@@ -9,14 +10,24 @@ import firefoxLogo from '../../store-badges/firefox-addons-logo.svg';
 
 export const getStaticPaths = languagePaths;
 
-const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
+const language = languageOf(Astro.currentLocale);
+const { home, stores } = STRINGS[language];
 ---
 
 <Layout>
 	<h1>{home.headline}</h1>
 	<p class="tagline">{home.tagline}</p>
 
-	<Demo title={home.demoTitle} reset={home.demoReset} controls={home.demoControls} />
+	<ul class="points">
+		{
+			home.points.map((point) => (
+				<li>
+					<h2>{point.title}</h2>
+					<p>{point.text}</p>
+				</li>
+			))
+		}
+	</ul>
 
 	<p class="stores">
 		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
@@ -31,16 +42,8 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 		</a>
 	</p>
 
-	<ul class="points">
-		{
-			home.points.map((point) => (
-				<li>
-					<h2>{point.title}</h2>
-					<p>{point.text}</p>
-				</li>
-			))
-		}
-	</ul>
+	<PopupPicture language={language} alt={home.popupPicture} />
+	<Demo title={home.demoTitle} reset={home.demoReset} controls={home.demoControls} />
 </Layout>
 
 <style>
@@ -144,12 +147,27 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 
 	@media (width >= 76rem) {
 		.stores {
+			grid-row: 3;
 			margin-top: 0;
+		}
+
+		.points {
+			grid-row: 4;
 		}
 	}
 </style>
 
 <style is:global>
+	.fake-browser {
+		margin-top: var(--gap-section);
+	}
+
+	@media (width < 40rem) {
+		.fake-browser {
+			display: none;
+		}
+	}
+
 	@media (width >= 76rem) {
 		main:has(.fake-browser) {
 			align-items: start;
@@ -166,6 +184,7 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 
 		.fake-browser {
 			grid-column: 2;
+			margin-top: 0;
 			grid-row: 1 / span 4;
 		}
 	}
