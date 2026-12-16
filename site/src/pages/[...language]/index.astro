@@ -150,16 +150,7 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 </style>
 
 <style is:global>
-	body:has(.fake-browser) {
-		max-width: 45rem;
-	}
-
 	@media (width >= 76rem) {
-		body:has(.fake-browser) {
-			max-width: 84rem;
-			padding-top: var(--space-6);
-		}
-
 		main:has(.fake-browser) {
 			align-items: start;
 			column-gap: var(--space-4);

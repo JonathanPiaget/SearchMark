@@ -214,8 +214,15 @@ const THEME_ICONS = {
 
 	body {
 		margin: 0 auto;
-		max-width: 78rem;
+		max-width: 45rem;
 		padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+	}
+
+	@media (width >= 76rem) {
+		body {
+			max-width: 84rem;
+			padding-top: var(--space-6);
+		}
 	}
 
 	h1 {
@@ -319,14 +326,20 @@ const THEME_ICONS = {
 		footer {
 			align-items: start;
 			flex-direction: column;
+			padding-top: var(--space-2);
 		}
 
-		.theme-switch {
-			margin-top: var(--space-1);
+		footer a,
+		.credit {
+			padding-block: 0.5rem;
 		}
 
 		.contact::before {
 			content: none;
+		}
+
+		.theme-switch {
+			margin-top: var(--space-1);
 		}
 	}
 </style>
