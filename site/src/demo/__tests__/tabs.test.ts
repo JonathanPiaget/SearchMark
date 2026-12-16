@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+	BOOKMARKED_TAB,
+	SAMPLE_TAB,
+} from '../../../../screenshots/sample-bookmarks.mjs';
+import { createInMemoryBrowser } from '../inMemoryBrowser';
+import { createTabs, SETTINGS_TAB } from '../tabs';
+
+const setup = () => {
+	const { browser } = createInMemoryBrowser({
+		language: 'en',
+		popupPath: '/demo',
+		onNotify: () => {},
+		onClose: () => {},
+	});
+	const closePopup = vi.fn();
+	const onChange = vi.fn();
+	const tabs = createTabs({
+		first: SAMPLE_TAB,
+		bookmarks: browser.bookmarks,
+		onChange,
+		closePopup,
+	});
+	return { browser, tabs, closePopup, onChange };
+};
+
+const titles = (tabs: ReturnType<typeof setup>['tabs']) =>
+	tabs.list().map((tab) => tab.title);
+
+describe('tabs opened by the popup', () => {
+	it('opens a tab in front and closes the popup by default', async () => {
+		const { tabs, closePopup } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		expect(tabs.current().url).toBe(BOOKMARKED_TAB.url);
+		expect(closePopup).toHaveBeenCalledOnce();
+	});
+
+	it('keeps the popup open for a tab opened in the background', async () => {
+		const { tabs, closePopup } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url, active: false });
+		expect(tabs.list()).toHaveLength(2);
+		expect(tabs.current()).toEqual(SAMPLE_TAB);
+		expect(closePopup).not.toHaveBeenCalled();
+	});
+
+	it("titles a tab with its bookmark's title, else its host", async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		await tabs.api.create({ url: 'https://example.com/page' });
+		expect(titles(tabs).slice(1)).toEqual(['Hacker News', 'example.com']);
+	});
+
+	it('tells the popup which tab is in front', async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		const [front] = await tabs.api.query();
+		expect(front?.url).toBe(BOOKMARKED_TAB.url);
+	});
+});
+
+describe('the settings tab', () => {
+	it('opens once, and is brought back to the front', async () => {
+		const { tabs } = setup();
+		await tabs.openOptionsPage();
+		tabs.activate(0);
+		await tabs.openOptionsPage();
+		expect(titles(tabs)).toEqual([SAMPLE_TAB.title, SETTINGS_TAB.title]);
+		expect(tabs.activeIndex()).toBe(1);
+	});
+});
+
+describe('switching and closing tabs', () => {
+	it('closes the popup when another tab comes to the front', async () => {
+		const { tabs, closePopup } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url, active: false });
+		tabs.activate(1);
+		expect(closePopup).toHaveBeenCalledOnce();
+		tabs.activate(1);
+		expect(closePopup).toHaveBeenCalledOnce();
+	});
+
+	it('never closes the first tab', () => {
+		const { tabs } = setup();
+		tabs.close(0);
+		expect(tabs.list()).toEqual([SAMPLE_TAB]);
+	});
+
+	it('shows the tab before the active one once that one is closed', async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		await tabs.api.create({ url: 'https://example.com' });
+		tabs.close(2);
+		expect(tabs.current().url).toBe(BOOKMARKED_TAB.url);
+	});
+
+	it('keeps the same tab in front when an earlier one is closed', async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url, active: false });
+		await tabs.api.create({ url: 'https://example.com' });
+		tabs.close(1);
+		expect(tabs.current().url).toBe('https://example.com');
+	});
+
+	it('comes back to the sample tab alone on reset', async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		await tabs.openOptionsPage();
+		tabs.reset();
+		expect(tabs.list()).toEqual([SAMPLE_TAB]);
+		expect(tabs.activeIndex()).toBe(0);
+	});
+});
+
+describe('the badge', () => {
+	it('shows once the tab in front is bookmarked', async () => {
+		const { browser, tabs } = setup();
+		expect(await tabs.isBookmarked()).toBe(false);
+		await browser.bookmarks.create(SAMPLE_TAB);
+		expect(await tabs.isBookmarked()).toBe(true);
+	});
+
+	it('follows the tab in front', async () => {
+		const { tabs } = setup();
+		await tabs.api.create({ url: BOOKMARKED_TAB.url });
+		expect(await tabs.isBookmarked()).toBe(true);
+		await tabs.openOptionsPage();
+		expect(await tabs.isBookmarked()).toBe(false);
+	});
+});
