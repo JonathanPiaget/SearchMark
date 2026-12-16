@@ -1,7 +1,7 @@
 // The current tab is simulated; the popup reads url/title from it automatically.
 export const SAMPLE_TAB = {
-	url: 'https://piagetjonathan.ch',
-	title: 'Jonathan Piaget - Full-Stack Developer | Neuchâtel, Switzerland',
+	url: 'https://searchmark.ch',
+	title: 'SearchMark',
 };
 // A tab whose URL matches a sample bookmark, so the "already saved" card shows.
 export const BOOKMARKED_TAB = {
@@ -16,6 +16,7 @@ export const SAMPLE_BOOKMARKS = [
 			{ title: 'Linear', url: 'https://linear.app' },
 			{ title: 'Figma', url: 'https://figma.com' },
 			{ title: 'GitHub', url: 'https://github.com' },
+			{ title: 'Jonathan Piaget', url: 'https://piagetjonathan.ch' },
 		],
 		children: [
 			{
