@@ -33,9 +33,7 @@ const pressEnterToSave = (popup: Page) =>
 const expectPendingField = async (popup: Page, title: string) => {
 	await expect(popup.locator('#folder-search')).toHaveValue(title);
 	await expect(popup.locator('.pending-badge')).toBeVisible();
-	await expect(popup.locator('.pending-path')).toContainText(
-		'Bookmark toolbar',
-	);
+	await expect(popup.locator('.pending-path')).toContainText('Bookmarks Bar');
 	await expect(popup.locator('.dropdown-container')).toBeHidden();
 };
 

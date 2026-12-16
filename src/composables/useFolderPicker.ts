@@ -30,7 +30,7 @@ export interface FolderPickerOptions {
 	modelValue: Ref<string>;
 	toolbarId: Ref<string>;
 	autoSelectDefault: boolean;
-	toolbarRowTitle?: string;
+	showToolbarRow?: boolean;
 	onChange: (folder: BookmarkFolder | null) => void;
 	onSubmit: () => void;
 	onPending?: (pending: PendingFolder | null) => void;
@@ -51,10 +51,10 @@ export function useFolderPicker(options: FolderPickerOptions) {
 	const toolbar = computed(() => findFolder(options.toolbarId.value) ?? null);
 
 	const toolbarRow = computed<PickerRow | null>(() =>
-		toolbar.value && options.toolbarRowTitle !== undefined && !scope.value
+		toolbar.value && options.showToolbarRow && !scope.value
 			? {
 					kind: 'toolbar',
-					folder: { ...toolbar.value, title: options.toolbarRowTitle },
+					folder: toolbar.value,
 					indexes: null,
 				}
 			: null,
