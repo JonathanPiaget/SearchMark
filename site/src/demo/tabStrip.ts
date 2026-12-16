@@ -40,7 +40,10 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 		const shown = firstTab.cloneNode() as HTMLElement;
 		shown.dataset.active = String(index === tabs.activeIndex());
 		shown.dataset.site = String(!tab.settings);
-		shown.append(element('span', 'tab-title', tab.title));
+		const title = element('button', 'tab-title', tab.title);
+		if (index === tabs.activeIndex())
+			title.setAttribute('aria-current', 'page');
+		shown.append(title);
 		shown.addEventListener('click', () => tabs.activate(index));
 		if (index > 0) shown.append(closeButton(index));
 		return shown;
@@ -49,7 +52,10 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 	return () => {
 		const current = tabs.current();
 		const onSample = tabs.activeIndex() === 0;
+		const hadFocus = strip.contains(document.activeElement);
 		strip.replaceChildren(...tabs.list().map(tabElement));
+		// the redraw drops the focused tab: a real browser keeps focus on the tab strip
+		if (hadFocus) need(strip, '[aria-current]').focus();
 		address.textContent = current.url;
 		address.dataset.site = String(!current.settings);
 		tabPage.hidden = onSample;

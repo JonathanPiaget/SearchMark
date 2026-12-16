@@ -297,6 +297,16 @@ const { title, reset } = Astro.props;
 		text-overflow: ellipsis;
 	}
 
+	/* the tab clips its title, so the ring goes around the tab */
+	.tab :global(.tab-title:focus-visible) {
+		outline: none;
+	}
+
+	.tab:has(:global(.tab-title:focus-visible)) {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+
 	/* no specificity, so the focus ring survives the unset */
 	:where(.tab) :global(button) {
 		all: unset;
