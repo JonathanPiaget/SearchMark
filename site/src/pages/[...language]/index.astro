@@ -16,7 +16,7 @@ const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
 	<h1>{home.headline}</h1>
 	<p class="tagline">{home.tagline}</p>
 
-	<Demo title={home.demoTitle} reset={home.demoReset} />
+	<Demo title={home.demoTitle} reset={home.demoReset} controls={home.demoControls} />
 
 	<p class="stores">
 		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">

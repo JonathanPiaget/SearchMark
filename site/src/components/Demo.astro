@@ -4,17 +4,46 @@ import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 interface Props {
 	title: string;
 	reset: string;
+	controls: Record<'back' | 'forward' | 'reload' | 'newTab', string>;
 }
 
-const { title, reset } = Astro.props;
+const { title, reset, controls } = Astro.props;
 ---
 
 <div class="fake-browser">
 	<div class="window">
 		<div class="tab-strip">
 			<span class="tab">{SAMPLE_TAB.title}</span>
+			<button
+				class="control new-tab"
+				type="button"
+				aria-label={controls.newTab}
+				title={controls.newTab}
+			></button>
 		</div>
 		<div class="toolbar">
+			<span class="nav">
+				<button
+					class="control back"
+					type="button"
+					aria-label={controls.back}
+					title={controls.back}
+					aria-disabled="true"
+				></button>
+				<button
+					class="control forward"
+					type="button"
+					aria-label={controls.forward}
+					title={controls.forward}
+					aria-disabled="true"
+				></button>
+				<button
+					class="control reload"
+					type="button"
+					aria-label={controls.reload}
+					title={controls.reload}
+				></button>
+			</span>
 			<span class="address">{SAMPLE_TAB.url}</span>
 			<button
 				class="extension"
@@ -26,6 +55,7 @@ const { title, reset } = Astro.props;
 				<img src="/icon.svg" alt="" width="20" height="20" />
 				<span class="badge" hidden>✓</span>
 			</button>
+			<span class="control menu" aria-hidden="true"></span>
 			<iframe id="demo-popup" title={title} data-pending></iframe>
 		</div>
 		<div class="bookmarks-bar"></div>
@@ -126,8 +156,7 @@ const { title, reset } = Astro.props;
 		padding: 0.25rem 0.75rem;
 	}
 
-	:is(.toolbar, .tab, .address)::before,
-	:is(.toolbar, .tab-strip)::after {
+	:is(.control, .tab, .address)::before {
 		background: var(--dim);
 		content: '';
 		flex: none;
@@ -136,17 +165,54 @@ const { title, reset } = Astro.props;
 		width: 16px;
 	}
 
-	.toolbar::before {
-		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19l-7-7 7-7M19 12H5'/><path opacity='.4' d='M50 12h14M57 5l7 7-7 7'/><path d='M111 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L111 8M111 3v5h-5'/></svg>");
+	.nav {
+		display: flex;
+		gap: 14px;
 		margin: 0 4px;
-		width: 76px;
 	}
 
-	.toolbar::after {
+	.control {
+		background: none;
+		border: 0;
+		color: var(--dim);
+		display: flex;
+		flex: none;
+		padding: 0;
+	}
+
+	.control::before {
+		background: currentColor;
+	}
+
+	button.control:not([aria-disabled='true']) {
+		cursor: pointer;
+	}
+
+	button.control:not([aria-disabled='true']):hover {
+		color: var(--text);
+	}
+
+	.control[aria-disabled='true'] {
+		opacity: 0.4;
+	}
+
+	.back::before {
+		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19l-7-7 7-7M19 12H5'/></svg>");
+	}
+
+	.forward::before {
+		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M12 5l7 7-7 7'/></svg>");
+	}
+
+	.reload::before {
+		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5'/></svg>");
+	}
+
+	.menu::before {
 		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='5' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='12' cy='19' r='1.5'/></svg>");
 	}
 
-	.tab-strip::after {
+	.new-tab::before {
 		--icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M5 12h14M12 5v14'/></svg>");
 	}
 

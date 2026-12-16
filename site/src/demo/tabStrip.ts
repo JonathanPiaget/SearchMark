@@ -1,21 +1,30 @@
 import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 import { element } from './bookmarksBar';
 import { need } from './fakeBrowser';
-import type { createTabs, Tab } from './tabs';
+import { type createTabs, NEW_TAB_URL, type Tab } from './tabs';
 
 type Tabs = ReturnType<typeof createTabs>;
 
 const SETTINGS_URL = '/demo/settings.html';
 
-/** Draws the tabs, the address and the page of the tab in front. */
+/** Draws the tabs, the address, the arrows and the page of the tab in front. */
 export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 	const strip = need(root, '.tab-strip');
 	const firstTab = need(root, '.tab');
 	const address = need(root, '.address');
 	const skeleton = need(root, '.sample-page');
 	const tabPage = need(root, '.tab-page');
+	const newTab = need(root, '.new-tab');
+	const backButton = need(root, '.back');
+	const forwardButton = need(root, '.forward');
+
+	newTab.addEventListener('click', tabs.openNewTab);
+	backButton.addEventListener('click', tabs.back);
+	forwardButton.addEventListener('click', tabs.forward);
+	need(root, '.reload').addEventListener('click', tabs.reload);
 
 	const pageOf = (tab: Tab) => {
+		if (tab.url === NEW_TAB_URL) return element('div');
 		if (tab.settings) {
 			const settings = document.createElement('iframe');
 			settings.src = SETTINGS_URL;
@@ -54,11 +63,15 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 		const current = tabs.current();
 		const onSample = current === SAMPLE_TAB;
 		const hadFocus = strip.contains(document.activeElement);
-		strip.replaceChildren(...tabs.list().map(tabElement));
+		strip.replaceChildren(...tabs.list().map(tabElement), newTab);
 		// the redraw drops the focused tab: a real browser keeps focus on the tab strip
 		if (hadFocus) need(strip, '[aria-current]').focus();
-		address.textContent = current.url;
-		address.dataset.site = String(!current.settings);
+		const blank = current.url === NEW_TAB_URL;
+		address.textContent = blank ? '' : current.url;
+		address.dataset.site = String(!current.settings && !blank);
+		// aria-disabled keeps the focus on an arrow that has nowhere left to go
+		backButton.ariaDisabled = String(!tabs.canGoBack());
+		forwardButton.ariaDisabled = String(!tabs.canGoForward());
 		tabPage.hidden = onSample;
 		tabPage.replaceChildren(...(onSample ? [] : [pageOf(current)]));
 	};

@@ -37,7 +37,7 @@ type Options = {
 export const TOOLBAR_ID = 'toolbar_____';
 const OTHER_BOOKMARKS_ID = '2';
 
-// Chrome's own names: a browser names its root folders in its language
+// Chrome's own names: a browser names its root folders and its empty tab in its language
 const ENGLISH_ROOT_TITLES = {
 	toolbar: 'Bookmarks bar',
 	other: 'Other bookmarks',
@@ -45,6 +45,7 @@ const ENGLISH_ROOT_TITLES = {
 const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
 };
+const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
 
 const emptyTree = (language: string): BookmarkNode => {
 	const titles = ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
@@ -241,6 +242,7 @@ export function createInMemoryBrowser(options: Options) {
 	const tabs = createTabs({
 		first: SAMPLE_TAB,
 		bookmarks: bookmarks.api,
+		newTabTitle: NEW_TAB_TITLES[options.language] ?? 'New Tab',
 		onChange: options.onTabsChange ?? (() => {}),
 		closePopup: options.onClose,
 	});

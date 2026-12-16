@@ -10,6 +10,12 @@ export default {
 	home: {
 		demoTitle: 'Démo de SearchMark',
 		demoReset: 'Réinitialiser la démo',
+		demoControls: {
+			back: 'Revenir à la page précédente',
+			forward: 'Passer à la page suivante',
+			reload: 'Actualiser cette page',
+			newTab: 'Nouvel onglet',
+		},
 		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
 		tagline:
 			'SearchMark est une extension de navigateur qui donne un coup de fouet aux favoris de votre navigateur.',

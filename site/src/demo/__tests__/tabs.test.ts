@@ -18,6 +18,7 @@ const setup = () => {
 	const tabs = createTabs({
 		first: SAMPLE_TAB,
 		bookmarks: browser.bookmarks,
+		newTabTitle: 'New Tab',
 		onChange,
 		closePopup,
 	});
@@ -137,5 +138,63 @@ describe('the badge', () => {
 		expect(await tabs.isBookmarked()).toBe(true);
 		await tabs.openOptionsPage();
 		expect(await tabs.isBookmarked()).toBe(false);
+	});
+});
+
+describe('the back, forward and reload controls', () => {
+	it('returns to the page a link left, then forward again', async () => {
+		const { tabs } = setup();
+		expect(tabs.canGoBack()).toBe(false);
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		tabs.back();
+		expect(tabs.current()).toBe(SAMPLE_TAB);
+		expect(tabs.canGoForward()).toBe(true);
+		tabs.forward();
+		expect(tabs.current().url).toBe(BOOKMARKED_TAB.url);
+		expect(tabs.canGoForward()).toBe(false);
+	});
+
+	it('drops the pages ahead once a link is followed', async () => {
+		const { tabs } = setup();
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		tabs.back();
+		await tabs.navigate('https://example.com');
+		expect(tabs.canGoForward()).toBe(false);
+		tabs.back();
+		expect(tabs.current()).toBe(SAMPLE_TAB);
+	});
+
+	it('keeps a history per tab', async () => {
+		const { tabs } = setup();
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		tabs.openNewTab();
+		expect(tabs.canGoBack()).toBe(false);
+		tabs.activate(0);
+		expect(tabs.canGoBack()).toBe(true);
+	});
+
+	it('forgets the history on reset', async () => {
+		const { tabs } = setup();
+		await tabs.navigate(BOOKMARKED_TAB.url);
+		tabs.reset();
+		expect(tabs.canGoBack()).toBe(false);
+	});
+
+	it('redraws the same page on reload, and closes the popup', () => {
+		const { tabs, closePopup, onChange } = setup();
+		tabs.reload();
+		expect(tabs.current()).toBe(SAMPLE_TAB);
+		expect(closePopup).toHaveBeenCalledOnce();
+		expect(onChange).toHaveBeenCalledOnce();
+	});
+});
+
+describe('a new tab', () => {
+	it("opens an empty tab in front, at Chrome's own address", async () => {
+		const { tabs, closePopup } = setup();
+		tabs.openNewTab();
+		const [front] = await tabs.api.query();
+		expect(front).toMatchObject({ title: 'New Tab', url: 'chrome://newtab/' });
+		expect(closePopup).toHaveBeenCalledOnce();
 	});
 });

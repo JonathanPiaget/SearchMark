@@ -8,6 +8,12 @@ export default {
 	home: {
 		demoTitle: 'SearchMark demo',
 		demoReset: 'Reset the demo',
+		demoControls: {
+			back: 'Back',
+			forward: 'Forward',
+			reload: 'Reload this page',
+			newTab: 'New tab',
+		},
 		headline: 'Find and save bookmarks in seconds',
 		tagline:
 			"SearchMark is a browser extension that supercharges your browser's own bookmarks.",

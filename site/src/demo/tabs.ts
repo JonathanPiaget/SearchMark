@@ -7,10 +7,15 @@ type Bookmarks = {
 type Options = {
 	first: Tab;
 	bookmarks: Bookmarks;
+	/** The browser's own name for an empty tab, in its language. */
+	newTabTitle: string;
 	onChange: () => void;
 	/** A real browser closes the popup when the visitor lands on another tab. */
 	closePopup: () => void;
 };
+
+/** What a tab shows, and the pages its back and forward arrows return to. */
+type Entry = { page: Tab; back: Tab[]; forward: Tab[] };
 
 export const SETTINGS_TAB: Tab = {
 	title: 'SearchMark Settings',
@@ -18,17 +23,24 @@ export const SETTINGS_TAB: Tab = {
 	settings: true,
 };
 
+// Chrome's empty tab, which the popup reads as a page with nothing to save
+export const NEW_TAB_URL = 'chrome://newtab/';
+
+const entryOf = (page: Tab): Entry => ({ page, back: [], forward: [] });
+
 /** The tabs of the fake browser, and the extension APIs that read or open them. */
 export function createTabs({
 	first,
 	bookmarks,
+	newTabTitle,
 	onChange,
 	closePopup,
 }: Options) {
-	let tabs = [first];
+	let entries = [entryOf(first)];
 	let active = 0;
 
-	const current = () => tabs[active] ?? first;
+	const activeEntry = () => entries[active] ?? entryOf(first);
+	const current = () => activeEntry().page;
 
 	const activate = (index: number) => {
 		if (index === active) return;
@@ -39,15 +51,15 @@ export function createTabs({
 
 	const close = (index: number) => {
 		if (index === 0) return;
-		tabs.splice(index, 1);
+		entries.splice(index, 1);
 		if (active >= index) active -= 1;
 		onChange();
 	};
 
 	const open = (tab: Tab, activeToo: boolean) => {
-		tabs.push(tab);
+		entries.push(entryOf(tab));
 		if (activeToo) {
-			active = tabs.length - 1;
+			active = entries.length - 1;
 			closePopup();
 		}
 		onChange();
@@ -56,14 +68,42 @@ export function createTabs({
 	const titleOf = async (url: string) =>
 		(await bookmarks.search({ url }))[0]?.title || new URL(url).hostname;
 
-	/** A link followed in the tab in front, as a click on a bookmark of the bar. */
-	const navigate = async (url: string) => {
-		tabs[active] = { url, title: await titleOf(url) };
+	const show = (page: Tab) => {
+		activeEntry().page = page;
 		closePopup();
 		onChange();
 	};
 
-	const settingsIndex = () => tabs.findIndex((tab) => tab.settings);
+	/** A link followed in the tab in front, as a click on a bookmark of the bar. */
+	const navigate = async (url: string) => {
+		const page = { url, title: await titleOf(url) };
+		const entry = activeEntry();
+		entry.back.push(entry.page);
+		entry.forward = [];
+		show(page);
+	};
+
+	const back = () => {
+		const entry = activeEntry();
+		const previous = entry.back.pop();
+		if (!previous) return;
+		entry.forward.push(entry.page);
+		show(previous);
+	};
+
+	const forward = () => {
+		const entry = activeEntry();
+		const next = entry.forward.pop();
+		if (!next) return;
+		entry.back.push(entry.page);
+		show(next);
+	};
+
+	const reload = () => show(current());
+
+	const openNewTab = () => open({ title: newTabTitle, url: NEW_TAB_URL }, true);
+
+	const settingsIndex = () => entries.findIndex(({ page }) => page.settings);
 
 	// the extension's own rule for its badge
 	const isBookmarked = async () =>
@@ -89,20 +129,26 @@ export function createTabs({
 			: activate(settingsIndex());
 
 	const reset = () => {
-		tabs = [first];
+		entries = [entryOf(first)];
 		active = 0;
 		onChange();
 	};
 
 	return {
-		list: () => [...tabs],
+		list: () => entries.map(({ page }) => page),
 		activeIndex: () => active,
 		current,
+		canGoBack: () => activeEntry().back.length > 0,
+		canGoForward: () => activeEntry().forward.length > 0,
 		activate,
 		close,
 		isBookmarked,
 		api,
 		navigate,
+		back,
+		forward,
+		reload,
+		openNewTab,
 		openOptionsPage,
 		reset,
 	};
