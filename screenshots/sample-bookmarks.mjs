@@ -17,6 +17,10 @@ export const SAMPLE_BOOKMARKS = [
 			{ title: 'Figma', url: 'https://figma.com' },
 			{ title: 'GitHub', url: 'https://github.com' },
 			{ title: 'Jonathan Piaget', url: 'https://piagetjonathan.ch' },
+			{
+				title: 'No as a Service',
+				url: 'https://github.com/hotheadhacker/no-as-a-service',
+			},
 		],
 		children: [
 			{
@@ -32,6 +36,7 @@ export const SAMPLE_BOOKMARKS = [
 	},
 	{
 		folder: 'Learning',
+		items: [{ title: 'Neal.fun', url: 'https://neal.fun' }],
 		children: [
 			{
 				folder: 'Web Design',
@@ -48,6 +53,14 @@ export const SAMPLE_BOOKMARKS = [
 			{ title: 'GitHub Blog', url: 'https://github.blog' },
 			{ title: 'The Verge', url: 'https://www.theverge.com' },
 			{ title: 'Ars Technica', url: 'https://arstechnica.com' },
+			{
+				title: 'How I experience the web today',
+				url: 'https://how-i-experience-web-today.com/',
+			},
+			{
+				title: 'Rejected Emoji Proposals',
+				url: 'https://charlottebuff.com/unicode/misc/rejected-emoji-proposals/',
+			},
 		],
 		children: [
 			{
