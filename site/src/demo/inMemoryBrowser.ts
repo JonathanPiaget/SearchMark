@@ -3,6 +3,7 @@ import {
 	SAMPLE_TAB,
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
+import { createTabs } from './tabs';
 
 type BookmarkNode = {
 	id: string;
@@ -28,6 +29,8 @@ type Options = {
 	onClose: () => void;
 	/** Outlives the popup's documents, unlike the listeners the popup adds. */
 	onStorageChange?: StorageListener;
+	onBookmarksChange?: () => void;
+	onTabsChange?: () => void;
 };
 
 // Firefox's own id: the popup looks for it there, and takes the first root on Chrome
@@ -73,7 +76,7 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	for (const child of node.children ?? []) yield* walk(child);
 }
 
-function createBookmarkTree(language: string) {
+function createBookmarkTree(language: string, onChange = () => {}) {
 	let root = emptyTree(language);
 	let nextId = 3;
 
@@ -132,14 +135,22 @@ function createBookmarkTree(language: string) {
 						(query.title === undefined || node.title === query.title),
 				)
 				.map(withoutChildren),
-		create: async (bookmark: NewBookmark) => structuredClone(create(bookmark)),
+		create: async (bookmark: NewBookmark) => {
+			const created = structuredClone(create(bookmark));
+			onChange();
+			return created;
+		},
 		remove: async (id: string) => {
 			if (find(id).children?.length) {
 				throw new Error("Can't remove non-empty folder (use recursive).");
 			}
 			detach(id);
+			onChange();
 		},
-		removeTree: async (id: string) => detach(id),
+		removeTree: async (id: string) => {
+			detach(id);
+			onChange();
+		},
 	};
 
 	reset();
@@ -222,8 +233,17 @@ function createStorageArea(onChange?: StorageListener) {
  * owns it, so what the visitor changed outlives the popup's document.
  */
 export function createInMemoryBrowser(options: Options) {
-	const bookmarks = createBookmarkTree(options.language);
+	const bookmarks = createBookmarkTree(
+		options.language,
+		options.onBookmarksChange,
+	);
 	const storage = createStorageArea(options.onStorageChange);
+	const tabs = createTabs({
+		first: SAMPLE_TAB,
+		bookmarks: bookmarks.api,
+		onChange: options.onTabsChange ?? (() => {}),
+		closePopup: options.onClose,
+	});
 	// the only optional permission of the extension; granted so the visitor sees the feedback of a save
 	let mayNotify = true;
 
@@ -235,7 +255,7 @@ export function createInMemoryBrowser(options: Options) {
 				if (message.type === 'NOTIFY' && mayNotify)
 					options.onNotify(message.message ?? '');
 			},
-			openOptionsPage: async () => {},
+			openOptionsPage: tabs.openOptionsPage,
 		},
 		i18n: { getUILanguage: () => options.language },
 		commands: { getAll: async () => [] },
@@ -250,10 +270,7 @@ export function createInMemoryBrowser(options: Options) {
 				return true;
 			},
 		},
-		tabs: {
-			query: async () => [{ id: 1, index: 0, active: true, ...SAMPLE_TAB }],
-			create: async () => ({}),
-		},
+		tabs: tabs.api,
 		bookmarks: bookmarks.api,
 		storage: { local: storage.api },
 	};
@@ -267,8 +284,9 @@ export function createInMemoryBrowser(options: Options) {
 	const reset = () => {
 		bookmarks.reset();
 		storage.reset();
+		tabs.reset();
 		mayNotify = true;
 	};
 
-	return { browser, attach, reset };
+	return { browser, attach, reset, tabs };
 }

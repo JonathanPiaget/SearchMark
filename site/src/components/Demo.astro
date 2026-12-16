@@ -24,14 +24,17 @@ const { title, reset } = Astro.props;
 				aria-controls="demo-popup"
 			>
 				<img src="/icon.svg" alt="" width="20" height="20" />
+				<span class="badge" hidden>✓</span>
 			</button>
 			<iframe id="demo-popup" title={title} data-pending></iframe>
 		</div>
+		<div class="bookmarks-bar"></div>
 		<div class="viewport">
 			<div class="sample-page" aria-hidden="true">
 				<b>{SAMPLE_TAB.title.split(' - ')[0]}</b>
 				<span></span><span></span><span></span><span></span>
 			</div>
+			<div class="tab-page" hidden></div>
 			<p class="notification" role="status"></p>
 		</div>
 	</div>
@@ -288,17 +291,14 @@ const { title, reset } = Astro.props;
 	.reset:hover {
 		color: var(--ink);
 	}
-</style>
 
-<style is:global>
-	/* what prototypeScope.ts creates: Astro cannot scope it */
-	.tab-title {
+	.tab :global(.tab-title) {
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
 	/* no specificity, so the focus ring survives the unset */
-	:where(.tab button) {
+	:where(.tab) :global(button) {
 		all: unset;
 		cursor: pointer;
 	}
@@ -333,7 +333,7 @@ const { title, reset } = Astro.props;
 		padding: 0 8px 4px;
 	}
 
-	.bookmarks-bar :is(summary, .bookmark) {
+	.bookmarks-bar :global(:is(summary, .bookmark)) {
 		align-items: center;
 		border-radius: 4px;
 		display: flex;
@@ -343,32 +343,32 @@ const { title, reset } = Astro.props;
 		white-space: nowrap;
 	}
 
-	.bookmarks-bar summary {
+	.bookmarks-bar :global(summary) {
 		cursor: pointer;
 	}
 
-	.bookmarks-bar summary::-webkit-details-marker {
+	.bookmarks-bar :global(summary::-webkit-details-marker) {
 		display: none;
 	}
 
-	.bookmarks-bar :is(summary:hover, details[open] > summary) {
+	.bookmarks-bar :global(:is(summary:hover, details[open] > summary)) {
 		background: var(--surface-2);
 	}
 
-	.bookmarks-bar .bookmark {
+	.bookmarks-bar :global(.bookmark) {
 		display: block;
 		max-width: 10rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
-	.bookmarks-bar ul {
+	.bookmarks-bar :global(ul) {
 		list-style: none;
 		margin: 0;
 		padding: 0 0 0 12px;
 	}
 
-	.bookmarks-bar details > ul {
+	.bookmarks-bar :global(details > ul) {
 		background: var(--surface);
 		border: 1px solid var(--float-edge);
 		border-radius: 8px;
@@ -381,7 +381,7 @@ const { title, reset } = Astro.props;
 		z-index: 2;
 	}
 
-	.bookmarks-bar li > span {
+	.bookmarks-bar :global(li > span) {
 		border-radius: 3px;
 		display: block;
 		overflow: hidden;
@@ -390,12 +390,12 @@ const { title, reset } = Astro.props;
 		white-space: nowrap;
 	}
 
-	.bookmarks-bar .folder-name {
+	.bookmarks-bar :global(.folder-name) {
 		color: var(--dim);
 	}
 
 	.tab-page,
-	.tab-page iframe {
+	.tab-page :global(iframe) {
 		border: 0;
 		height: 100%;
 		inset: 0;

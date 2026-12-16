@@ -1,7 +1,8 @@
 import { onPageThemeChange } from '../theme';
+import { createBookmarksBar } from './bookmarksBar';
 import { createInMemoryBrowser } from './inMemoryBrowser';
 import { followPopupTheme, showPageThemeInPopup } from './popupTheme';
-import { startPrototypeScope } from './prototypeScope';
+import { createTabStrip } from './tabStrip';
 
 const POPUP_PATH = '/demo';
 const POPUP_URL = `${POPUP_PATH}/popup.html`;
@@ -42,6 +43,8 @@ const createNotification = (element: HTMLElement) => {
 export function startFakeBrowser(root: HTMLElement) {
 	const frame = need<HTMLIFrameElement>(root, 'iframe');
 	const icon = need<HTMLButtonElement>(root, '.extension');
+	const browserWindow = need(root, '.window');
+	const badge = need(root, '.badge');
 	const viewport = need(root, '.viewport');
 	const notification = createNotification(need(root, '.notification'));
 
@@ -71,6 +74,13 @@ export function startFakeBrowser(root: HTMLElement) {
 		if (event.key === 'Escape' && !event.defaultPrevented) close();
 	};
 
+	// a click in the popup's document never reaches the page, one on its border does
+	const closeOnClickInWindow = (event: MouseEvent) => {
+		const target = event.target as Element;
+		if (frame.hidden || !browserWindow.contains(target)) return;
+		if (target !== frame && !target.closest('.extension')) close();
+	};
+
 	const fitPopup = () => {
 		const scale = Math.min(1, viewport.clientWidth / POPUP_SPACE);
 		root.style.setProperty('--popup-scale', String(scale));
@@ -95,7 +105,21 @@ export function startFakeBrowser(root: HTMLElement) {
 		onNotify: notification.show,
 		onClose: close,
 		onStorageChange: followPopupTheme,
+		onBookmarksChange: () => void showBookmarks(),
+		onTabsChange: () => {
+			showTabs();
+			void showBookmarks();
+		},
 	});
+	const showTabs = createTabStrip(root, demo.tabs);
+	const showBar = createBookmarksBar(
+		need(root, '.bookmarks-bar'),
+		demo.browser.bookmarks.getTree,
+	);
+	const showBookmarks = async () => {
+		await showBar();
+		badge.hidden = !(await demo.tabs.isBookmarked());
+	};
 	const showPageTheme = () => showPageThemeInPopup(demo.browser.storage.local);
 	// the popup document reaches it through `parent.searchmarkDemo`
 	const attach = (popup: Window & typeof globalThis) => {
@@ -113,6 +137,7 @@ export function startFakeBrowser(root: HTMLElement) {
 	};
 
 	icon.addEventListener('click', () => (frame.hidden ? open() : close()));
+	document.addEventListener('click', closeOnClickInWindow);
 	need(root, '.reset').addEventListener('click', reset);
 	frame.addEventListener('load', () =>
 		frame.contentWindow?.addEventListener('keydown', closeOnEscape),
@@ -123,7 +148,7 @@ export function startFakeBrowser(root: HTMLElement) {
 	onPageThemeChange(showPageTheme);
 	forgetPopupCache();
 	showPageTheme();
-	// PROTOTYPE (plan step 3d)
-	startPrototypeScope({ root, frame, icon, demo, close });
+	showTabs();
+	void showBookmarks();
 	loadPopup();
 }

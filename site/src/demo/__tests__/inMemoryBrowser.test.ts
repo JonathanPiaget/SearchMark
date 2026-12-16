@@ -229,9 +229,34 @@ describe('reset', () => {
 		expect(await browser.bookmarks.getTree()).toEqual(before);
 		expect(await browser.storage.local.get()).toEqual({});
 	});
+
+	it('closes the tabs the popup opened', async () => {
+		const { browser, tabs, reset } = setup();
+		await browser.tabs.create({ url: BOOKMARKED_TAB.url });
+		await browser.runtime.openOptionsPage();
+
+		reset();
+
+		expect(tabs.list()).toEqual([SAMPLE_TAB]);
+	});
 });
 
 describe('what the popup hands to the page', () => {
+	it('reports each change of the bookmarks, so the page draws its bar again', async () => {
+		const onBookmarksChange = vi.fn();
+		const { browser } = createInMemoryBrowser({
+			language: 'en',
+			popupPath: '/demo',
+			onNotify: () => {},
+			onClose: () => {},
+			onBookmarksChange,
+		});
+		const created = await browser.bookmarks.create(SAMPLE_TAB);
+		await browser.bookmarks.remove(created.id);
+		await browser.bookmarks.removeTree((await folderNamed(browser, 'Work')).id);
+		expect(onBookmarksChange).toHaveBeenCalledTimes(3);
+	});
+
 	it('passes a notification on and resolves the popup paths', async () => {
 		const { browser, onNotify } = setup();
 		await browser.runtime.sendMessage({ type: 'NOTIFY', message: 'Saved' });
