@@ -54,6 +54,17 @@ const ROOT_TITLES: Record<string, typeof ENGLISH_ROOT_TITLES> = {
 	fr: { toolbar: 'Barre de favoris', other: 'Autres favoris' },
 };
 const NEW_TAB_TITLES: Record<string, string> = { fr: 'Nouvel onglet' };
+const SAMPLE_FOLDER_TITLES: Record<string, Record<string, string>> = {
+	fr: {
+		Work: 'Travail',
+		Learning: 'Apprentissage',
+		Reading: 'Lecture',
+		Recipes: 'Recettes',
+		'Design Systems': 'Systèmes de design',
+		'Web Design': 'Design web',
+		'Design Blogs': 'Blogs de design',
+	},
+};
 
 const rootTitlesIn = (language: string) =>
 	ROOT_TITLES[language] ?? ENGLISH_ROOT_TITLES;
@@ -91,6 +102,8 @@ function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 function createBookmarkTree(language: string, onChange = () => {}) {
 	let root = emptyTree(language);
 	let nextId = 3;
+	// the seed gives the sample folders the same ids on every page
+	const sampleFolderTitles = new Map<string, string>();
 
 	const find = (id: string): BookmarkNode => {
 		for (const node of walk(root)) if (node.id === id) return node;
@@ -121,7 +134,9 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 
 	const seed = (parentId: string, folders: SampleFolder[]) => {
 		for (const { folder, items = [], children = [] } of folders) {
-			const created = create({ parentId, title: folder });
+			const title = SAMPLE_FOLDER_TITLES[language]?.[folder] ?? folder;
+			const created = create({ parentId, title });
+			sampleFolderTitles.set(created.id, title);
 			for (const item of items) create({ parentId: created.id, ...item });
 			seed(created.id, children);
 		}
@@ -138,13 +153,15 @@ function createBookmarkTree(language: string, onChange = () => {}) {
 		nextId,
 	});
 
-	/** A tree saved on a page in another language: its root folders take this one's names. */
+	/** A tree saved on a page in another language: its root and sample folders take this one's names. */
 	const restore = (saved: BookmarksState) => {
 		root = structuredClone(saved.root);
 		nextId = saved.nextId;
 		const titles = rootTitlesIn(language);
 		find(TOOLBAR_ID).title = titles.toolbar;
 		find(OTHER_BOOKMARKS_ID).title = titles.other;
+		for (const node of walk(root))
+			node.title = sampleFolderTitles.get(node.id) ?? node.title;
 	};
 
 	const api = {
