@@ -41,6 +41,19 @@ const THEME_ICONS = {
 			document.querySelector('meta[name="color-scheme"]').content =
 				localStorage.getItem('theme') ?? 'light dark';
 		</script>
+		<script define:vars={{ LANGUAGES, language, DEFAULT_LANGUAGE }}>
+			// once per visitor: afterwards the address decides, so the language switch is never undone
+			if (!localStorage.getItem('language-detected')) {
+				localStorage.setItem('language-detected', '1');
+				const preferred = navigator.languages
+					.map((locale) => locale.split('-')[0])
+					.find((locale) => LANGUAGES.includes(locale));
+				if (language === DEFAULT_LANGUAGE && preferred && preferred !== language)
+					location.replace(
+						`/${preferred}${location.pathname}${location.search}${location.hash}`,
+					);
+			}
+		</script>
 		<meta name="description" content={strings.description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<!-- Google Search does not accept an SVG favicon -->
