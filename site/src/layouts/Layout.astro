@@ -18,6 +18,7 @@ const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
 const AUTHOR_URL = 'https://piagetjonathan.ch';
+const REPO_URL = 'https://github.com/JonathanPiaget/SearchMark';
 const SUPPORT = 'support@searchmark.ch';
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
 // the popup's own theme icons (Lucide: monitor, sun, moon)
@@ -69,6 +70,7 @@ const THEME_ICONS = {
 		<footer>
 			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget</a></span>
 			<a class="contact" href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
+			<a href={REPO_URL} target="_blank" rel="noopener">GitHub</a>
 			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
 			{
 				otherLanguages.map((other) => (

@@ -5,7 +5,7 @@ export default {
 	title: 'SearchMark',
 	contact: 'Contact',
 	homePage: 'Accueil',
-	credit: 'Fait par',
+	credit: 'Créé par',
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
