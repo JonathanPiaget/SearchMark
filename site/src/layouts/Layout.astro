@@ -4,6 +4,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import pngIcon from '../../../public/icon/96.png';
 import icon from '../../../public/icon.svg';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
+import socialCard from '../social-card.png';
 import { THEMES } from '../theme';
 
 interface Props {
@@ -23,6 +24,7 @@ const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const pageTitle = title ? `${title} | ${strings.title}` : strings.homeTitle;
 const siteName = JSON.stringify({
 	'@context': 'https://schema.org',
 	'@type': 'WebSite',
@@ -72,6 +74,16 @@ const THEME_ICONS = {
 		<link rel="icon" type="image/png" sizes="96x96" href={pngIcon.src} />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={strings.title} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={getAbsoluteLocaleUrl(language, page)} />
+		<meta property="og:image" content={new URL(socialCard.src, Astro.site)} />
+		<meta property="og:image:width" content={socialCard.width} />
+		<meta property="og:image:height" content={socialCard.height} />
+		<meta property="og:image:alt" content={strings.home.popupPicture} />
+		<meta name="twitter:card" content="summary_large_image" />
 		{
 			LANGUAGES.map((each) => (
 				<link
@@ -93,7 +105,7 @@ const THEME_ICONS = {
 		}
 		<Font cssVariable="--sans" preload />
 		<Font cssVariable="--mono" preload={preloadMono} />
-		<title>{title ? `${title} | ${strings.title}` : strings.homeTitle}</title>
+		<title>{pageTitle}</title>
 	</head>
 	<body>
 		<main>
