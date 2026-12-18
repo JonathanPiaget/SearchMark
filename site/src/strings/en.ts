@@ -9,6 +9,7 @@ export default {
 		'SearchMark does not collect or transmit any personal data: your bookmarks and settings stay in your browser.',
 	contact: 'Contact',
 	homePage: 'Home',
+	notFound: 'Page not found',
 	credit: 'Made by',
 	theme: { label: 'Theme', auto: 'System', light: 'Light', dark: 'Dark' },
 	description:

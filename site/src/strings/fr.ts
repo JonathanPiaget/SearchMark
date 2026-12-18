@@ -9,6 +9,7 @@ export default {
 		'SearchMark\u00a0: rangez et retrouvez vos favoris en quelques secondes',
 	contact: 'Contact',
 	homePage: 'Accueil',
+	notFound: 'Page introuvable',
 	credit: 'Créé par',
 	privacy: 'Politique de confidentialité',
 	privacyDescription:

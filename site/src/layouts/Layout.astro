@@ -11,6 +11,7 @@ interface Props {
 	title?: string;
 	description?: string;
 	preloadMono?: boolean;
+	notFound?: boolean;
 }
 
 const language = languageOf(Astro.currentLocale);
@@ -19,11 +20,13 @@ const {
 	title,
 	description = strings.description,
 	preloadMono = false,
+	notFound = false,
 } = Astro.props;
 const { pathname } = Astro.url;
-const page = pathname.startsWith(`/${language}/`)
+const localizedPage = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const page = notFound ? '' : localizedPage;
 const pageTitle = title ? `${title} | ${strings.title}` : strings.homeTitle;
 const siteName = JSON.stringify({
 	'@context': 'https://schema.org',
@@ -55,49 +58,59 @@ const THEME_ICONS = {
 			document.querySelector('meta[name="color-scheme"]').content =
 				localStorage.getItem('theme') ?? 'light dark';
 		</script>
-		<script define:vars={{ LANGUAGES, language, DEFAULT_LANGUAGE }}>
-			// once per visitor: afterwards the address decides, so the language switch is never undone
-			if (!localStorage.getItem('language-detected')) {
-				localStorage.setItem('language-detected', '1');
-				const preferred = navigator.languages
-					.map((locale) => locale.split('-')[0])
-					.find((locale) => LANGUAGES.includes(locale));
-				if (language === DEFAULT_LANGUAGE && preferred && preferred !== language)
-					location.replace(
-						`/${preferred}${location.pathname}${location.search}${location.hash}`,
-					);
-			}
-		</script>
+		{
+			!notFound && (
+				<script define:vars={{ LANGUAGES, language, DEFAULT_LANGUAGE }}>
+					// once per visitor: afterwards the address decides, so the language switch is never undone
+					if (!localStorage.getItem('language-detected')) {
+						localStorage.setItem('language-detected', '1');
+						const preferred = navigator.languages
+							.map((locale) => locale.split('-')[0])
+							.find((locale) => LANGUAGES.includes(locale));
+						if (language === DEFAULT_LANGUAGE && preferred && preferred !== language)
+							location.replace(
+								`/${preferred}${location.pathname}${location.search}${location.hash}`,
+							);
+					}
+				</script>
+			)
+		}
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<!-- Google Search does not accept an SVG favicon -->
 		<link rel="icon" type="image/png" sizes="96x96" href={pngIcon.src} />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
-		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content={strings.title} />
-		<meta property="og:title" content={pageTitle} />
-		<meta property="og:description" content={description} />
-		<meta property="og:url" content={getAbsoluteLocaleUrl(language, page)} />
-		<meta property="og:image" content={new URL(socialCard.src, Astro.site)} />
-		<meta property="og:image:width" content={socialCard.width} />
-		<meta property="og:image:height" content={socialCard.height} />
-		<meta property="og:image:alt" content={strings.home.popupPicture} />
-		<meta name="twitter:card" content="summary_large_image" />
 		{
-			LANGUAGES.map((each) => (
-				<link
-					rel="alternate"
-					hreflang={each}
-					href={getAbsoluteLocaleUrl(each, page)}
-				/>
-			))
+			notFound ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<>
+					<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
+					<meta property="og:type" content="website" />
+					<meta property="og:site_name" content={strings.title} />
+					<meta property="og:title" content={pageTitle} />
+					<meta property="og:description" content={description} />
+					<meta property="og:url" content={getAbsoluteLocaleUrl(language, page)} />
+					<meta property="og:image" content={new URL(socialCard.src, Astro.site)} />
+					<meta property="og:image:width" content={socialCard.width} />
+					<meta property="og:image:height" content={socialCard.height} />
+					<meta property="og:image:alt" content={strings.home.popupPicture} />
+					<meta name="twitter:card" content="summary_large_image" />
+					{LANGUAGES.map((each) => (
+						<link
+							rel="alternate"
+							hreflang={each}
+							href={getAbsoluteLocaleUrl(each, page)}
+						/>
+					))}
+					<link
+						rel="alternate"
+						hreflang="x-default"
+						href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
+					/>
+				</>
+			)
 		}
-		<link
-			rel="alternate"
-			hreflang="x-default"
-			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
-		/>
 		{
 			pathname === '/' && (
 				<script type="application/ld+json" set:html={siteName} />
