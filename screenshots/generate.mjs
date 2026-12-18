@@ -93,6 +93,19 @@ export const SCENES = [
 		caption: 'Save and find bookmarks in a keystroke',
 		output: 'site/src/social-card.png',
 	},
+	{
+		id: 'social-card-fr',
+		stores: ['chrome'],
+		viewport: { width: 600, height: 315 },
+		theme: 'light',
+		setup: setupSave,
+		layout: layoutPromo,
+		caption: 'Rangez et retrouvez vos favoris en quelques secondes',
+		shortcutHint: "enregistre l'onglet courant",
+		// the site's demo already shows the popup in French, with French bookmarks
+		popupPicture: 'site/src/popup-pictures/fr-light.png',
+		output: 'site/src/social-card-fr.png',
+	},
 ];
 
 async function setupSave() {
@@ -361,9 +374,12 @@ async function layoutBrowserFrame(page, frame, caption, tab) {
 
 // Store promo art: the brand on a violet gradient. The wide marquee also shows
 // the live popup; the small tile has no room to keep it readable.
-async function layoutPromo(page, frame, caption) {
+async function layoutPromo(page, frame, caption, _tab, scene) {
+	const popupPicture =
+		scene.popupPicture &&
+		`data:image/png;base64,${readFileSync(resolve(ROOT, scene.popupPicture), 'base64')}`;
 	await page.evaluate(
-		({ width, height, caption }) => {
+		async ({ width, height, caption, shortcutHint, popupPicture }) => {
 			const u = height / 100;
 			const px = (n) => `${Math.round(n * u)}px`;
 			const el = (tag, style, text) => {
@@ -482,9 +498,7 @@ async function layoutPromo(page, frame, caption) {
 					),
 				);
 			}
-			shortcut.append(
-				el('span', { marginLeft: px(1) }, 'quick-saves the current tab'),
-			);
+			shortcut.append(el('span', { marginLeft: px(1) }, shortcutHint));
 			document.body.append(shortcut);
 
 			Object.assign(app.style, {
@@ -498,13 +512,26 @@ async function layoutPromo(page, frame, caption) {
 					'0 24px 60px rgba(10, 0, 40, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12)',
 			});
 			const container = document.querySelector('.container');
+			if (popupPicture) {
+				const picture = el('img', { display: 'block', width: '100%' });
+				picture.src = popupPicture;
+				await picture.decode();
+				container.style.padding = '0';
+				container.replaceChildren(picture);
+			}
 			const rect = container.getBoundingClientRect();
 			container.style.zoom = Math.min(
 				(86 * u) / rect.height,
 				(0.42 * width) / rect.width,
 			);
 		},
-		{ width: frame.width, height: frame.height, caption },
+		{
+			width: frame.width,
+			height: frame.height,
+			caption,
+			shortcutHint: scene.shortcutHint ?? 'quick-saves the current tab',
+			popupPicture,
+		},
 	);
 }
 
@@ -555,7 +582,13 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 	await page.waitForTimeout(350);
 	const layout =
 		scene.layout ?? (scene.browserFrame ? layoutBrowserFrame : layoutFrame);
-	await layout(page, viewport, scene.caption ?? '', scene.tab ?? SAMPLE_TAB);
+	await layout(
+		page,
+		viewport,
+		scene.caption ?? '',
+		scene.tab ?? SAMPLE_TAB,
+		scene,
+	);
 	await page.waitForTimeout(150);
 
 	const outputPath = scene.output
