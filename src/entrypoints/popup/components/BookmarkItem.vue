@@ -13,17 +13,11 @@
           <IconBookOpen v-else />
         </span>
         <span class="bookmark-title" :title="item.title">
-          <template v-for="(part, idx) in highlightedTitle" :key="idx">
-            <span v-if="part.highlighted" class="highlight">{{ part.text }}</span>
-            <span v-else>{{ part.text }}</span>
-          </template>
+          <HighlightedText :text="item.title" :indexes="highlightIndexes" />
         </span>
       </div>
       <div v-if="!isFolder(item)" class="bookmark-url" :title="item.url">
-        <template v-for="(part, idx) in highlightedUrl" :key="idx">
-          <span v-if="part.highlighted" class="highlight">{{ part.text }}</span>
-          <span v-else>{{ part.text }}</span>
-        </template>
+        <HighlightedText :text="item.url" :indexes="urlHighlightIndexes" />
       </div>
       <div v-if="path" class="bookmark-path" :title="path">
         {{ i18n.t('pathLabel') }} {{ path }}
@@ -61,13 +55,13 @@ import {
 	type BookmarkFolder,
 	useFolderTree,
 } from '@/composables/useFolderTree';
-import { highlightByIndexes } from '@/utils/highlight';
 import { i18n } from '@/utils/i18n';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconFolder from '~icons/lucide/folder';
 import IconLoader from '~icons/lucide/loader-circle';
 import IconTrash from '~icons/lucide/trash-2';
 import ConfirmDialog from './ConfirmDialog.vue';
+import HighlightedText from './HighlightedText.vue';
 
 interface Props {
 	item: SearchItem;
@@ -93,16 +87,6 @@ const isBrowserRoot = (folder: BookmarkFolder) =>
 
 const canDelete = computed(
 	() => !isFolder(props.item) || !isBrowserRoot(props.item),
-);
-
-const highlightedTitle = computed(() =>
-	highlightByIndexes(props.item.title, props.highlightIndexes),
-);
-
-const highlightedUrl = computed(() =>
-	isFolder(props.item)
-		? []
-		: highlightByIndexes(props.item.url, props.urlHighlightIndexes),
 );
 
 const path = computed(() =>
@@ -204,13 +188,6 @@ const handleKeydown = (event: KeyboardEvent) => {
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 0.2s ease;
-}
-
-.highlight {
-  background-color: var(--highlight-bg);
-  color: var(--highlight-text);
-  border-radius: 2px;
-  padding: 0 1px;
 }
 
 .bookmark-url {
