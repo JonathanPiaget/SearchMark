@@ -86,10 +86,7 @@
                   <span class="folder-icon"><IconFolder /></span>
                   <div class="folder-text">
                     <span class="folder-name">
-                      <template v-for="(part, partIndex) in highlightByIndexes(row.folder.title, row.indexes)" :key="`${row.folder.id}-${partIndex}`">
-                        <span v-if="part.highlighted" class="highlight">{{ part.text }}</span>
-                        <span v-else>{{ part.text }}</span>
-                      </template>
+                      <HighlightedText :text="row.folder.title" :indexes="row.indexes" />
                     </span>
                     <span v-if="parentPath(row.folder)" class="folder-breadcrumb">
                       {{ parentPath(row.folder) }}
@@ -192,7 +189,6 @@ import {
 } from '@/composables/useFolderPicker';
 import type { BookmarkFolder } from '@/composables/useFolderTree';
 import { useFolderTree } from '@/composables/useFolderTree';
-import { highlightByIndexes } from '@/utils/highlight';
 import { i18n } from '@/utils/i18n';
 import IconArrowBigUp from '~icons/lucide/arrow-big-up';
 import IconFolder from '~icons/lucide/folder';
@@ -202,6 +198,7 @@ import IconLibrary from '~icons/lucide/library';
 import IconSearchX from '~icons/lucide/search-x';
 import IconSpace from '~icons/lucide/space';
 import IconX from '~icons/lucide/x';
+import HighlightedText from './HighlightedText.vue';
 
 interface Props {
 	modelValue: string;
@@ -789,16 +786,13 @@ onMounted(async () => {
 }
 
 /* Highlighting styles */
-.highlight {
-  background-color: var(--highlight-bg);
-  color: var(--highlight-text);
+.folder-name :deep(.highlight) {
   font-weight: 600;
   padding: 1px 2px;
-  border-radius: 2px;
 }
 
-.dropdown-item.highlighted .highlight,
-.dropdown-item:hover .highlight {
+.dropdown-item.highlighted :deep(.highlight),
+.dropdown-item:hover :deep(.highlight) {
   background-color: var(--highlight-selected);
   color: #000;
   font-weight: 700;
