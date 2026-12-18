@@ -9,8 +9,9 @@
 @chrome port="3000":
     pnpm run dev --port {{port}}
 
-# Run the public site's development server
+# Run the public site's development server (builds the extension first: the demo embeds its popup)
 @site:
+    pnpm run build
     pnpm --filter site dev
 
 # Run tests
@@ -33,6 +34,10 @@
 # Rebuild the extension and regenerate store screenshots (pass e.g. --store chrome --scene 2, --list for options)
 @screenshots *flags:
     pnpm screenshots {{flags}}
+
+# Recapture the site's phone picture of the popup from a running site (default: the dev server)
+@site-popup url="http://localhost:4321":
+    node screenshots/site-popup.mjs {{url}}
 
 # Rebuild the extension and regenerate the Chrome Web Store promo tile + marquee
 @promo:

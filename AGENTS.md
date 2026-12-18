@@ -30,7 +30,7 @@ The extension surfaces are a **popup** (save + search views), a **settings** opt
 
 - `pnpm run dev` / `pnpm run dev:firefox` — launch the WXT dev server with hot reload. WXT loads the extension into a browser automatically (Firefox binary configured in [web-ext.config.ts](web-ext.config.ts)).
 - Source lives under `src/` (`srcDir: 'src'` in [wxt.config.ts](wxt.config.ts)); the build output goes to `.output/` (gitignored).
-- A [justfile](justfile) provides shortcuts: `just chrome`, `just firefox`, `just test`, `just lint`, `just ci`, `just wt <branch>` / `just wt-rm <branch>`, `just screenshots` (rebuild + regenerate store screenshots, `--list` for options), `just submit-chrome` / `just submit-firefox` (store submission from a local `.env.submit`, see `.env.submit.example`; pass `--dry-run` to only check credentials).
+- A [justfile](justfile) provides shortcuts: `just chrome`, `just firefox`, `just test`, `just lint`, `just ci`, `just wt <branch>` / `just wt-rm <branch>`, `just screenshots` (rebuild + regenerate store screenshots, `--list` for options), `just site-popup` (recapture the site's phone picture of the popup from the running dev server), `just submit-chrome` / `just submit-firefox` (store submission from a local `.env.submit`, see `.env.submit.example`; pass `--dry-run` to only check credentials).
 - Small fixes go straight to `main`. Larger features use a worktree (`/worktree <task>` skill, or `just wt feat/xyz`; `just chrome 3001` for a second dev server) and land via a squash PR gated by the CI checks. Run `just ci` before pushing.
 - **No plan file on `main`, ever** (`docs/plans/`, `tasks/`): a plan lives only in its feature worktree and is deleted before the squash merge. Never create, edit or restore one on `main`.
 - Import aliases (configured by WXT): `@/` and `~/` both map to `src/`, `@@/` and `~~/` map to the repo root.
@@ -122,6 +122,7 @@ Commit / PR conventions:
 - Internationalization: every user-facing string must exist in both [src/locales/en.yml](src/locales/en.yml) and [src/locales/fr.yml](src/locales/fr.yml).
 - Theming uses CSS variables ([src/entrypoints/theme-variables.css](src/entrypoints/theme-variables.css)) with Auto/Light/Dark modes persisted in storage and synced across popup + settings.
 - Icons come from Lucide via `unplugin-icons`; import as components (e.g. `import IconSun from '~icons/lucide/sun'`).
+- Public site (`site/`, Astro): read [site/DESIGN.md](site/DESIGN.md) before adding or restyling a page.
 
 ## Agent skills
 

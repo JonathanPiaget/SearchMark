@@ -19,7 +19,7 @@
           <div class="setting-select-wrapper">
             <select
               id="theme-select"
-              v-model="selectedTheme"
+              :value="currentTheme"
               class="setting-select"
               @change="handleThemeChange"
             >
@@ -190,7 +190,6 @@ const STORE_URLS = {
 };
 
 const { currentTheme, setTheme, initTheme } = useTheme();
-const selectedTheme = ref<Theme>('auto');
 const selectedLanguage = ref<Language>('auto');
 const selectedFolderId = ref('');
 const notificationsEnabled = ref(false);
@@ -204,8 +203,8 @@ const storeUrl = computed(() =>
 	isFirefox.value ? STORE_URLS.firefox : STORE_URLS.chrome,
 );
 
-const handleThemeChange = async () => {
-	await setTheme(selectedTheme.value);
+const handleThemeChange = async (event: Event) => {
+	await setTheme((event.target as HTMLSelectElement).value as Theme);
 };
 
 const handleLanguageChange = async () => {
@@ -230,7 +229,6 @@ const handleNotificationsToggle = async () => {
 onMounted(async () => {
 	await initTheme();
 	selectedFolderId.value = (await getSeeLaterFolderId()) ?? '';
-	selectedTheme.value = currentTheme.value;
 	selectedLanguage.value = await languageItem.getValue();
 	await loadStripTrackingParams();
 	await loadFuzzySearch();

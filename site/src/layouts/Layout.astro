@@ -1,8 +1,10 @@
 ---
+import { Font } from 'astro:assets';
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import pngIcon from '../../../public/icon/96.png';
 import icon from '../../../public/icon.svg';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
+import { THEMES } from '../theme';
 
 interface Props {
 	title?: string;
@@ -15,7 +17,16 @@ const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const AUTHOR_URL = 'https://piagetjonathan.ch';
+const SUPPORT = 'support@searchmark.ch';
 const otherLanguages = LANGUAGES.filter((other) => other !== language);
+// the popup's own theme icons (Lucide: monitor, sun, moon)
+const THEME_ICONS = {
+	auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+	light:
+		'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+	dark: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+};
 ---
 
 <!doctype html>
@@ -23,6 +34,11 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			document.querySelector('meta[name="color-scheme"]').content =
+				localStorage.getItem('theme') ?? 'light dark';
+		</script>
 		<meta name="description" content={strings.description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<!-- Google Search does not accept an SVG favicon -->
@@ -42,6 +58,8 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 			hreflang="x-default"
 			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
 		/>
+		<Font cssVariable="--sans" preload />
+		<Font cssVariable="--mono" />
 		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
 	</head>
 	<body>
@@ -49,7 +67,8 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 			<slot />
 		</main>
 		<footer>
-			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
+			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget</a></span>
+			<a class="contact" href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
 			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
 			{
 				otherLanguages.map((other) => (
@@ -58,27 +77,269 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 					</a>
 				))
 			}
+			<fieldset class="theme-switch">
+				<legend>{strings.theme.label}</legend>
+				{
+					THEMES.map((theme) => (
+						<label title={strings.theme[theme]}>
+							<input
+								type="radio"
+								name="theme"
+								value={theme}
+								checked={theme === 'auto'}
+								autocomplete="off"
+							/>
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								aria-hidden="true"
+								set:html={THEME_ICONS[theme]}
+							/>
+							<span>{strings.theme[theme]}</span>
+						</label>
+					))
+				}
+			</fieldset>
+			<script is:inline>
+				// before the first paint, as the script in the head
+				(() => {
+					const theme = localStorage.getItem('theme') ?? 'auto';
+					const option = document.querySelector(`.theme-switch [value="${theme}"]`);
+					if (option) option.checked = true;
+				})();
+			</script>
 		</footer>
+		<script>
+			import {
+				onPageThemeChange,
+				pageTheme,
+				setPageTheme,
+				THEME_STORAGE_KEY,
+				toTheme,
+			} from '../theme';
+
+			const control = document.querySelector<HTMLElement>('.theme-switch');
+			if (!control) throw new Error('No theme switch on the page');
+
+			const showTheme = () => {
+				const option = control.querySelector<HTMLInputElement>(
+					`[value="${pageTheme()}"]`,
+				);
+				if (option) option.checked = true;
+			};
+
+			control.addEventListener('change', (event) =>
+				setPageTheme(toTheme((event.target as HTMLInputElement).value)),
+			);
+			onPageThemeChange(showTheme);
+			// the theme was changed in another tab
+			window.addEventListener('storage', (event) => {
+				if (event.key === THEME_STORAGE_KEY) setPageTheme(toTheme(event.newValue));
+			});
+			showTheme();
+		</script>
 	</body>
 </html>
 
 <style is:global>
+	/* Astro's generated fallback draws the bold headline in regular Arial, 5% too narrow: these two faces replace it */
+	@font-face {
+		ascent-override: 98.7991%;
+		descent-override: 31.7282%;
+		font-family: 'Atkinson Hyperlegible Next fallback';
+		font-weight: 200 500;
+		line-gap-override: 0%;
+		size-adjust: 99.5961%;
+		src: local('Arial');
+	}
+
+	@font-face {
+		ascent-override: 100.24%;
+		descent-override: 32.19%;
+		font-family: 'Atkinson Hyperlegible Next fallback';
+		font-weight: 600 800;
+		line-gap-override: 0%;
+		size-adjust: 98.16%;
+		src: local('Arial Bold'), local('Arial-BoldMT');
+	}
+
 	:root {
+		--page: light-dark(#fafafa, #161616);
+		--ink: light-dark(#1a1a1a, #ededed);
+		--ink-dim: light-dark(#666666, #a3a3a3);
+		--line: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
+		--line-strong: light-dark(rgb(0 0 0 / 22%), rgb(255 255 255 / 22%));
+		--accent: light-dark(oklch(0.5 0.2 295), oklch(0.76 0.13 295));
+		--highlight: #f3c44c;
+		--highlight-ink: #1c1206;
+		--size-display: clamp(2.25rem, 4.2vw, 3.25rem);
+		--size-lead: clamp(1.125rem, 1.6vw, 1.25rem);
+		--size-body: 1rem;
+		--size-small: 0.875rem;
+		--space-1: 0.5rem;
+		--space-2: 1rem;
+		--space-3: 1.5rem;
+		--space-4: 2rem;
+		--space-5: 3rem;
+		--space-6: 4rem;
+		--space-7: 6rem;
+		--gap-title: var(--space-3);
+		--gap-block: var(--space-5);
+		--gap-section: var(--space-6);
+		background: var(--page);
+		color: var(--ink);
 		color-scheme: light dark;
-		font-family: system-ui, sans-serif;
+		font-family: var(--sans);
 		line-height: 1.5;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
+	}
+
+	::selection {
+		background: var(--highlight);
+		color: var(--highlight-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	body {
 		margin: 0 auto;
-		max-width: 60rem;
-		padding: 2rem 1rem;
+		max-width: 45rem;
+		padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+	}
+
+	@media (width >= 76rem) {
+		body {
+			max-width: 84rem;
+			padding-top: var(--space-6);
+		}
+	}
+
+	h1 {
+		font-size: var(--size-display);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		margin: 0;
+		text-wrap: balance;
+	}
+
+	a {
+		color: var(--ink);
+		text-underline-offset: 0.2em;
 	}
 
 	footer {
+		align-items: center;
+		border-top: 1px solid var(--line);
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
-		margin-top: 4rem;
+		font-family: var(--mono);
+		font-size: var(--size-small);
+		gap: 0 1.5rem;
+		margin-top: var(--gap-section);
+		padding-top: var(--space-1);
+	}
+
+	footer a {
+		padding-block: 0.75rem;
+	}
+
+	.credit {
+		color: var(--ink-dim);
+	}
+
+	.contact {
+		margin-right: auto;
+	}
+
+	.contact::before {
+		color: var(--ink-dim);
+		content: '·';
+		display: inline-block;
+		margin-right: 1.5rem;
+	}
+
+	.theme-switch {
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		display: flex;
+		gap: 2px;
+		margin: 0;
+		min-inline-size: auto;
+		padding: 2px;
+	}
+
+	.theme-switch :is(legend, input, span) {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+
+	.theme-switch label {
+		align-items: center;
+		border-radius: 999px;
+		color: var(--ink-dim);
+		cursor: pointer;
+		display: flex;
+		height: 28px;
+		justify-content: center;
+		width: 28px;
+	}
+
+	.theme-switch svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	.theme-switch label:hover {
+		color: var(--ink);
+	}
+
+	.theme-switch label:has(:checked) {
+		background: color-mix(in srgb, var(--ink) 10%, transparent);
+		color: var(--ink);
+	}
+
+	.theme-switch label:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	@media (width < 30rem) {
+		footer {
+			align-items: start;
+			flex-direction: column;
+			padding-top: var(--space-2);
+		}
+
+		footer a,
+		.credit {
+			padding-block: 0.5rem;
+		}
+
+		.contact::before {
+			content: none;
+		}
+
+		.theme-switch {
+			margin-top: var(--space-1);
+		}
 	}
 </style>

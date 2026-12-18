@@ -2,9 +2,24 @@ export default {
 	languageName: 'English',
 	title: 'SearchMark',
 	privacy: 'Privacy policy',
+	contact: 'Contact',
+	homePage: 'Home',
+	credit: 'Made by',
+	theme: { label: 'Theme', auto: 'System', light: 'Light', dark: 'Dark' },
 	description:
 		"Supercharge your browser's native bookmarks: fast fuzzy search, keyboard-first workflow, zero data collection.",
 	home: {
+		popupPicture: 'The SearchMark popup: typing "design" finds four folders',
+		demoTitle: 'SearchMark demo',
+		demoReset: 'Reset the demo',
+		demoControls: {
+			back: 'Back',
+			forward: 'Forward',
+			reload: 'Reload this page',
+			newTab: 'New tab',
+			address: 'Search or enter address',
+			addressLabel: 'Address and search bar',
+		},
 		headline: 'Find and save bookmarks in seconds',
 		tagline:
 			"SearchMark is a browser extension that supercharges your browser's own bookmarks.",

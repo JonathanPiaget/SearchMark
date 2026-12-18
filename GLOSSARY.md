@@ -95,7 +95,7 @@ The popup running on the public site for a visitor to try, on the sample bookmar
 _Avoid_: playground, preview, live example
 
 **Sample bookmarks**:
-The made-up bookmark tree and current tab shown wherever SearchMark is presented outside a real browser profile: the demo and the store screenshots.
+The made-up bookmark tree and current tab shown wherever SearchMark is presented outside a real browser profile: the demo and the store screenshots. The current tab is searchmark.ch. In the demo, folder titles and the current tab's title are in the page's language; bookmark titles that are brand names stay as they are.
 _Avoid_: demo data, fixtures, fake bookmarks
 
 **Fake browser**:

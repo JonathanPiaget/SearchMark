@@ -238,9 +238,7 @@ const picker = useFolderPicker({
 	modelValue: toRef(props, 'modelValue'),
 	toolbarId,
 	autoSelectDefault: props.autoSelectDefault,
-	toolbarRowTitle: props.showToolbarOption
-		? i18n.t('bookmarkToolbar')
-		: undefined,
+	showToolbarRow: props.showToolbarOption,
 	onChange: (folder) => {
 		emit('update:modelValue', folder?.id ?? '');
 		emit('change', folder);
@@ -266,10 +264,7 @@ const {
 const showPendingBadge = computed(
 	() => pending.value !== null && inputText.value === pending.value.title,
 );
-const folderLabel = (id: string) =>
-	id === toolbarId.value
-		? i18n.t('bookmarkToolbar')
-		: (folderMap.value.get(id)?.path ?? '');
+const folderLabel = (id: string) => folderMap.value.get(id)?.path ?? '';
 
 const scopeChip = ref<HTMLElement>();
 const scopeChipWidth = ref(0);
