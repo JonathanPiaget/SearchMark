@@ -26,7 +26,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 
 - Neutral greys for the ground, the ink and the dim text, in a light and a dark theme.
 - The popup's violet appears on the page only as the keyboard focus ring (`--accent`).
-- The popup's yellow (`--highlight`) is the page's own accent: the numbers of the home page's points and the text selection. Use it sparingly.
+- The popup's yellow (`--highlight`) is the page's own accent: the numbers of the home page's points, the 404 page's number and the text selection. Use it sparingly.
 - Links are ink and underlined.
 - A link that opens a new tab carries an arrow, which slides on hover.
 
