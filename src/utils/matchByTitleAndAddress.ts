@@ -18,7 +18,7 @@ interface Item {
 	url?: string;
 }
 
-const addressIn = (item: Item) => (item.url ? addressOf(item.url) : null);
+const addressOfItem = (item: Item) => (item.url ? addressOf(item.url) : null);
 
 const toMatch = <T extends Item>(
 	item: T,
@@ -42,7 +42,7 @@ const splitByLine = (indexes: readonly number[], firstLineLength: number) => {
 };
 
 const matchWithTypos = <T extends Item>(item: T, query: string) => {
-	const address = addressIn(item);
+	const address = addressOfItem(item);
 	const titleLineAndAddressLine = address
 		? `${item.title}\n${address.text}`
 		: item.title;
@@ -56,7 +56,7 @@ const matchWithTypos = <T extends Item>(item: T, query: string) => {
 };
 
 const matchSubstring = <T extends Item>(item: T, foldedQuery: string) => {
-	const address = addressIn(item);
+	const address = addressOfItem(item);
 	const titleIndexes = substringIndexes(item.title, foldedQuery);
 	const addressIndexes = substringIndexes(address?.text ?? '', foldedQuery);
 	return titleIndexes.length || addressIndexes.length
@@ -74,12 +74,12 @@ export const matchByTitleAndAddress = <T extends Item>(
 		fuzzy: (query) =>
 			fuzzysort
 				.go(query, items, {
-					keys: ['title', (item) => addressIn(item)?.text],
+					keys: ['title', (item) => addressOfItem(item)?.text],
 					threshold: FUZZY_THRESHOLD,
 					limit,
 				})
 				.map(({ obj, 0: inTitle, 1: inAddress }) => {
-					const address = addressIn(obj);
+					const address = addressOfItem(obj);
 					return toMatch(
 						obj,
 						address,
