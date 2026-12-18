@@ -72,7 +72,7 @@ import ConfirmDialog from './ConfirmDialog.vue';
 interface Props {
 	item: SearchItem;
 	highlightIndexes?: readonly number[] | null;
-	urlHighlightIndexes?: readonly number[] | null;
+	urlHighlightIndexes?: readonly number[];
 }
 
 const props = defineProps<Props>();

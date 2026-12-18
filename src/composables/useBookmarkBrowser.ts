@@ -68,7 +68,7 @@ export function useBookmarkBrowser(
 			);
 		}
 		return scopeId.value
-			? items.value.map((item) => ({ item, indexes: null, urlIndexes: null }))
+			? items.value.map((item) => ({ item, indexes: null, urlIndexes: [] }))
 			: [];
 	});
 	const results = computed(() => matches.value.slice(0, MAX_RESULTS));

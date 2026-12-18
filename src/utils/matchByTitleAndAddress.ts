@@ -10,7 +10,7 @@ import {
 } from '@/utils/matchTiers';
 
 export interface TitleAndAddressMatch<T> extends TitleMatch<T> {
-	urlIndexes: readonly number[] | null;
+	urlIndexes: readonly number[];
 }
 
 interface Item {
