@@ -1,5 +1,5 @@
 import fuzzysort from 'fuzzysort';
-import { addressOf } from '@/utils/address';
+import { type Address, addressOf } from '@/utils/address';
 import { withCombiningMarks } from '@/utils/foldAccents';
 import type { TitleMatch } from '@/utils/matchByTitle';
 import { matchWordsWithTypos } from '@/utils/matchByTypos';
@@ -22,27 +22,26 @@ const addressIn = (item: Item) => (item.url ? addressOf(item.url) : null);
 
 const toMatch = <T extends Item>(
 	item: T,
+	address: Address | null,
 	titleIndexes: readonly number[],
 	addressIndexes: readonly number[],
-): TitleAndAddressMatch<T> => {
-	const start = addressIn(item)?.start ?? 0;
-	return {
-		item,
-		indexes: titleIndexes,
-		urlIndexes: addressIndexes.map((index) => index + start),
-	};
-};
+): TitleAndAddressMatch<T> => ({
+	item,
+	indexes: titleIndexes,
+	urlIndexes: addressIndexes.map((index) => index + (address?.start ?? 0)),
+});
 
 const matchWithTypos = <T extends Item>(item: T, query: string) => {
-	const address = addressIn(item)?.text;
+	const address = addressIn(item);
 	const indexes = matchWordsWithTypos(
-		address === undefined ? item.title : `${item.title}\n${address}`,
+		address ? `${item.title}\n${address.text}` : item.title,
 		query,
 	);
 	if (!indexes) return null;
 	const addressStart = item.title.length + 1;
 	return toMatch(
 		item,
+		address,
 		indexes.filter((index) => index < item.title.length),
 		indexes
 			.filter((index) => index >= addressStart)
@@ -51,13 +50,11 @@ const matchWithTypos = <T extends Item>(item: T, query: string) => {
 };
 
 const matchSubstring = <T extends Item>(item: T, foldedQuery: string) => {
+	const address = addressIn(item);
 	const titleIndexes = substringIndexes(item.title, foldedQuery);
-	const addressIndexes = substringIndexes(
-		addressIn(item)?.text ?? '',
-		foldedQuery,
-	);
+	const addressIndexes = substringIndexes(address?.text ?? '', foldedQuery);
 	return titleIndexes.length || addressIndexes.length
-		? toMatch(item, titleIndexes, addressIndexes)
+		? toMatch(item, address, titleIndexes, addressIndexes)
 		: null;
 };
 
@@ -75,13 +72,15 @@ export const matchByTitleAndAddress = <T extends Item>(
 					threshold: FUZZY_THRESHOLD,
 					limit,
 				})
-				.map(({ obj, 0: title, 1: address }) =>
-					toMatch(
+				.map(({ obj, 0: inTitle, 1: inAddress }) => {
+					const address = addressIn(obj);
+					return toMatch(
 						obj,
-						withCombiningMarks(obj.title, title?.indexes ?? []),
-						withCombiningMarks(address?.target ?? '', address?.indexes ?? []),
-					),
-				),
+						address,
+						withCombiningMarks(obj.title, inTitle?.indexes ?? []),
+						withCombiningMarks(address?.text ?? '', inAddress?.indexes ?? []),
+					);
+				}),
 		typos: matchWithTypos,
 		exact: matchSubstring,
 	});
