@@ -1,43 +1,16 @@
 import fuzzysort from 'fuzzysort';
-import { foldAccents, withCombiningMarks } from '@/utils/foldAccents';
+import { withCombiningMarks } from '@/utils/foldAccents';
 import { matchWordsWithTypos } from '@/utils/matchByTypos';
-import { matchInTiers } from '@/utils/matchTiers';
-
-export const FUZZY_THRESHOLD = 0.3;
+import {
+	FUZZY_THRESHOLD,
+	matchInTiers,
+	substringIndexes,
+} from '@/utils/matchTiers';
 
 export interface TitleMatch<T> {
 	item: T;
 	indexes: readonly number[] | null;
 }
-
-export const collectMatches = <T, M>(
-	matches: M[],
-	items: T[],
-	limit: number,
-	matchOf: (item: T) => M | null,
-): M[] => {
-	for (const item of items) {
-		if (matches.length >= limit) break;
-		const match = matchOf(item);
-		if (match) matches.push(match);
-	}
-	return matches;
-};
-
-export const substringIndexes = (
-	text: string,
-	foldedQuery: string,
-): number[] => {
-	const { folded, originalIndexes } = foldAccents(text);
-	const indexes: number[] = [];
-	for (
-		let start = folded.indexOf(foldedQuery);
-		start !== -1;
-		start = folded.indexOf(foldedQuery, start + foldedQuery.length)
-	)
-		indexes.push(...originalIndexes(start, start + foldedQuery.length));
-	return indexes;
-};
 
 export const matchByTitle = <T extends { title: string }>(
 	items: T[],
