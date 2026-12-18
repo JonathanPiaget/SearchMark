@@ -17,6 +17,12 @@ const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
+const siteName = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: strings.title,
+	url: Astro.site,
+});
 const AUTHOR_URL = 'https://piagetjonathan.ch';
 const REPO_URL = 'https://github.com/JonathanPiaget/SearchMark';
 const SUPPORT = 'support@searchmark.ch';
@@ -74,6 +80,11 @@ const THEME_ICONS = {
 			hreflang="x-default"
 			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
 		/>
+		{
+			pathname === '/' && (
+				<script type="application/ld+json" set:html={siteName} />
+			)
+		}
 		<Font cssVariable="--sans" preload />
 		<Font cssVariable="--mono" />
 		<title>{title ? `${title} | ${strings.title}` : strings.homeTitle}</title>
