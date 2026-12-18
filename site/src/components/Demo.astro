@@ -575,4 +575,25 @@ const { title, reset, controls } = Astro.props;
 		color: var(--dim);
 		margin: 0;
 	}
+
+	/* beside the text, the window is short and a long popup hangs below it, as in Chrome */
+	@media (width >= 76rem) {
+		.window {
+			overflow: visible;
+		}
+
+		.tab-strip {
+			border-radius: 11px 11px 0 0;
+		}
+
+		.viewport {
+			border-radius: 0 0 11px 11px;
+			height: 26rem;
+		}
+
+		.reset {
+			position: absolute;
+			top: 100%;
+		}
+	}
 </style>

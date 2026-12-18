@@ -152,6 +152,8 @@ const { home, stores } = STRINGS[language];
 		}
 
 		.points {
+			align-content: space-between;
+			align-self: stretch;
 			grid-row: 4;
 		}
 	}
@@ -175,6 +177,8 @@ const { home, stores } = STRINGS[language];
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) clamp(40rem, 50vw, 45rem);
 			grid-template-rows: repeat(3, auto) 1fr;
+			/* room for the popup when it hangs below the window */
+			padding-bottom: 12rem;
 			reading-flow: grid-columns;
 		}
 
@@ -182,10 +186,16 @@ const { home, stores } = STRINGS[language];
 			grid-column: 1;
 		}
 
+		main:has(.fake-browser) > :is(h1, .tagline) {
+			grid-column: 1 / -1;
+			max-width: none;
+		}
+
 		.fake-browser {
 			grid-column: 2;
+			grid-row: 3 / span 2;
 			margin-top: 0;
-			grid-row: 1 / span 4;
+			position: relative;
 		}
 	}
 

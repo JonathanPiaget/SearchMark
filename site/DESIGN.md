@@ -19,7 +19,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 
 - One family: Atkinson Hyperlegible Next for headlines and text, Atkinson Hyperlegible Mono for labels (point titles, footer, small controls).
 - Four sizes only: display, lead, body, small (`--size-*`).
-- Text blocks are capped at about 70 characters per line (32 to 34rem).
+- Text blocks are capped at about 70 characters per line (32 to 34rem). The home page's tagline is the exception on wide screens, where it spans the page under the title.
 - The fallback faces are measured on today's headings: when a heading's text changes, check that the swap at load does not move it.
 
 ## Colour
@@ -32,7 +32,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 ## Space and layout
 
 - One spacing scale (`--space-1` to `--space-7`, 8 to 96 px) and three named gaps: under a title, between blocks, between sections.
-- Wide screens: the text column beside the demo; narrow screens: one centred column in document order.
+- Wide screens: the title and tagline across the page, then the text column beside the demo, stretched to the window's height; narrow screens: one centred column in document order.
 - Keep the document order logical: tab order follows it (the home page reorders only through `reading-flow`).
 
 ## Themes
@@ -45,6 +45,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - It shows only what a real browser shows: no invented marker or highlight to point at a result (the badge on the toolbar icon is the extension's own).
 - Every control that looks clickable works as in Chrome; one with no honest behaviour (the menu, the padlock) stays drawn and inert.
 - It embeds the real popup and settings page: a behaviour the extension does not have is a bug in the demo, not a feature.
+- Beside the text, the window is shorter than the popup can grow: a long popup hangs below the window, as in Chrome, and the page keeps room for it above the footer.
 - Below 40rem it gives way to a still picture of the popup (`src/components/PopupPicture.astro`), one per language and theme, captured from the demo by `just site-popup`: recapture it when the popup or the sample bookmarks change.
 
 ## Motion
