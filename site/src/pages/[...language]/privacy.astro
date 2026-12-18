@@ -26,7 +26,11 @@ if (!policy) throw new Error(`No privacy file for "${language}"`);
 const { Content } = policy;
 ---
 
-<Layout title={STRINGS[language].privacy} preloadMono>
+<Layout
+	title={STRINGS[language].privacy}
+	description={STRINGS[language].privacyDescription}
+	preloadMono
+>
 	<a class="back-home" href={getRelativeLocaleUrl(language, '')}><span aria-hidden="true">←</span> {STRINGS[language].homePage}</a>
 	<article class="policy">
 		<Content />

@@ -5,6 +5,8 @@ export default {
 	title: 'SearchMark',
 	homeTitle: 'SearchMark: save and find your bookmarks in seconds',
 	privacy: 'Privacy policy',
+	privacyDescription:
+		'SearchMark does not collect or transmit any personal data: your bookmarks and settings stay in your browser.',
 	contact: 'Contact',
 	homePage: 'Home',
 	credit: 'Made by',

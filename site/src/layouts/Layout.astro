@@ -8,12 +8,17 @@ import { THEMES } from '../theme';
 
 interface Props {
 	title?: string;
+	description?: string;
 	preloadMono?: boolean;
 }
 
-const { title, preloadMono = false } = Astro.props;
 const language = languageOf(Astro.currentLocale);
 const strings = STRINGS[language];
+const {
+	title,
+	description = strings.description,
+	preloadMono = false,
+} = Astro.props;
 const { pathname } = Astro.url;
 const page = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
@@ -61,7 +66,7 @@ const THEME_ICONS = {
 					);
 			}
 		</script>
-		<meta name="description" content={strings.description} />
+		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<!-- Google Search does not accept an SVG favicon -->
 		<link rel="icon" type="image/png" sizes="96x96" href={pngIcon.src} />

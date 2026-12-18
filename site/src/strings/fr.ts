@@ -11,6 +11,8 @@ export default {
 	homePage: 'Accueil',
 	credit: 'Créé par',
 	privacy: 'Politique de confidentialité',
+	privacyDescription:
+		'SearchMark ne collecte et ne transmet aucune donnée personnelle\u00a0: vos favoris et vos réglages restent dans votre navigateur.',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
 		'Rangez une page dans le bon dossier des favoris de votre navigateur, et retrouvez-la en quelques secondes.',
