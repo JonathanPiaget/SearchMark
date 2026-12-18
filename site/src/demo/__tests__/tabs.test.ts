@@ -4,7 +4,7 @@ import {
 	SAMPLE_TAB,
 } from '../../../../screenshots/sample-bookmarks.mjs';
 import { createInMemoryBrowser } from '../inMemoryBrowser';
-import { addressOf, createTabs, SETTINGS_TAB, urlTyped } from '../tabs';
+import { addressBarText, createTabs, SETTINGS_TAB, urlTyped } from '../tabs';
 
 const setup = () => {
 	const { browser } = createInMemoryBrowser({
@@ -222,7 +222,7 @@ describe('the address bar', () => {
 		(typed) => {
 			const url = urlTyped(typed);
 			expect(url).toMatch(/^https:\/\/search\.example\//);
-			expect(addressOf(url ?? '')).toBe(typed);
+			expect(addressBarText(url ?? '')).toBe(typed);
 		},
 	);
 
@@ -231,7 +231,7 @@ describe('the address bar', () => {
 	});
 
 	it('shows the address of a page that is not a search', () => {
-		expect(addressOf(SAMPLE_TAB.url)).toBe(SAMPLE_TAB.url);
+		expect(addressBarText(SAMPLE_TAB.url)).toBe(SAMPLE_TAB.url);
 	});
 
 	it('titles a search with its text, and goes back to the page before', async () => {

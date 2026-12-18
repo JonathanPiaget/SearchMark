@@ -271,6 +271,31 @@ describe('useBookmarkBrowser', () => {
 		expect(openableIds(state)).toEqual(['b1']);
 	});
 
+	it.each([true, false])(
+		'finds a bookmark by its address and offers it to open (fuzzy=%s)',
+		async (fuzzy) => {
+			vi.spyOn(bookmarks, 'getChildren').mockResolvedValue([
+				node({
+					id: 'hub',
+					title: 'Dashboard',
+					url: 'https://github.com/',
+					parentId: 'other',
+				}),
+				link('b1', 'Alpha', 'other'),
+			]);
+			const state = await setup();
+			state.fuzzy.value = fuzzy;
+			state.scopeId.value = 'other';
+			state.query.value = 'github';
+			await flush();
+
+			expect(state.results.value[0]?.urlIndexes).toEqual([
+				8, 9, 10, 11, 12, 13,
+			]);
+			expect(openableIds(state)).toEqual(['hub']);
+		},
+	);
+
 	it('offers every bookmark to open past the display cap', async () => {
 		vi.spyOn(bookmarks, 'getChildren').mockResolvedValue(
 			Array.from({ length: 120 }, (_, i) =>

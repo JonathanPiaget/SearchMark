@@ -3,7 +3,7 @@ import { element } from './bookmarksBar';
 import { need } from './fakeBrowser';
 import { surprisePage } from './surprise';
 import {
-	addressOf,
+	addressBarText,
 	type createTabs,
 	NEW_TAB_URL,
 	type Tab,
@@ -19,7 +19,7 @@ const LOADING_MS = 300;
 function createAddressBar(input: HTMLInputElement, tabs: Tabs) {
 	let shown = input.value;
 	const show = (url: string) => {
-		shown = url === NEW_TAB_URL ? '' : addressOf(url);
+		shown = url === NEW_TAB_URL ? '' : addressBarText(url);
 		input.value = shown;
 	};
 	input.addEventListener('focus', () => input.select());
@@ -124,7 +124,7 @@ export function createTabStrip(root: HTMLElement, tabs: Tabs) {
 		if (hadFocus) need(strip, '[aria-current]').focus();
 		const blank = current.url === NEW_TAB_URL;
 		showAddress(current.url);
-		const search = addressOf(current.url) !== current.url;
+		const search = addressBarText(current.url) !== current.url;
 		address.dataset.site = String(!current.settings && !blank && !search);
 		// aria-disabled keeps the focus on an arrow that has nowhere left to go
 		backButton.ariaDisabled = String(!tabs.canGoBack());

@@ -32,7 +32,7 @@ Folders show up as you type, each with its path and the matching letters highlig
 Type a name that matches no folder and press Enter: the folder is created when you save, and the bookmark goes into it.
 
 **Bookmark Search**
-Search every bookmark and folder by title from one input, or only inside one folder, with or without its subfolders. Inside a folder, one button opens all its bookmarks at once.
+Search every bookmark by title or address, and every folder by title, from one input, or only inside one folder, with or without its subfolders. Inside a folder, one button opens all its bookmarks at once.
 
 **Quick Save**
 `Ctrl+Shift+B` (`Cmd+Shift+B` on Mac) saves the current tab to your "See Later" folder without opening the popup. Choose another folder in the settings.

@@ -54,7 +54,7 @@ const searchedFor = (url: string) =>
 		: undefined;
 
 /** What the address bar shows: a search shows its text, as Chrome does. */
-export const addressOf = (url: string) => searchedFor(url) ?? url;
+export const addressBarText = (url: string) => searchedFor(url) ?? url;
 
 export type TabsState = { entries: Entry[]; active: number };
 
