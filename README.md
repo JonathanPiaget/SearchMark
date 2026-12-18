@@ -1,6 +1,6 @@
 # SearchMark
 
-Supercharge your browser's **native bookmarks**: fast fuzzy search, keyboard-first workflow, zero data collection.
+Save pages to the right bookmark folder and find them again in seconds. Works on your browser's own bookmarks, in Chrome and Firefox.
 
 [![GitHub release](https://img.shields.io/github/release/JonathanPiaget/Searchmark.svg?style=flat-square)](https://github.com/JonathanPiaget/Searchmark/releases)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey.svg?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -8,33 +8,40 @@ Supercharge your browser's **native bookmarks**: fast fuzzy search, keyboard-fir
 
 [<img height="72" src="./.github/assets/chrome-store.svg" alt="Available in the Chrome Web Store">](https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf) [<img height="72" src="./.github/assets/firefox-addons.svg" alt="Available in the Firefox Addon Store">](https://addons.mozilla.org/firefox/addon/searchmark/)
 
+**[Try the demo on searchmark.ch](https://searchmark.ch)**: the real popup, running on sample bookmarks.
+
 ## Why SearchMark?
 
-**No separate silo.** Unlike Raindrop, Pocket, and other bookmark managers, SearchMark doesn't store your bookmarks in its own database - it works directly on your browser's native bookmarks. No account to create, no sync service to trust, no lock-in: uninstall it and your bookmarks are exactly where they always were.
+Once a bookmark tree has grown, putting a page in the right folder takes too many clicks, and so does finding it again. With SearchMark you type a few letters of the folder's name, pick it, and the page is saved there. You find a bookmark the same way, even with a typo.
 
-**Keyboard-first.** Save, search, and organize without touching the mouse. Open the popup, pick a folder, save - all from the keyboard, on any page including the browser's own pages.
+**Your browser's own bookmarks.** SearchMark reads and writes your browser's bookmarks directly, with no outside app and no copy elsewhere. Your browser keeps storing and syncing them as before. If you uninstall the extension, your bookmarks stay where they are.
 
-**Zero data collection.** SearchMark collects and transmits nothing. No analytics, no telemetry, no remote servers - everything runs locally in your browser.
+**Hands on the keyboard.** Open SearchMark, save a page, find a bookmark: all of it goes fast with keyboard shortcuts, without touching the mouse.
+
+**Respects your privacy.** You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so all of this can be checked.
 
 ## Features
 
-**Quick Save**
-Open the popup with `Ctrl+Shift+X` (`Cmd+Shift+X` on Mac) - the current tab's title is pre-filled, ready to edit and save to the folder you pick.
+**Save to the Right Folder**
+Open the popup with `Ctrl+Shift+X` (`Cmd+Shift+X` on Mac): the current tab's title is pre-filled, ready to edit. Type a few letters of a folder's name, press Enter to pick the folder, Enter again to save.
 
 **Folder Search**
-Find bookmark folders by typing their names with real-time filtering and typo-tolerant matching (switchable in Settings). Navigate results with arrow keys, expand child folders, and see breadcrumb paths with highlighted matches.
+Folders show up as you type, each with its path and the matching letters highlighted, so two folders with the same name are easy to tell apart. Typos and abbreviations are tolerated: "gudie" or "gd" find "Guide" (can be turned off in the settings). Arrow keys move through the results, `Shift+Space` shows a folder's child folders.
+
+**New Folder While Saving**
+Type a name that matches no folder and press Enter: the folder is created when you save, and the bookmark goes into it.
 
 **Bookmark Search**
-Search bookmarks across all folders or within a specific one, with typo-tolerant fuzzy matching and highlighted results. Browse folder contents recursively or directly.
+Search every bookmark and folder by title from one input, or only inside one folder, with or without its subfolders. Inside a folder, one button opens all its bookmarks at once.
 
-**One-Key Save for Later**
-`Ctrl+Shift+B` (`Cmd+Shift+B` on Mac) instantly saves the current page to your "See Later" folder - no popup needed. Configure the target folder in the settings.
+**Quick Save**
+`Ctrl+Shift+B` (`Cmd+Shift+B` on Mac) saves the current tab to your "See Later" folder without opening the popup. Choose another folder in the settings.
 
 **Clean URLs**
 Tracking parameters such as `utm_source`, `fbclid` or `gclid` are removed before saving, with a one-click Restore in the popup. On by default, can be turned off in the settings.
 
-**Current Page Detection**
-See the full path where the current page is already bookmarked, and delete it directly from the popup if needed.
+**Already Saved?**
+When the current tab is already bookmarked, the popup shows the path of each folder it is in, with a button to delete it.
 
 **Dark Mode**
 Auto, light, or dark theme - auto follows your system preference.
