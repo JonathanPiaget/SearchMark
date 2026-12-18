@@ -1,13 +1,13 @@
 import fuzzysort from 'fuzzysort';
 import { addressOf } from '@/utils/address';
-import { foldAccents, withCombiningMarks } from '@/utils/foldAccents';
-import {
-	collectMatches,
-	FUZZY_THRESHOLD,
-	substringIndexes,
-	type TitleMatch,
-} from '@/utils/matchByTitle';
+import { withCombiningMarks } from '@/utils/foldAccents';
+import type { TitleMatch } from '@/utils/matchByTitle';
 import { matchWordsWithTypos } from '@/utils/matchByTypos';
+import {
+	FUZZY_THRESHOLD,
+	matchInTiers,
+	substringIndexes,
+} from '@/utils/matchTiers';
 
 export interface TitleAndAddressMatch<T> extends TitleMatch<T> {
 	urlIndexes: readonly number[] | null;
@@ -66,36 +66,22 @@ export const matchByTitleAndAddress = <T extends Item>(
 	rawQuery: string,
 	fuzzy: boolean,
 	limit: number,
-): TitleAndAddressMatch<T>[] => {
-	// fuzzysort folds decomposed titles but not a decomposed query.
-	const query = rawQuery.normalize('NFC');
-	if (!query.trim()) return [];
-
-	if (!fuzzy) {
-		const foldedQuery = foldAccents(query).folded;
-		return collectMatches([], items, limit, (item) =>
-			matchSubstring(item, foldedQuery),
-		);
-	}
-
-	const fuzzyMatches = fuzzysort
-		.go(query, items, {
-			keys: ['title', (item) => addressIn(item)?.text],
-			threshold: FUZZY_THRESHOLD,
-			limit,
-		})
-		.map(({ obj, 0: title, 1: address }) =>
-			toMatch(
-				obj,
-				withCombiningMarks(obj.title, title?.indexes ?? []),
-				withCombiningMarks(address?.target ?? '', address?.indexes ?? []),
-			),
-		);
-	const found = new Set(fuzzyMatches.map((match) => match.item));
-	return collectMatches(
-		fuzzyMatches,
-		items.filter((item) => !found.has(item)),
-		limit,
-		(item) => matchWithTypos(item, query),
-	);
-};
+): TitleAndAddressMatch<T>[] =>
+	matchInTiers<T, TitleAndAddressMatch<T>>(items, rawQuery, fuzzy, limit, {
+		fuzzy: (query) =>
+			fuzzysort
+				.go(query, items, {
+					keys: ['title', (item) => addressIn(item)?.text],
+					threshold: FUZZY_THRESHOLD,
+					limit,
+				})
+				.map(({ obj, 0: title, 1: address }) =>
+					toMatch(
+						obj,
+						withCombiningMarks(obj.title, title?.indexes ?? []),
+						withCombiningMarks(address?.target ?? '', address?.indexes ?? []),
+					),
+				),
+		typos: matchWithTypos,
+		exact: matchSubstring,
+	});

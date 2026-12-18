@@ -1,6 +1,7 @@
 import fuzzysort from 'fuzzysort';
 import { foldAccents, withCombiningMarks } from '@/utils/foldAccents';
 import { matchWordsWithTypos } from '@/utils/matchByTypos';
+import { matchInTiers } from '@/utils/matchTiers';
 
 export const FUZZY_THRESHOLD = 0.3;
 
@@ -43,33 +44,21 @@ export const matchByTitle = <T extends { title: string }>(
 	rawQuery: string,
 	fuzzy: boolean,
 	limit: number,
-): TitleMatch<T>[] => {
-	// fuzzysort folds decomposed titles but not a decomposed query.
-	const query = rawQuery.normalize('NFC');
-	if (!query.trim()) return [];
-
-	if (fuzzy) {
-		const fuzzyMatches: TitleMatch<T>[] = fuzzysort
-			.go(query, items, { key: 'title', threshold: FUZZY_THRESHOLD, limit })
-			.map((r) => ({
-				item: r.obj,
-				indexes: withCombiningMarks(r.obj.title, r.indexes),
-			}));
-		const found = new Set(fuzzyMatches.map((m) => m.item));
-		return collectMatches(
-			fuzzyMatches,
-			items.filter((item) => !found.has(item)),
-			limit,
-			(item) => {
-				const indexes = matchWordsWithTypos(item.title, query);
-				return indexes && { item, indexes };
-			},
-		);
-	}
-
-	const foldedQuery = foldAccents(query).folded;
-	return collectMatches([], items, limit, (item) => {
-		const indexes = substringIndexes(item.title, foldedQuery);
-		return indexes.length ? { item, indexes } : null;
+): TitleMatch<T>[] =>
+	matchInTiers<T, TitleMatch<T>>(items, rawQuery, fuzzy, limit, {
+		fuzzy: (query) =>
+			fuzzysort
+				.go(query, items, { key: 'title', threshold: FUZZY_THRESHOLD, limit })
+				.map((r) => ({
+					item: r.obj,
+					indexes: withCombiningMarks(r.obj.title, r.indexes),
+				})),
+		typos: (item, query) => {
+			const indexes = matchWordsWithTypos(item.title, query);
+			return indexes && { item, indexes };
+		},
+		exact: (item, foldedQuery) => {
+			const indexes = substringIndexes(item.title, foldedQuery);
+			return indexes.length ? { item, indexes } : null;
+		},
 	});
-};
