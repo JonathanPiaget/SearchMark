@@ -102,15 +102,32 @@ const CLICK_ICON =
 	const root = document.querySelector<HTMLElement>('.fake-browser');
 	if (!root) throw new Error('No fake browser on the page');
 	startFakeBrowser(root);
+	const REMINDER_DELAY_MS = 20_000;
 	nudgeHintUntilUsed(root);
 
 	function nudgeHintUntilUsed(root: HTMLElement) {
+		let reminder: ReturnType<typeof setTimeout> | undefined;
+		let reminded = false;
+		const remindOnce = () => {
+			reminded = true;
+			root.removeAttribute('data-in-sight');
+			// reading a layout value makes the browser see the attribute gone, so the animation starts over
+			void root.offsetWidth;
+			root.setAttribute('data-in-sight', '');
+		};
 		const inSight = new IntersectionObserver(
-			([entry]) => root.toggleAttribute('data-in-sight', entry?.isIntersecting),
+			([entry]) => {
+				const isInSight = entry?.isIntersecting ?? false;
+				root.toggleAttribute('data-in-sight', isInSight);
+				clearTimeout(reminder);
+				if (isInSight && !reminded)
+					reminder = setTimeout(remindOnce, REMINDER_DELAY_MS);
+			},
 			{ threshold: 0.6 },
 		);
 		const stop = () => {
 			inSight.disconnect();
+			clearTimeout(reminder);
 			root.removeAttribute('data-in-sight');
 		};
 		const stopOnUse = (target: EventTarget) => {

@@ -54,7 +54,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 ## Motion
 
 - Nothing moves on its own: no autoplay, no entrance, no effect that follows the pointer.
-- The exceptions mirror the browser (the reload's circle), answer a hover (the store buttons' lift, the arrow of a link that opens a new tab) or show that the demo can be used (its hint's icon, and the toolbar icon while the popup is closed, for a few seconds each time the demo comes into sight, until the visitor uses it); all stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
+- The exceptions mirror the browser (the reload's circle), answer a hover (the store buttons' lift, the arrow of a link that opens a new tab) or show that the demo can be used (its hint's icon, and the toolbar icon while the popup is closed, for a few seconds each time the demo comes into sight and once more if it is left untouched, until the visitor uses it); all stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
 
 ## Checking a page
 
