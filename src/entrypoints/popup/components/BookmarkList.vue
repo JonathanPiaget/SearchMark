@@ -28,13 +28,13 @@
 <script lang="ts" setup>
 import type { SearchItem } from '@/composables/useBookmarkBrowser';
 import { i18n } from '@/utils/i18n';
-import type { TitleMatch } from '@/utils/matchByTitle';
+import type { TitleAndAddressMatch } from '@/utils/matchByTitleAndAddress';
 import IconInbox from '~icons/lucide/inbox';
 import IconLoader from '~icons/lucide/loader-circle';
 import BookmarkItem from './BookmarkItem.vue';
 
 interface Props {
-	results: TitleMatch<SearchItem>[];
+	results: TitleAndAddressMatch<SearchItem>[];
 	isLoading?: boolean;
 	emptyMessage?: string;
 }
