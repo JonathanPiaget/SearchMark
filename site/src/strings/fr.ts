@@ -9,7 +9,7 @@ export default {
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
-		'Donnez un coup de fouet aux favoris natifs de votre navigateur\u00a0: recherche floue rapide, tout au clavier, aucune donnée collectée.',
+		'Rangez vos pages dans le bon dossier de favoris et retrouvez-les en quelques secondes. Sur les favoris de votre navigateur.',
 	home: {
 		popupPicture:
 			'La popup de SearchMark\u00a0: taper «\u00a0design\u00a0» trouve quatre dossiers',
@@ -23,21 +23,21 @@ export default {
 			address: 'Rechercher ou saisir une adresse',
 			addressLabel: "Barre d'adresse et de recherche",
 		},
-		headline: 'Trouvez et enregistrez vos favoris en quelques secondes',
+		headline: 'Rangez et retrouvez vos favoris en quelques secondes',
 		tagline:
-			'SearchMark est une extension de navigateur qui donne un coup de fouet aux favoris de votre navigateur.',
+			'SearchMark est une extension pour ranger et retrouver les favoris de votre navigateur. Tapez quelques lettres pour trouver le bon dossier, choisissez-le, et la page y est enregistrée. Un favori se retrouve de la même façon, même avec une faute de frappe.',
 		points: [
 			{
-				title: 'Favoris natifs',
-				text: 'SearchMark travaille directement sur les favoris de votre navigateur. Pas de compte, pas de service de synchronisation, pas de dépendance\u00a0: désinstallez-la et vos favoris sont exactement là où ils ont toujours été.',
+				title: 'Les favoris de votre navigateur',
+				text: "SearchMark lit et modifie directement les favoris de votre navigateur, sans application externe ni copie ailleurs. Si vous désinstallez l'extension, vos favoris restent où ils sont.",
 			},
 			{
-				title: 'Tout au clavier',
-				text: 'Ouvrez la popup, choisissez un dossier, enregistrez\u00a0: le tout sans toucher la souris, sur n’importe quelle page.',
+				title: 'Sans lâcher le clavier',
+				text: 'Ouvrir SearchMark, ranger une page, retrouver un favori\u00a0: tout cela se fait très vite avec des raccourcis clavier, sans toucher la souris.',
 			},
 			{
-				title: 'Aucune donnée collectée',
-				text: 'Pas de statistiques, pas de télémétrie, pas de serveur distant. Tout se passe en local dans votre navigateur.',
+				title: 'Respectueux de votre vie privée',
+				text: "SearchMark s'utilise sans compte et sans envoyer de données hors de votre navigateur. Il se contente des permissions nécessaires à son fonctionnement et son code est ouvert\u00a0: tout cela est vérifiable.",
 			},
 		],
 	},
