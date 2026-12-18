@@ -28,15 +28,15 @@ export default {
 			"SearchMark is a browser extension to save and find your browser's bookmarks. Type a few letters to find the right folder, pick it, and the page is saved there. Find a bookmark the same way, even with a typo.",
 		points: [
 			{
-				title: "Your browser's own bookmarks",
+				title: "Use your browser's own bookmarks",
 				text: "SearchMark reads and writes your browser's bookmarks directly, with no outside app and no copy elsewhere. If you uninstall the extension, your bookmarks stay where they are.",
 			},
 			{
-				title: 'Hands on the keyboard',
+				title: 'Without leaving the keyboard',
 				text: 'Open SearchMark, save a page, find a bookmark: all of it goes very fast with keyboard shortcuts, without touching the mouse.',
 			},
 			{
-				title: 'Respects your privacy',
+				title: 'And without giving up your privacy',
 				text: 'You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so all of this can be checked.',
 			},
 		],

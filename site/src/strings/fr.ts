@@ -30,7 +30,7 @@ export default {
 			'SearchMark est une extension pour ranger et retrouver les favoris de votre navigateur. Tapez quelques lettres pour trouver le bon dossier, choisissez-le, et la page y est enregistrée. Un favori se retrouve de la même façon, même avec une faute de frappe.',
 		points: [
 			{
-				title: 'Les favoris de votre navigateur',
+				title: 'Utilisez les favoris de votre navigateur',
 				text: "SearchMark lit et modifie directement les favoris de votre navigateur, sans application externe ni copie ailleurs. Si vous désinstallez l'extension, vos favoris restent où ils sont.",
 			},
 			{
@@ -38,7 +38,7 @@ export default {
 				text: 'Ouvrir SearchMark, ranger une page, retrouver un favori\u00a0: tout cela se fait très vite avec des raccourcis clavier, sans toucher la souris.',
 			},
 			{
-				title: 'Respectueux de votre vie privée',
+				title: 'Dans le respect de votre vie privée',
 				text: "SearchMark s'utilise sans compte et sans envoyer de données hors de votre navigateur. Il se contente des permissions nécessaires à son fonctionnement et son code est ouvert\u00a0: tout cela est vérifiable.",
 			},
 		],
