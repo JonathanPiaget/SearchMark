@@ -18,7 +18,7 @@ Once a bookmark tree has grown, putting a page in the right folder takes too man
 
 **Hands on the keyboard.** Open SearchMark, save a page, find a bookmark: all of it goes fast with keyboard shortcuts, without touching the mouse.
 
-**Respects your privacy.** You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so all of this can be checked.
+**Respects your privacy.** You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so anyone can check.
 
 ## Features
 
