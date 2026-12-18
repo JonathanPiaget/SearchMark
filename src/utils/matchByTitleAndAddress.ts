@@ -31,22 +31,28 @@ const toMatch = <T extends Item>(
 	urlIndexes: addressIndexes.map((index) => index + (address?.start ?? 0)),
 });
 
+const splitByLine = (indexes: readonly number[], firstLineLength: number) => {
+	const secondLineStart = firstLineLength + 1;
+	return [
+		indexes.filter((index) => index < firstLineLength),
+		indexes
+			.filter((index) => index >= secondLineStart)
+			.map((index) => index - secondLineStart),
+	] as const;
+};
+
 const matchWithTypos = <T extends Item>(item: T, query: string) => {
 	const address = addressIn(item);
-	const indexes = matchWordsWithTypos(
-		address ? `${item.title}\n${address.text}` : item.title,
-		query,
-	);
+	const titleLineAndAddressLine = address
+		? `${item.title}\n${address.text}`
+		: item.title;
+	const indexes = matchWordsWithTypos(titleLineAndAddressLine, query);
 	if (!indexes) return null;
-	const addressStart = item.title.length + 1;
-	return toMatch(
-		item,
-		address,
-		indexes.filter((index) => index < item.title.length),
-		indexes
-			.filter((index) => index >= addressStart)
-			.map((index) => index - addressStart),
+	const [titleIndexes, addressIndexes] = splitByLine(
+		indexes,
+		item.title.length,
 	);
+	return toMatch(item, address, titleIndexes, addressIndexes);
 };
 
 const matchSubstring = <T extends Item>(item: T, foldedQuery: string) => {
