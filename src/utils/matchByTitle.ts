@@ -9,18 +9,33 @@ export interface TitleMatch<T> {
 	indexes: readonly number[] | null;
 }
 
-const appendMatches = <T extends { title: string }>(
-	matches: TitleMatch<T>[],
+export const collectMatches = <T, M>(
+	matches: M[],
 	items: T[],
 	limit: number,
-	indexesOf: (title: string) => readonly number[] | null,
-): TitleMatch<T>[] => {
+	matchOf: (item: T) => M | null,
+): M[] => {
 	for (const item of items) {
 		if (matches.length >= limit) break;
-		const indexes = indexesOf(item.title);
-		if (indexes) matches.push({ item, indexes });
+		const match = matchOf(item);
+		if (match) matches.push(match);
 	}
 	return matches;
+};
+
+export const substringIndexes = (
+	text: string,
+	foldedQuery: string,
+): number[] => {
+	const { folded, originalIndexes } = foldAccents(text);
+	const indexes: number[] = [];
+	for (
+		let start = folded.indexOf(foldedQuery);
+		start !== -1;
+		start = folded.indexOf(foldedQuery, start + foldedQuery.length)
+	)
+		indexes.push(...originalIndexes(start, start + foldedQuery.length));
+	return indexes;
 };
 
 export const matchByTitle = <T extends { title: string }>(
@@ -41,24 +56,20 @@ export const matchByTitle = <T extends { title: string }>(
 				indexes: withCombiningMarks(r.obj.title, r.indexes),
 			}));
 		const found = new Set(fuzzyMatches.map((m) => m.item));
-		return appendMatches(
+		return collectMatches(
 			fuzzyMatches,
 			items.filter((item) => !found.has(item)),
 			limit,
-			(title) => matchWordsWithTypos(title, query),
+			(item) => {
+				const indexes = matchWordsWithTypos(item.title, query);
+				return indexes && { item, indexes };
+			},
 		);
 	}
 
 	const foldedQuery = foldAccents(query).folded;
-	return appendMatches([], items, limit, (title) => {
-		const { folded, originalIndexes } = foldAccents(title);
-		const indexes: number[] = [];
-		for (
-			let start = folded.indexOf(foldedQuery);
-			start !== -1;
-			start = folded.indexOf(foldedQuery, start + foldedQuery.length)
-		)
-			indexes.push(...originalIndexes(start, start + foldedQuery.length));
-		return indexes.length ? indexes : null;
+	return collectMatches([], items, limit, (item) => {
+		const indexes = substringIndexes(item.title, foldedQuery);
+		return indexes.length ? { item, indexes } : null;
 	});
 };

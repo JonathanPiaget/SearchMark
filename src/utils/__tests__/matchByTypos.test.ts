@@ -69,6 +69,18 @@ describe('matchWordsWithTypos', () => {
 		expect(matchWordsWithTypos('Mon résumé', 'resmue')).toEqual(range(4, 12));
 	});
 
+	it('splits an address into words at dots and slashes', () => {
+		const address = 'github.com/vuejs/core';
+
+		expect(matchWordsWithTypos(address, 'core vuejs com github')).toEqual([
+			...range(0, 6),
+			...range(7, 10),
+			...range(11, 16),
+			...range(17, 21),
+		]);
+		expect(matchWordsWithTypos(address, 'comvuejs')).toBeNull();
+	});
+
 	it('returns null for a query without words', () => {
 		expect(matchWordsWithTypos('Kotlin', '--')).toBeNull();
 	});
