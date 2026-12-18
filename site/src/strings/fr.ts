@@ -1,6 +1,8 @@
 import type { Strings } from '../languages';
 
 export default {
+	language: 'Langue',
+	footerLinks: 'Pied de page',
 	languageName: 'Français',
 	title: 'SearchMark',
 	contact: 'Contact',

@@ -28,6 +28,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - The popup's violet appears on the page only as the keyboard focus ring (`--accent`).
 - The popup's yellow (`--highlight`) is the page's own accent: the numbers of the home page's points and the text selection. Use it sparingly.
 - Links are ink and underlined.
+- A link that opens a new tab carries an arrow, which slides on hover.
 
 ## Space and layout
 
@@ -38,6 +39,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 ## Themes
 
 - Light and dark follow the system by default; the theme switch in the footer overrides it for the page and the demo's popup together.
+- The footer keeps destinations on the left and preferences on the right: language and theme share one pill, so a setting never reads as a link.
 - Every new style uses `light-dark()` or the tokens, and is checked in both themes.
 
 ## The fake browser
@@ -51,7 +53,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 ## Motion
 
 - Nothing moves on its own: no autoplay, no entrance, no effect that follows the pointer.
-- The exceptions mirror the browser (the reload's circle) or answer a hover (the store buttons' lift); both stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
+- The exceptions mirror the browser (the reload's circle) or answer a hover (the store buttons' lift, the arrow of a link that opens a new tab); both stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
 
 ## Checking a page
 

@@ -1,4 +1,6 @@
 export default {
+	language: 'Language',
+	footerLinks: 'Footer',
 	languageName: 'English',
 	title: 'SearchMark',
 	privacy: 'Privacy policy',

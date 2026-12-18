@@ -20,7 +20,8 @@ const page = pathname.startsWith(`/${language}/`)
 const AUTHOR_URL = 'https://piagetjonathan.ch';
 const REPO_URL = 'https://github.com/JonathanPiaget/SearchMark';
 const SUPPORT = 'support@searchmark.ch';
-const otherLanguages = LANGUAGES.filter((other) => other !== language);
+// Lucide: arrow-up-right
+const EXTERNAL_ICON = '<path d="M7 7h10v10M7 17 17 7"/>';
 // the popup's own theme icons (Lucide: monitor, sun, moon)
 const THEME_ICONS = {
 	auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8m-4-4v4"/>',
@@ -68,41 +69,55 @@ const THEME_ICONS = {
 			<slot />
 		</main>
 		<footer>
-			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget</a></span>
-			<a class="contact" href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
-			<a href={REPO_URL} target="_blank" rel="noopener">GitHub</a>
-			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
-			{
-				otherLanguages.map((other) => (
-					<a href={getRelativeLocaleUrl(other, page)} lang={other} hreflang={other}>
-						{STRINGS[other].languageName}
-					</a>
-				))
-			}
-			<fieldset class="theme-switch">
-				<legend>{strings.theme.label}</legend>
-				{
-					THEMES.map((theme) => (
-						<label title={strings.theme[theme]}>
-							<input
-								type="radio"
-								name="theme"
-								value={theme}
-								checked={theme === 'auto'}
-								autocomplete="off"
-							/>
-							<svg
-								viewBox="0 0 24 24"
-								width="16"
-								height="16"
-								aria-hidden="true"
-								set:html={THEME_ICONS[theme]}
-							/>
-							<span>{strings.theme[theme]}</span>
-						</label>
-					))
-				}
-			</fieldset>
+			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget<svg viewBox="0 0 24 24" aria-hidden="true" set:html={EXTERNAL_ICON} /></a></span>
+			<nav aria-label={strings.footerLinks}>
+				<a href={getRelativeLocaleUrl(language, 'privacy')} aria-current={page.startsWith('privacy') ? 'page' : undefined}>{strings.privacy}</a>
+				<a href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
+				<a href={REPO_URL} target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true" set:html={EXTERNAL_ICON} /></a>
+			</nav>
+			<div class="preferences">
+				<div class="language-switch" role="group" aria-label={strings.language}>
+					{
+						LANGUAGES.map((each) => {
+							const name = (
+								<>
+									<span class="code" aria-hidden="true">{each.toUpperCase()}</span>
+									<span class="name">{STRINGS[each].languageName}</span>
+								</>
+							);
+							return each === language ? (
+								<span class="language" aria-current="true">{name}</span>
+							) : (
+								<a class="language" href={getRelativeLocaleUrl(each, page)} lang={each} hreflang={each}>{name}</a>
+							);
+						})
+					}
+				</div>
+				<fieldset class="theme-switch">
+					<legend>{strings.theme.label}</legend>
+					{
+						THEMES.map((theme) => (
+							<label title={strings.theme[theme]}>
+								<input
+									type="radio"
+									name="theme"
+									value={theme}
+									checked={theme === 'auto'}
+									autocomplete="off"
+								/>
+								<svg
+									viewBox="0 0 24 24"
+									width="16"
+									height="16"
+									aria-hidden="true"
+									set:html={THEME_ICONS[theme]}
+								/>
+								<span>{strings.theme[theme]}</span>
+							</label>
+						))
+					}
+				</fieldset>
+			</div>
 			<script is:inline>
 				// before the first paint, as the script in the head
 				(() => {
@@ -253,35 +268,82 @@ const THEME_ICONS = {
 		padding-top: var(--space-1);
 	}
 
-	footer a {
+	footer a:not(.language) {
 		padding-block: 0.75rem;
+	}
+
+	footer svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
 	}
 
 	.credit {
 		color: var(--ink-dim);
 	}
 
-	.contact {
-		margin-right: auto;
+	footer a[target='_blank'] svg {
+		color: var(--ink-dim);
+		height: 0.75em;
+		margin-left: 0.25em;
+		width: 0.75em;
+		transition: translate 150ms;
 	}
 
-	.contact::before {
+	footer a[target='_blank']:hover svg {
+		color: var(--ink);
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		footer a[target='_blank']:hover svg {
+			translate: 2px -2px;
+		}
+	}
+
+	footer nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+	}
+
+	footer nav::before {
+		align-self: center;
 		color: var(--ink-dim);
 		content: '·';
-		display: inline-block;
-		margin-right: 1.5rem;
 	}
 
-	.theme-switch {
+	footer nav [aria-current] {
+		text-decoration: none;
+	}
+
+	.preferences {
+		align-items: center;
 		border: 1px solid var(--line-strong);
 		border-radius: 999px;
+		display: flex;
+		margin-left: auto;
+		padding: 2px;
+	}
+
+	.language-switch,
+	.theme-switch {
+		border: 0;
 		display: flex;
 		gap: 2px;
 		margin: 0;
 		min-inline-size: auto;
-		padding: 2px;
+		padding: 0;
 	}
 
+	.theme-switch {
+		border-left: 1px solid var(--line-strong);
+		margin-left: 6px;
+		padding-left: 6px;
+	}
+
+	.language-switch .name,
 	.theme-switch :is(legend, input, span) {
 		clip-path: inset(50%);
 		height: 1px;
@@ -291,29 +353,32 @@ const THEME_ICONS = {
 		width: 1px;
 	}
 
+	.language,
 	.theme-switch label {
 		align-items: center;
 		border-radius: 999px;
 		color: var(--ink-dim);
-		cursor: pointer;
 		display: flex;
 		height: 28px;
 		justify-content: center;
+	}
+
+	.language {
+		padding: 0 0.625rem;
+		text-decoration: none;
+	}
+
+	.theme-switch label {
+		cursor: pointer;
 		width: 28px;
 	}
 
-	.theme-switch svg {
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 2;
-	}
-
+	a.language:hover,
 	.theme-switch label:hover {
 		color: var(--ink);
 	}
 
+	.language[aria-current],
 	.theme-switch label:has(:checked) {
 		background: color-mix(in srgb, var(--ink) 10%, transparent);
 		color: var(--ink);
@@ -331,17 +396,25 @@ const THEME_ICONS = {
 			padding-top: var(--space-2);
 		}
 
+		footer nav {
+			flex-direction: column;
+		}
+
 		footer a,
 		.credit {
 			padding-block: 0.5rem;
 		}
 
-		.contact::before {
+		footer nav::before {
 			content: none;
 		}
 
-		.theme-switch {
-			margin-top: var(--space-1);
+		.preferences {
+			margin: var(--space-1) 0 0;
+		}
+
+		a.language {
+			padding-block: 0;
 		}
 	}
 </style>
