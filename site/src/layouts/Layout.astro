@@ -8,9 +8,10 @@ import { THEMES } from '../theme';
 
 interface Props {
 	title?: string;
+	preloadMono?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, preloadMono = false } = Astro.props;
 const language = languageOf(Astro.currentLocale);
 const strings = STRINGS[language];
 const { pathname } = Astro.url;
@@ -86,7 +87,7 @@ const THEME_ICONS = {
 			)
 		}
 		<Font cssVariable="--sans" preload />
-		<Font cssVariable="--mono" />
+		<Font cssVariable="--mono" preload={preloadMono} />
 		<title>{title ? `${title} | ${strings.title}` : strings.homeTitle}</title>
 	</head>
 	<body>
