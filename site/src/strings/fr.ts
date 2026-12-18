@@ -11,7 +11,7 @@ export default {
 	privacy: 'Politique de confidentialité',
 	theme: { label: 'Thème', auto: 'Système', light: 'Clair', dark: 'Sombre' },
 	description:
-		'Rangez vos pages dans le bon dossier de favoris et retrouvez-les en quelques secondes. Sur les favoris de votre navigateur.',
+		'Rangez une page dans le bon dossier des favoris de votre navigateur, et retrouvez-la en quelques secondes.',
 	home: {
 		popupPicture:
 			'La popup de SearchMark\u00a0: taper «\u00a0design\u00a0» trouve quatre dossiers',
