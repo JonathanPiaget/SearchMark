@@ -3,6 +3,7 @@ export default {
 	footerLinks: 'Footer',
 	languageName: 'English',
 	title: 'SearchMark',
+	homeTitle: 'SearchMark: save and find your bookmarks in seconds',
 	privacy: 'Privacy policy',
 	contact: 'Contact',
 	homePage: 'Home',
@@ -42,7 +43,7 @@ export default {
 			},
 			{
 				title: 'And without giving up your privacy',
-				text: 'You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so all of this can be checked.',
+				text: 'You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so anyone can check.',
 			},
 		],
 	},

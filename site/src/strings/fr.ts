@@ -5,6 +5,8 @@ export default {
 	footerLinks: 'Pied de page',
 	languageName: 'Français',
 	title: 'SearchMark',
+	homeTitle:
+		'SearchMark\u00a0: rangez et retrouvez vos favoris en quelques secondes',
 	contact: 'Contact',
 	homePage: 'Accueil',
 	credit: 'Créé par',
@@ -44,7 +46,7 @@ export default {
 			},
 			{
 				title: 'Dans le respect de votre vie privée',
-				text: "SearchMark s'utilise sans compte et sans envoyer de données hors de votre navigateur. Il se contente des permissions nécessaires à son fonctionnement et son code est ouvert\u00a0: tout cela est vérifiable.",
+				text: "SearchMark s'utilise sans compte et sans envoyer de données hors de votre navigateur. Il se contente des permissions nécessaires à son fonctionnement et son code est ouvert\u00a0: n'importe qui peut le vérifier.",
 			},
 		],
 	},
