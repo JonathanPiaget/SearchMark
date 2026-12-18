@@ -13,10 +13,11 @@
 
     <div v-else class="bookmark-items">
       <BookmarkItem
-        v-for="{ item, indexes } in results"
+        v-for="{ item, indexes, urlIndexes } in results"
         :key="item.id"
         :item="item"
         :highlight-indexes="indexes"
+        :url-highlight-indexes="urlIndexes"
         @open="emit('select', item)"
         @deleted="(id) => emit('bookmarkDeleted', id)"
         @escape-top="emit('escapeTop')"

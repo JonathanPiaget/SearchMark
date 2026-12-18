@@ -19,7 +19,12 @@
           </template>
         </span>
       </div>
-      <div v-if="!isFolder(item)" class="bookmark-url" :title="item.url">{{ item.url }}</div>
+      <div v-if="!isFolder(item)" class="bookmark-url" :title="item.url">
+        <template v-for="(part, idx) in highlightedUrl" :key="idx">
+          <span v-if="part.highlighted" class="highlight">{{ part.text }}</span>
+          <span v-else>{{ part.text }}</span>
+        </template>
+      </div>
       <div v-if="path" class="bookmark-path" :title="path">
         {{ i18n.t('pathLabel') }} {{ path }}
       </div>
@@ -67,6 +72,7 @@ import ConfirmDialog from './ConfirmDialog.vue';
 interface Props {
 	item: SearchItem;
 	highlightIndexes?: readonly number[] | null;
+	urlHighlightIndexes?: readonly number[] | null;
 }
 
 const props = defineProps<Props>();
@@ -91,6 +97,12 @@ const canDelete = computed(
 
 const highlightedTitle = computed(() =>
 	highlightByIndexes(props.item.title, props.highlightIndexes),
+);
+
+const highlightedUrl = computed(() =>
+	isFolder(props.item)
+		? []
+		: highlightByIndexes(props.item.url, props.urlHighlightIndexes),
 );
 
 const path = computed(() =>
@@ -194,7 +206,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   transition: color 0.2s ease;
 }
 
-.bookmark-title .highlight {
+.highlight {
   background-color: var(--highlight-bg);
   color: var(--highlight-text);
   border-radius: 2px;

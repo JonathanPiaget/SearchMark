@@ -117,6 +117,31 @@ test('search without a scope opens a matching bookmark in a new tab', async ({
 		.not.toBeNull();
 });
 
+test('a bookmark found by its address has the matched letters highlighted in its url', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await seedBookmarks(serviceWorker, [
+		{
+			folder: 'Reading',
+			items: [{ title: 'Dashboard', url: 'https://www.github.com/vuejs' }],
+		},
+	]);
+
+	const popup = await openPopup(context, extensionId);
+	await switchToSearch(popup);
+
+	await searchInput(popup).fill('github');
+
+	const url = popup.locator('.search-view .bookmark-url');
+	await expect(url).toHaveText('https://www.github.com/vuejs');
+	await expect(url.locator('.highlight')).toHaveText('github');
+	await expect(
+		popup.locator('.search-view .bookmark-title .highlight'),
+	).toHaveCount(0);
+});
+
 test('shows an error box instead of a blank list when bookmarks fail to load', async ({
 	context,
 	serviceWorker,
