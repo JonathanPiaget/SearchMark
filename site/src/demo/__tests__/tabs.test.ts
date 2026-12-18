@@ -133,6 +133,13 @@ describe('the badge', () => {
 		expect(await tabs.isBookmarked()).toBe(true);
 	});
 
+	it('reports the tab under the url its bookmark is kept with', async () => {
+		const { browser, tabs } = setup();
+		const saved = await browser.bookmarks.create(SAMPLE_TAB);
+		const [tab] = await tabs.api.query();
+		expect(tab?.url).toBe(saved.url);
+	});
+
 	it('follows the tab in front', async () => {
 		const { tabs } = setup();
 		await tabs.api.create({ url: BOOKMARKED_TAB.url });

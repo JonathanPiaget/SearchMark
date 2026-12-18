@@ -4,7 +4,7 @@ import {
 	type SampleFolder,
 } from '../../../screenshots/sample-bookmarks.mjs';
 import { SURPRISE_FOLDERS, SURPRISE_TITLES_FR } from './surprise';
-import { createTabs, type TabsState } from './tabs';
+import { canonical, createTabs, type TabsState } from './tabs';
 
 type BookmarkNode = {
 	id: string;
@@ -96,10 +96,6 @@ const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const sameJson = (a: unknown, b: unknown) =>
 	JSON.stringify(a) === JSON.stringify(b);
-
-// Chrome keeps a bookmark's URL in its canonical form: "https://github.com" becomes "https://github.com/"
-const canonical = (url: string) =>
-	URL.canParse(url) ? new URL(url).href : url;
 
 function* walk(node: BookmarkNode): Generator<BookmarkNode> {
 	yield node;

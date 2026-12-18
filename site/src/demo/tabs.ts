@@ -33,6 +33,10 @@ const SEARCH_URL = 'https://search.example/';
 const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
 const HOST = /^(localhost|[^\s/:?#]+\.[a-z]{2,})(:\d+)?([/?#]\S*)?$/i;
 
+// Chrome reports a tab's URL and keeps a bookmark's in canonical form: "https://github.com" becomes "https://github.com/"
+export const canonical = (url: string) =>
+	URL.canParse(url) ? new URL(url).href : url;
+
 /** The page a text typed in the address bar opens: the address it names, else a search for it. */
 export function urlTyped(text: string) {
 	const typed = text.trim();
@@ -155,7 +159,15 @@ export function createTabs({
 			open({ url, title: await titleOf(url) }, active);
 			return {};
 		},
-		query: async () => [{ id: 1, index: 0, active: true, ...current() }],
+		query: async () => [
+			{
+				id: 1,
+				index: 0,
+				active: true,
+				...current(),
+				url: canonical(current().url),
+			},
+		],
 	};
 
 	const openOptionsPage = async () =>
