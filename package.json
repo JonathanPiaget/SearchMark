@@ -1,6 +1,6 @@
 {
 	"name": "searchmark",
-	"description": "A browser extension for efficient bookmark management with search capabilities",
+	"description": "Save pages to the right bookmark folder and actually find them later. Works on your browser's own bookmarks.",
 	"private": true,
 	"version": "1.22.0",
 	"type": "module",

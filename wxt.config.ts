@@ -21,6 +21,8 @@ export default defineConfig({
 		plugins: [Icons({ compiler: 'vue3' })],
 	}),
 	manifest: ({ manifestVersion }) => ({
+		name: '__MSG_extName__',
+		description: '__MSG_extDescription__',
 		default_locale: 'en',
 		permissions: ['bookmarks', 'tabs', 'storage'],
 		optional_permissions: ['notifications'],
