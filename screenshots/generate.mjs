@@ -82,6 +82,17 @@ export const SCENES = [
 		layout: layoutPromo,
 		caption: 'Save and find bookmarks in a keystroke',
 	},
+	{
+		id: 'social-card',
+		stores: ['chrome'],
+		viewport: { width: 600, height: 315 }, // -> 1200x630 link preview
+		theme: 'light',
+		setup: setupFolderSearch,
+		keepFocus: true,
+		layout: layoutPromo,
+		caption: 'Save and find bookmarks in a keystroke',
+		output: 'site/src/social-card.png',
+	},
 ];
 
 async function setupSave() {
@@ -361,7 +372,7 @@ async function layoutPromo(page, frame, caption) {
 				if (text) node.textContent = text;
 				return node;
 			};
-			const wide = width > 2 * height;
+			const wide = width > 1.8 * height;
 
 			Object.assign(document.body.style, {
 				margin: '0',
@@ -547,7 +558,9 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 	await layout(page, viewport, scene.caption ?? '', scene.tab ?? SAMPLE_TAB);
 	await page.waitForTimeout(150);
 
-	const outputPath = resolve(OUTPUT_DIR, target.store, `${scene.id}.png`);
+	const outputPath = scene.output
+		? resolve(ROOT, scene.output)
+		: resolve(OUTPUT_DIR, target.store, `${scene.id}.png`);
 	mkdirSync(dirname(outputPath), { recursive: true });
 	await page.screenshot({ path: outputPath });
 	await page.close();
