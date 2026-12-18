@@ -17,6 +17,11 @@ export default {
 			'La popup de SearchMark\u00a0: taper «\u00a0design\u00a0» trouve quatre dossiers',
 		demoTitle: 'Démo de SearchMark',
 		demoReset: 'Réinitialiser la démo',
+		demoHints: {
+			label: 'Démo interactive.',
+			open: 'Essayez\u00a0: tapez «\u00a0design\u00a0» dans le champ Dossier.',
+			closed: "Cliquez sur l'icône SearchMark pour l'ouvrir.",
+		},
 		demoControls: {
 			back: 'Revenir à la page précédente',
 			forward: 'Passer à la page suivante',

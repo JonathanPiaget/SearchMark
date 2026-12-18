@@ -48,12 +48,13 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - Every control that looks clickable works as in Chrome; one with no honest behaviour (the menu, the padlock) stays drawn and inert.
 - It embeds the real popup and settings page: a behaviour the extension does not have is a bug in the demo, not a feature.
 - Beside the text, the window is shorter than the popup can grow: a long popup hangs below the window, as in Chrome, and the page keeps room for it above the footer.
+- A line above the window says the demo is interactive and what to try; it follows the popup, open or closed, and stays outside the window.
 - Below 40rem it gives way to a still picture of the popup (`src/components/PopupPicture.astro`), one per language and theme, captured from the demo by `just site-popup`: recapture it when the popup or the sample bookmarks change.
 
 ## Motion
 
 - Nothing moves on its own: no autoplay, no entrance, no effect that follows the pointer.
-- The exceptions mirror the browser (the reload's circle) or answer a hover (the store buttons' lift, the arrow of a link that opens a new tab); both stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
+- The exceptions mirror the browser (the reload's circle), answer a hover (the store buttons' lift, the arrow of a link that opens a new tab) or show that the demo can be used (its hint's icon, and the toolbar icon while the popup is closed, for a few seconds each time the demo comes into sight, until the visitor uses it); all stop under `prefers-reduced-motion`, and animate only transforms (`translate`, `transform`) and `opacity`.
 
 ## Checking a page
 

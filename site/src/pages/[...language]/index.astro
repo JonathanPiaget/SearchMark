@@ -43,7 +43,12 @@ const { home, stores } = STRINGS[language];
 	</p>
 
 	<PopupPicture language={language} alt={home.popupPicture} />
-	<Demo title={home.demoTitle} reset={home.demoReset} controls={home.demoControls} />
+	<Demo
+		title={home.demoTitle}
+		reset={home.demoReset}
+		hints={home.demoHints}
+		controls={home.demoControls}
+	/>
 </Layout>
 
 <style>

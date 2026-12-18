@@ -15,6 +15,11 @@ export default {
 		popupPicture: 'The SearchMark popup: typing "design" finds four folders',
 		demoTitle: 'SearchMark demo',
 		demoReset: 'Reset the demo',
+		demoHints: {
+			label: 'Interactive demo.',
+			open: 'Try it: type “design” in the Folder field.',
+			closed: 'Click the SearchMark icon to open it.',
+		},
 		demoControls: {
 			back: 'Back',
 			forward: 'Forward',

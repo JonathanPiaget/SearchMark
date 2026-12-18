@@ -4,16 +4,30 @@ import { SAMPLE_TAB } from '../../../screenshots/sample-bookmarks.mjs';
 interface Props {
 	title: string;
 	reset: string;
+	hints: Record<'label' | 'open' | 'closed', string>;
 	controls: Record<
 		'back' | 'forward' | 'reload' | 'newTab' | 'address' | 'addressLabel',
 		string
 	>;
 }
 
-const { title, reset, controls } = Astro.props;
+const { title, reset, hints, controls } = Astro.props;
+// Lucide: mouse-pointer-click
+const CLICK_ICON =
+	'<path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1m1.037 4.59a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>';
 ---
 
 <div class="fake-browser">
+	<p class="hint">
+		<span class="hint-icon">
+			<svg viewBox="0 0 24 24" aria-hidden="true" set:html={CLICK_ICON} />
+		</span>
+		<span>
+			<b>{hints.label}</b>{' '}
+			<span class="when-open">{hints.open}</span>
+			<span class="when-closed">{hints.closed}</span>
+		</span>
+	</p>
 	<div class="window">
 		<div class="tab-strip">
 			<span class="tab">{SAMPLE_TAB.title}</span>
@@ -88,6 +102,29 @@ const { title, reset, controls } = Astro.props;
 	const root = document.querySelector<HTMLElement>('.fake-browser');
 	if (!root) throw new Error('No fake browser on the page');
 	startFakeBrowser(root);
+	nudgeHintUntilUsed(root);
+
+	function nudgeHintUntilUsed(root: HTMLElement) {
+		const inSight = new IntersectionObserver(
+			([entry]) => root.toggleAttribute('data-in-sight', entry?.isIntersecting),
+			{ threshold: 0.6 },
+		);
+		const stop = () => {
+			inSight.disconnect();
+			root.removeAttribute('data-in-sight');
+		};
+		const stopOnUse = (target: EventTarget) => {
+			target.addEventListener('pointerdown', stop);
+			target.addEventListener('keydown', stop);
+		};
+		inSight.observe(root.querySelector('.hint') ?? root);
+		stopOnUse(root);
+		// the popup is a document of its own: its events do not reach the page
+		const popup = root.querySelector('iframe');
+		popup?.addEventListener('load', () => {
+			if (popup.contentWindow) stopOnUse(popup.contentWindow);
+		});
+	}
 </script>
 
 <style>
@@ -403,6 +440,63 @@ const { title, reset, controls } = Astro.props;
 		display: none;
 	}
 
+	.hint {
+		align-items: center;
+		color: var(--ink-dim);
+		display: flex;
+		font-size: var(--size-small);
+		gap: 0.5rem;
+		margin: 0 0 0.5rem;
+	}
+
+	.hint b {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.hint-icon {
+		color: var(--ink);
+		display: flex;
+	}
+
+	.hint-icon svg {
+		fill: none;
+		height: 1.15em;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+		width: 1.15em;
+	}
+
+	.fake-browser:has(.extension[aria-expanded='false']) .when-open,
+	.fake-browser:has(.extension[aria-expanded='true']) .when-closed {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.fake-browser[data-in-sight]
+			:is(.hint-icon, .extension[aria-expanded='false']) {
+			animation: nudge 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s 3;
+		}
+	}
+
+	@keyframes nudge {
+		0%,
+		55%,
+		100% {
+			translate: 0 0;
+		}
+
+		25% {
+			translate: 0 -5px;
+		}
+
+		75% {
+			translate: 0 -2px;
+		}
+	}
+
 	.reset {
 		background: none;
 		border: 0;
@@ -594,6 +688,11 @@ const { title, reset, controls } = Astro.props;
 		.reset {
 			position: absolute;
 			top: 100%;
+		}
+
+		.hint {
+			bottom: 100%;
+			position: absolute;
 		}
 	}
 </style>
