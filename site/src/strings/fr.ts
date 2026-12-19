@@ -46,7 +46,7 @@ export default {
 			},
 			{
 				title: 'Sans lâcher le clavier',
-				text: 'Ouvrir SearchMark, ranger une page, retrouver un favori\u00a0: tout cela se fait très vite avec des raccourcis clavier, sans toucher la souris.',
+				text: "Ouvrir SearchMark, ranger une page, retrouver un favori\u00a0: tout cela se fait très vite avec des raccourcis clavier, sans toucher la souris. SearchMark s'utilise aussi entièrement sans souris et avec un lecteur d'écran.",
 			},
 			{
 				title: 'Dans le respect de votre vie privée',
