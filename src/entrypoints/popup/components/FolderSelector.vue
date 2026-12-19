@@ -554,7 +554,7 @@ onMounted(async () => {
   padding: 0 12px;
   border: none;
   border-radius: 8px;
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
   font: inherit;
   font-size: 13px;
@@ -563,7 +563,7 @@ onMounted(async () => {
 }
 
 .create-folder-cta:hover {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
 }
 
 .create-folder-cta .key {
@@ -701,19 +701,20 @@ onMounted(async () => {
 
 .dropdown-item:hover,
 .dropdown-item.highlighted {
-  background-color: var(--accent-primary);
-  color: white;
+  background-color: var(--accent-fill);
+  color: var(--accent-text);
 }
 
 .dropdown-item:hover .folder-name,
 .dropdown-item.highlighted .folder-name {
-  color: white;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .dropdown-item:hover .folder-breadcrumb,
 .dropdown-item.highlighted .folder-breadcrumb {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--accent-text);
+  opacity: 1;
 }
 
 .children-count {
@@ -748,13 +749,13 @@ onMounted(async () => {
 
 .dropdown-item:hover .children-count,
 .dropdown-item.highlighted .children-count {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--accent-text);
 }
 
 .dropdown-item:hover .expand-hint,
 .dropdown-item.highlighted .expand-hint {
   background-color: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--accent-text);
 }
 
 .folder-info {

@@ -161,7 +161,7 @@ const handleCancel = () => {
 }
 
 .confirm-button {
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  background: linear-gradient(135deg, #cf3f2e 0%, #c0392b 100%);
   color: white;
   border: none;
 }
@@ -172,12 +172,12 @@ const handleCancel = () => {
 }
 
 .confirm-button.primary {
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
 }
 
 .confirm-button.primary:hover {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
   box-shadow: none;
 }
 

@@ -94,19 +94,12 @@ interface KnownFailure {
 }
 
 const FOLDER_DROPDOWN_FAILURES = {
-	'color-contrast': { removedBy: 'step 6' },
 	'target-size': { removedBy: 'step 9' },
 };
 
 const KNOWN_FAILURES: Record<string, Record<string, KnownFailure>> = {
 	'folder dropdown open': FOLDER_DROPDOWN_FAILURES,
 	'folder row expanded': FOLDER_DROPDOWN_FAILURES,
-	'search view with results': {
-		'color-contrast': { removedBy: 'step 6' },
-	},
-	'settings page': {
-		'color-contrast': { removedBy: 'step 6', themes: ['dark'] },
-	},
 };
 
 const knownFailures = (state: string, theme: Theme) =>

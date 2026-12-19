@@ -7,9 +7,11 @@
 	--border-strong: rgba(25, 18, 45, 0.16);
 	--text: #1d1a25;
 	--text-dim: #6c6678;
-	--text-faint: #9a94a6;
+	--text-faint: #6f697c;
 	--accent: oklch(0.55 0.19 295);
 	--accent-text: #ffffff;
+	--accent-fill: var(--accent);
+	--accent-fill-hover: var(--accent-line);
 	--accent-soft: rgba(125, 81, 210, 0.1);
 	--accent-line: oklch(0.5 0.2 295);
 	--shadow: 0 10px 30px rgba(40, 25, 80, 0.12);
@@ -26,7 +28,6 @@
 	--accent-primary: var(--accent);
 	--accent-secondary: var(--accent-line);
 	--accent-hover: var(--accent-line);
-	--accent-hover-secondary: var(--accent-line);
 	--border-primary: var(--border);
 	--border-secondary: var(--border-strong);
 	--border-subtle: var(--border);
@@ -54,9 +55,11 @@ html[data-theme="dark"] {
 	--border-strong: rgba(255, 255, 255, 0.14);
 	--text: #eceaf2;
 	--text-dim: #a29db0;
-	--text-faint: #6f6a7d;
-	--accent: oklch(0.66 0.17 295);
+	--text-faint: #928da0;
+	--accent: oklch(0.67 0.17 295);
 	--accent-text: #ffffff;
+	--accent-fill: oklch(0.55 0.19 295);
+	--accent-fill-hover: oklch(0.5 0.2 295);
 	--accent-soft: rgba(155, 121, 238, 0.16);
 	--accent-line: oklch(0.78 0.12 295);
 	--shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
@@ -68,7 +71,5 @@ html[data-theme="dark"] {
 	--warning-text: #fbbf24;
 	--warning-border: #5c4318;
 
-	--accent-secondary: oklch(0.58 0.2 295);
 	--accent-hover: oklch(0.72 0.17 295);
-	--accent-hover-secondary: oklch(0.64 0.2 295);
 }

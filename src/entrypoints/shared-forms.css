@@ -25,6 +25,11 @@
 	color: var(--text-primary);
 }
 
+::placeholder {
+	color: var(--text-secondary);
+	opacity: 1;
+}
+
 /* The ring's size and colour are set at rest: only its style changes on focus, so `transition: all` has nothing to animate. */
 * {
 	outline: 2px none var(--accent);

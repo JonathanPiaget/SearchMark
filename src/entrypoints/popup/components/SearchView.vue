@@ -277,7 +277,7 @@ onMounted(async () => {
 }
 
 .fuzzy-retry:hover {
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
 }
 
@@ -310,7 +310,7 @@ onMounted(async () => {
 }
 
 .open-all:hover {
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
 }
 

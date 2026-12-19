@@ -506,8 +506,9 @@ const handleUseDefaultFolder = async () => {
 }
 
 .rate-button:hover {
-  background: var(--accent-primary);
-  color: white;
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-text);
 }
 
 .star-gold {
