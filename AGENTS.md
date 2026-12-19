@@ -45,6 +45,7 @@ The extension surfaces are a **popup** (save + search views), a **settings** opt
 Checking the popup in Chrome (do it for any visible `.vue` or CSS change):
 
 - **Dev server + chrome-devtools MCP** (hot reload, real Chrome): `just chrome` launches Chrome with the extension and a CDP endpoint on `127.0.0.1:9222` ([web-ext.config.ts](web-ext.config.ts)); the repo [.mcp.json](.mcp.json) points the `chrome-devtools` MCP at it. Find the extension id with `curl -s 127.0.0.1:9222/json | grep chrome-extension`, then navigate the MCP page to `chrome-extension://<id>/popup.html`, interact and screenshot. Only one dev server at a time can own port 9222.
+- **Popup page "blocked by Chrome" (`ERR_BLOCKED_BY_CLIENT`), no `chrome-extension` target in `/json`**: Chrome disables an unpacked extension while Developer mode is off in the dev profile (`.wxt/chrome-data`). Turn the switch on at `chrome://extensions` in that Chrome; the profile keeps it.
 - **No MCP**: `pnpm run build`, then a throwaway Playwright script modelled on [e2e/fixtures.ts](e2e/fixtures.ts): load `.output/chrome-mv3` in Playwright's Chromium, seed bookmarks through the service worker, open `popup.html`, screenshot to a PNG and read it. Same Blink engine as CI's e2e, so rendering is faithful.
 - Neither route can open the real browser-action popup (auto-sizing, closing on focus loss, keyboard shortcuts). Ask the developer to check those by hand.
 
