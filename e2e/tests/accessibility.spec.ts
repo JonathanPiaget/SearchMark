@@ -93,10 +93,6 @@ interface KnownFailure {
 	themes?: Theme[];
 }
 
-const BOOKMARK_PATH_CONTRAST = {
-	'color-contrast': { removedBy: 'step 6' },
-};
-
 const FOLDER_DROPDOWN_FAILURES = {
 	'color-contrast': { removedBy: 'step 6' },
 	'target-size': { removedBy: 'step 9' },
@@ -105,8 +101,9 @@ const FOLDER_DROPDOWN_FAILURES = {
 const KNOWN_FAILURES: Record<string, Record<string, KnownFailure>> = {
 	'folder dropdown open': FOLDER_DROPDOWN_FAILURES,
 	'folder row expanded': FOLDER_DROPDOWN_FAILURES,
-	'search view with results': BOOKMARK_PATH_CONTRAST,
-	'confirm dialog open': BOOKMARK_PATH_CONTRAST,
+	'search view with results': {
+		'color-contrast': { removedBy: 'step 6' },
+	},
 	'settings page': {
 		'color-contrast': { removedBy: 'step 6', themes: ['dark'] },
 	},

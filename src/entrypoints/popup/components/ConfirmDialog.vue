@@ -1,33 +1,41 @@
 <template>
   <Teleport to="body">
-    <div v-if="modelValue" class="dialog-backdrop" @click="handleCancel">
-      <div class="dialog-container" @click.stop>
-        <div class="dialog-content">
-          <div class="dialog-message">
-            {{ message }}
-          </div>
-          <div class="dialog-actions">
-            <button class="dialog-button cancel-button" @click="handleCancel">
-              <span>{{ i18n.t('cancel') }}</span>
-              <kbd class="key" aria-hidden="true">Esc</kbd>
-            </button>
-            <button
-              class="dialog-button confirm-button"
-              :class="{ primary: tone === 'primary' }"
-              @click="handleConfirm"
-            >
-              <span>{{ confirmLabel ?? i18n.t('confirm') }}</span>
-              <kbd class="key" aria-hidden="true">↵</kbd>
-            </button>
-          </div>
+    <dialog
+      v-if="isRendered"
+      ref="dialog"
+      class="dialog-container"
+      :aria-labelledby="messageId"
+      @cancel.prevent="handleCancel"
+      @keydown.esc.prevent="handleCancel"
+      @click.self="handleCancel"
+    >
+      <div class="dialog-content">
+        <div :id="messageId" class="dialog-message">
+          {{ message }}
+        </div>
+        <div class="dialog-actions">
+          <button class="dialog-button cancel-button" @click="handleCancel">
+            <span>{{ i18n.t('cancel') }}</span>
+            <kbd class="key" aria-hidden="true">Esc</kbd>
+          </button>
+          <button
+            class="dialog-button confirm-button"
+            :class="{ primary: tone === 'primary' }"
+            autofocus
+            @click="handleConfirm"
+          >
+            <span>{{ confirmLabel ?? i18n.t('confirm') }}</span>
+            <kbd class="key" aria-hidden="true">↵</kbd>
+          </button>
         </div>
       </div>
-    </div>
+    </dialog>
   </Teleport>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted } from 'vue';
+import { ref, toRef, useId } from 'vue';
+import { useModalDialog } from '@/composables/useModalDialog';
 import { i18n } from '@/utils/i18n';
 
 interface Props {
@@ -46,6 +54,10 @@ interface Emits {
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
+const dialog = ref<HTMLDialogElement>();
+const messageId = useId();
+const { isRendered } = useModalDialog(dialog, toRef(props, 'modelValue'));
+
 const handleConfirm = () => {
 	emit('update:modelValue', false);
 	emit('confirm');
@@ -55,40 +67,13 @@ const handleCancel = () => {
 	emit('update:modelValue', false);
 	emit('cancel');
 };
-
-const handleKeydown = (event: KeyboardEvent) => {
-	if (!props.modelValue) return;
-
-	if (event.key === 'Escape') {
-		event.preventDefault();
-		handleCancel();
-	} else if (event.key === 'Enter') {
-		event.preventDefault();
-		handleConfirm();
-	}
-};
-
-onMounted(() => {
-	document.addEventListener('keydown', handleKeydown);
-});
-
-onUnmounted(() => {
-	document.removeEventListener('keydown', handleKeydown);
-});
 </script>
 
 <style scoped>
-.dialog-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.dialog-container::backdrop {
   background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
+  overflow: hidden;
+  overscroll-behavior: contain;
   animation: fadeIn 0.15s ease;
 }
 
@@ -107,6 +92,9 @@ onUnmounted(() => {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   max-width: 400px;
   width: 90%;
+  padding: 0;
+  border: none;
+  overscroll-behavior: contain;
   animation: slideUp 0.2s ease;
   transition: background-color 0.2s ease;
 }
