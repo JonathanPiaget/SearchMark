@@ -1,5 +1,10 @@
 import { expect, test } from '../fixtures';
-import { openPopup, openSettings, seedBookmarks } from '../helpers';
+import {
+	addChildFolder,
+	openPopup,
+	openSettings,
+	seedBookmarks,
+} from '../helpers';
 
 test('the folder picker exposes its rows, the active one and the result count', async ({
 	context,
@@ -10,10 +15,7 @@ test('the folder picker exposes its rows, the active one and the result count', 
 		{ folder: 'Work' },
 		{ folder: 'Workshop' },
 	]);
-	await serviceWorker.evaluate(
-		(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
-		ids.Work,
-	);
+	await addChildFolder(serviceWorker, ids.Work, 'Sub');
 
 	const popup = await openPopup(context, extensionId);
 	const picker = popup.getByRole('combobox', { name: 'Folder', exact: true });
@@ -76,10 +78,7 @@ test('the folder picker announces the folder entered and left', async ({
 	extensionId,
 }) => {
 	const ids = await seedBookmarks(serviceWorker, [{ folder: 'Work' }]);
-	await serviceWorker.evaluate(
-		(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
-		ids.Work,
-	);
+	await addChildFolder(serviceWorker, ids.Work, 'Sub');
 	const popup = await openPopup(context, extensionId);
 	const picker = popup.getByRole('combobox', { name: 'Folder', exact: true });
 

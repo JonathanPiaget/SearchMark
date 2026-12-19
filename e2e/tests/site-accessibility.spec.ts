@@ -1,8 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { SITE_URL } from '../../playwright.config';
-
-const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+import { wcagAaViolations } from '../helpers';
 
 for (const path of ['/', '/fr/']) {
 	for (const colorScheme of ['light', 'dark'] as const) {
@@ -19,16 +17,7 @@ for (const path of ['/', '/fr/']) {
 
 				await expect(page).toHaveTitle(/SearchMark/);
 
-				const { violations } = await new AxeBuilder({ page })
-					.withTags(WCAG_AA_TAGS)
-					.analyze();
-
-				expect(
-					violations.map(
-						(violation) =>
-							`${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
-					),
-				).toEqual([]);
+				expect(await wcagAaViolations(page)).toEqual([]);
 			});
 		}
 	}

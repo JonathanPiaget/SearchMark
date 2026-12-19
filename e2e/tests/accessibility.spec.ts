@@ -1,9 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { BrowserContext, Page, Worker } from '@playwright/test';
 import { expect, test } from '../fixtures';
-import { openPopup, openSettings, seedBookmarks, setStorage } from '../helpers';
+import {
+	addChildFolder,
+	openPopup,
+	openSettings,
+	seedBookmarks,
+	setStorage,
+	wcagAaViolations,
+} from '../helpers';
 
-const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const THEMES = ['light', 'dark'] as const;
 
 interface Extension {
@@ -43,10 +48,7 @@ const STATES: Record<string, (extension: Extension) => Promise<Page>> = {
 	},
 	'folder row expanded': async ({ context, serviceWorker, extensionId }) => {
 		const ids = await seedWork(serviceWorker);
-		await serviceWorker.evaluate(
-			(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
-			ids.Work,
-		);
+		await addChildFolder(serviceWorker, ids.Work, 'Sub');
 		const popup = await openPopup(context, extensionId);
 		await popup.locator('#folder-search').fill('Work');
 		await popup.locator('#folder-search').press('Shift+Space');
@@ -98,11 +100,7 @@ for (const [state, open] of Object.entries(STATES)) {
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 			await finiteAnimationsEnd(page);
 
-			const { violations } = await new AxeBuilder({ page })
-				.withTags(WCAG_AA_TAGS)
-				.analyze();
-
-			expect(violations.map((violation) => violation.id)).toEqual([]);
+			expect(await wcagAaViolations(page)).toEqual([]);
 		});
 	}
 }

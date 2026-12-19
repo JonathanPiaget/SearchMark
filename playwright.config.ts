@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-export const SITE_URL = 'http://localhost:4399';
+const SITE_PORT = 4399;
+export const SITE_URL = `http://localhost:${SITE_PORT}`;
 
 export default defineConfig({
 	testDir: './e2e/tests',
@@ -15,8 +16,7 @@ export default defineConfig({
 	},
 	webServer: {
 		// --ignore-lock keeps the server in the foreground: under a coding agent, astro preview detaches and exits.
-		command:
-			'pnpm --filter site build && pnpm --filter site exec astro preview --port 4399 --ignore-lock',
+		command: `pnpm --filter site build && pnpm --filter site exec astro preview --port ${SITE_PORT} --ignore-lock`,
 		url: SITE_URL,
 		reuseExistingServer: false,
 	},
