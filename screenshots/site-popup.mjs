@@ -87,6 +87,7 @@ const underTabs = (until) => async (page, popup) => {
 const SCENES = [
 	{
 		name: undefined,
+		only: { language: 'fr', theme: 'light' },
 		setup: async (_page, popup) => {
 			await searchFolders(popup, 'design');
 			await popup.locator('.dropdown-item').nth(4).waitFor();
@@ -168,7 +169,9 @@ const pictures = {};
 const browser = await chromium.launch();
 for (const language of ['en', 'fr']) {
 	for (const theme of ['light', 'dark']) {
-		for (const { name, setup, capture } of SCENES) {
+		for (const { name, only, setup, capture } of SCENES) {
+			if (only && (only.language !== language || only.theme !== theme))
+				continue;
 			const { page, popup } = await openDemo(browser, language, theme);
 			await setup(page, popup, language);
 			if (name) await hideFocus(page, popup);

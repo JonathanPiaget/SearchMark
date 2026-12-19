@@ -35,7 +35,7 @@
 @screenshots *flags:
     pnpm screenshots {{flags}}
 
-# Recapture the site's phone picture of the popup from a running site (default: the dev server)
+# Recapture the site's pictures of the popup from a running site (default: the dev server)
 @site-popup url="http://localhost:4321":
     node screenshots/site-popup.mjs {{url}}
 
