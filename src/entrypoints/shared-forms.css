@@ -95,3 +95,13 @@
 .checkbox-label:hover .checkbox-text {
 	color: var(--text-primary);
 }
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	margin: -1px;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

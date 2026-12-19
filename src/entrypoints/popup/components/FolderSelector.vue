@@ -197,7 +197,7 @@
           </div>
         </div>
       </div>
-      <div class="picker-status" role="status">{{ statusText }}</div>
+      <div class="visually-hidden" role="status">{{ statusText }}</div>
       <p v-if="pending" class="pending-path">
         {{ i18n.t('pendingFolderIn') }} <b>{{ folderLabel(pending.parentId) }}</b>
       </p>
@@ -207,6 +207,7 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, ref, toRef, watch } from 'vue';
+import { useDelayedStatus } from '@/composables/useDelayedStatus';
 import { useDropdownFit } from '@/composables/useDropdownFit';
 import {
 	type PendingFolder,
@@ -338,15 +339,7 @@ const currentStatus = computed(() => {
 	return i18n.t('noFoldersFound');
 });
 
-const STATUS_DELAY_MS = 400;
-const statusText = ref('');
-let statusTimer: ReturnType<typeof setTimeout> | undefined;
-watch(currentStatus, (text) => {
-	clearTimeout(statusTimer);
-	statusTimer = setTimeout(() => {
-		statusText.value = text;
-	}, STATUS_DELAY_MS);
-});
+const statusText = useDelayedStatus(currentStatus);
 
 const scopeChip = ref<HTMLElement>();
 const scopeChipWidth = ref(0);
@@ -511,16 +504,6 @@ onMounted(async () => {
 .scope-sep {
   color: var(--text-secondary);
   font-weight: 500;
-}
-
-.picker-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  margin: -1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .pending-path {
