@@ -56,13 +56,14 @@
 
 .clear-button {
 	position: absolute;
-	right: 8px;
+	right: 6px;
 	top: 50%;
 	transform: translateY(-50%);
-	width: 20px;
-	height: 20px;
-	border: none;
-	background: var(--bg-tertiary);
+	width: 24px;
+	height: 24px;
+	/* A 24px target around the 20px circle (WCAG 2.5.8). */
+	border: 2px solid transparent;
+	background: var(--bg-tertiary) padding-box;
 	color: var(--text-secondary);
 	border-radius: 50%;
 	cursor: pointer;
@@ -80,7 +81,7 @@
 }
 
 .clear-button:hover {
-	background: var(--text-secondary);
+	background-color: var(--text-secondary);
 	color: var(--bg-primary);
 }
 

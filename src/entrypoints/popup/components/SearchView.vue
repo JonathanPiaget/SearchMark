@@ -335,6 +335,7 @@ onMounted(async () => {
   position: static;
   transform: none;
   flex-shrink: 0;
+  margin: -2px;
 }
 
 .search-box:has(.search-input:focus-visible) {

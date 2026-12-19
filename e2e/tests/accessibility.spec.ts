@@ -86,27 +86,6 @@ const finiteAnimationsEnd = (page: Page) =>
 		),
 	);
 
-type Theme = (typeof THEMES)[number];
-
-interface KnownFailure {
-	removedBy: string;
-	themes?: Theme[];
-}
-
-const FOLDER_DROPDOWN_FAILURES = {
-	'target-size': { removedBy: 'step 9' },
-};
-
-const KNOWN_FAILURES: Record<string, Record<string, KnownFailure>> = {
-	'folder dropdown open': FOLDER_DROPDOWN_FAILURES,
-	'folder row expanded': FOLDER_DROPDOWN_FAILURES,
-};
-
-const knownFailures = (state: string, theme: Theme) =>
-	Object.entries(KNOWN_FAILURES[state] ?? {})
-		.filter(([, failure]) => failure.themes?.includes(theme) ?? true)
-		.map(([rule]) => rule);
-
 for (const [state, open] of Object.entries(STATES)) {
 	for (const theme of THEMES) {
 		test(`${state} passes wcag aa in ${theme}`, async ({
@@ -123,9 +102,7 @@ for (const [state, open] of Object.entries(STATES)) {
 				.withTags(WCAG_AA_TAGS)
 				.analyze();
 
-			expect(violations.map((violation) => violation.id).sort()).toEqual(
-				knownFailures(state, theme).sort(),
-			);
+			expect(violations.map((violation) => violation.id)).toEqual([]);
 		});
 	}
 }
