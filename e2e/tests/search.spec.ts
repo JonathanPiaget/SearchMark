@@ -3,6 +3,7 @@ import { expect, test } from '../fixtures';
 import {
 	findTabIdByUrl,
 	getStorage,
+	getToolbarTitle,
 	openPopup,
 	seedBookmarks,
 	setStorage,
@@ -73,8 +74,9 @@ test('a scope lists its subfolder items and narrows the search within it', async
 
 	await searchInput(popup).fill('');
 	await searchInput(popup).press('ArrowDown');
+	const toolbar = await getToolbarTitle(serviceWorker);
 	const subRow = popup.getByRole('button', {
-		name: 'Sub, Folder, Bookmarks Bar > Work',
+		name: `Sub, Folder, ${toolbar} > Work`,
 		exact: true,
 	});
 	await expect(subRow).toBeFocused();

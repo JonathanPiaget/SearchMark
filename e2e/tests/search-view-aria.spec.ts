@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { openPopup, seedBookmarks } from '../helpers';
+import { getToolbarTitle, openPopup, seedBookmarks } from '../helpers';
 
 test('the search view names its input, its results and the result count', async ({
 	context,
@@ -29,8 +29,9 @@ test('the search view names its input, its results and the result count', async 
 	await expect(popup.getByRole('status')).toHaveText('2 matches');
 	await expect(popup.getByRole('listitem')).toHaveCount(2);
 
+	const toolbar = await getToolbarTitle(serviceWorker);
 	const bookmark = popup.getByRole('link', {
-		name: 'Work Doc, Bookmarks Bar > Work',
+		name: `Work Doc, ${toolbar} > Work`,
 		exact: true,
 	});
 	await expect(bookmark).toHaveAccessibleDescription(
@@ -38,7 +39,7 @@ test('the search view names its input, its results and the result count', async 
 	);
 
 	const folder = popup.getByRole('button', {
-		name: 'Work, Folder, Bookmarks Bar',
+		name: `Work, Folder, ${toolbar}`,
 		exact: true,
 	});
 	await folder.focus();

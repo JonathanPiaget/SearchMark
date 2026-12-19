@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures';
 import {
 	addChildFolder,
+	getToolbarTitle,
 	openPopup,
 	openSettings,
 	seedBookmarks,
@@ -25,8 +26,9 @@ test('the folder picker exposes its rows, the active one and the result count', 
 	await expect(picker).toHaveAttribute('aria-expanded', 'true');
 	await expect(popup.getByRole('status')).toHaveText('2 matches');
 
+	const toolbar = await getToolbarTitle(serviceWorker);
 	const work = popup.getByRole('option', {
-		name: 'Work, Bookmarks Bar, 1 child',
+		name: `Work, ${toolbar}, 1 child`,
 		exact: true,
 	});
 	await expect(work).toHaveAttribute('aria-selected', 'true');
@@ -37,7 +39,7 @@ test('the folder picker exposes its rows, the active one and the result count', 
 
 	await picker.press('ArrowDown');
 	const workshop = popup.getByRole('option', {
-		name: 'Workshop, Bookmarks Bar',
+		name: `Workshop, ${toolbar}`,
 		exact: true,
 	});
 	await expect(workshop).toHaveAttribute('aria-selected', 'true');
@@ -50,7 +52,7 @@ test('the folder picker exposes its rows, the active one and the result count', 
 	);
 	await picker.press('ArrowDown');
 	const sub = popup.getByRole('option', {
-		name: 'Sub, Bookmarks Bar > Work',
+		name: `Sub, ${toolbar} > Work`,
 		exact: true,
 	});
 	await expect(sub).toHaveAttribute('aria-selected', 'true');
@@ -61,7 +63,7 @@ test('the folder picker exposes its rows, the active one and the result count', 
 
 	await picker.fill('Nothing like this');
 	await expect(popup.getByRole('status')).toHaveText(
-		'No folder "Nothing like this". It will be created in Bookmarks Bar',
+		`No folder "Nothing like this". It will be created in ${toolbar}`,
 	);
 
 	await picker.fill('Bookmarks');

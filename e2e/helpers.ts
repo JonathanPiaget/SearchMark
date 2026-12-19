@@ -18,6 +18,15 @@ export function getToolbarId(serviceWorker: Worker): Promise<string> {
 	});
 }
 
+export function getToolbarTitle(serviceWorker: Worker): Promise<string> {
+	return serviceWorker.evaluate(async () => {
+		const [tree] = await chrome.bookmarks.getTree();
+		const title = tree?.children?.[0]?.title;
+		if (!title) throw new Error('The bookmarks toolbar has no title');
+		return title;
+	});
+}
+
 export function seedBookmarks(
 	serviceWorker: Worker,
 	folders: SeedFolder[],
