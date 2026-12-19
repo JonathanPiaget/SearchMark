@@ -8,6 +8,7 @@ export default {
 	privacyDescription:
 		'SearchMark does not collect or transmit any personal data: your bookmarks and settings stay in your browser.',
 	contact: 'Contact',
+	toTop: 'Back to top',
 	homePage: 'Home',
 	notFound: 'Page not found',
 	credit: 'Made by',
@@ -49,6 +50,49 @@ export default {
 				text: 'You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so anyone can check.',
 			},
 		],
+		features: {
+			title: 'Features',
+			list: {
+				save: {
+					title: 'Save to the right folder',
+					text: "{Ctrl+Shift+X} opens the popup with the tab's title filled in. Type a few letters of a folder, press {Enter} to pick it, {Enter} again to save.",
+					picture: 'The popup with the "Design" folder picked, ready to save',
+				},
+				folders: {
+					title: 'Find a folder despite a typo',
+					text: 'Each folder comes with its path, and a typo or an abbreviation still matches: "desgin" finds "Design". {Shift+Space} opens a folder to show its subfolders.',
+					picture: 'Typing "desgin" lists four folders, each with its path',
+				},
+				'new-folder': {
+					title: 'Create a folder on the way',
+					text: 'Type a name that matches no folder, press {Enter} to pick it, {Enter} again to save: the folder is created, with the bookmark inside.',
+					picture:
+						'No folder is named "Gift ideas": a button offers to create it',
+				},
+				search: {
+					title: 'Find a bookmark again',
+					text: "Search all your bookmarks by title or address, or only one folder's. One button opens every bookmark of a folder at once.",
+					picture: 'Typing "git" finds three bookmarks, each with its folder',
+				},
+				'quick-save': {
+					title: 'Save for later in one shortcut',
+					text: '{Ctrl+Shift+B} saves the current tab to your "See Later" folder, without opening the popup.',
+					picture:
+						'The browser confirms the page was saved to "See Later", and the icon shows a check mark',
+				},
+				'clean-url': {
+					title: 'Keep the address clean',
+					text: 'Tracking parameters such as utm_source or fbclid are removed before saving. One click on Restore keeps them.',
+					picture:
+						'The popup says it removed utm_source and fbclid, with a Restore link',
+				},
+				'already-saved': {
+					title: 'See what is already saved',
+					text: 'When the tab is already bookmarked, the popup shows which folders it is in, and can remove it from there.',
+					picture: 'The popup says the page is already saved in "Reading"',
+				},
+			},
+		},
 	},
 	stores: {
 		chrome: 'Available in the Chrome Web Store',
