@@ -180,12 +180,17 @@ const handleArrowKeys = (event: KeyboardEvent) => {
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
+  outline-offset: -2px;
 }
 
 .bookmark-item:hover,
 .bookmark-item:has(.bookmark-info:focus) {
   background: var(--bg-tertiary);
   border-color: var(--accent-primary);
+}
+
+.bookmark-item:has(.bookmark-info:focus-visible) {
+  outline-style: solid;
 }
 
 .bookmark-info:focus {

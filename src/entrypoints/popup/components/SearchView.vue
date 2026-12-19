@@ -337,9 +337,8 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.search-box:focus-within {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
+.search-box:has(.search-input:focus-visible) {
+  outline-style: solid;
 }
 
 .search-input {

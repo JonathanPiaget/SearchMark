@@ -373,16 +373,11 @@ const handleUseDefaultFolder = async () => {
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 140px;
+  outline-offset: -1px;
 }
 
 .setting-select:hover {
   border-color: var(--accent-primary);
-}
-
-.setting-select:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
 }
 
 .reset-button {
@@ -403,12 +398,6 @@ const handleUseDefaultFolder = async () => {
   background-color: var(--bg-tertiary);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-}
-
-.reset-button:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
 }
 
 .folder-selector-wrapper {
