@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.0]
+
+### Added
+
+- The popup and the settings page can be used with a screen reader: the folder picker reads the highlighted folder and announces the folder entered, left or expanded, the search view announces the number of results, and the search field and icon buttons have a name
+
+### Changed
+
+- Keyboard focus is shown with the same visible outline on every control of the popup and the settings page
+- Faint text and accent colours have more contrast, in the light and the dark theme
+- The confirmation and the keyboard shortcuts help keep the focus inside them while they are open
+- The folder field's clear button is easier to hit
+- Settings: the steam on the coffee button stops on its own and plays again on hover
+
+### Fixed
+
+- Search view: after a confirmed delete, the focus stays in the results instead of being lost
+- The popup no longer takes the focus back to the folder field once another control has it
+- Theme switch: the circular reveal starts from the centre of the button, and no longer clips the next switch
+
 ## [1.23.0]
 
 ### Added

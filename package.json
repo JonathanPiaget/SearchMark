@@ -2,7 +2,7 @@
 	"name": "searchmark",
 	"description": "Save pages to the right bookmark folder and actually find them later. Works on your browser's own bookmarks.",
 	"private": true,
-	"version": "1.23.0",
+	"version": "1.24.0",
 	"type": "module",
 	"scripts": {
 		"dev": "wxt",
