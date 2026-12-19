@@ -73,6 +73,17 @@ const STATES: Record<string, (extension: Extension) => Promise<Page>> = {
 	},
 	'settings page': ({ context, extensionId }) =>
 		openSettings(context, extensionId),
+	'settings page with the folder dropdown open': async ({
+		context,
+		serviceWorker,
+		extensionId,
+	}) => {
+		await seedWork(serviceWorker);
+		const settings = await openSettings(context, extensionId);
+		await settings.locator('#folder-search').fill('Work');
+		await expect(settings.locator('.dropdown-container')).toBeVisible();
+		return settings;
+	},
 };
 
 const finiteAnimationsEnd = (page: Page) =>
