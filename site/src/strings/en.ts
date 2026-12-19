@@ -55,17 +55,17 @@ export default {
 			list: {
 				save: {
 					title: 'Save to the right folder',
-					text: "Ctrl+Shift+X opens the popup with the tab's title filled in. Type a few letters of a folder, press Enter to pick it, Enter again to save.",
+					text: "{Ctrl+Shift+X} opens the popup with the tab's title filled in. Type a few letters of a folder, press {Enter} to pick it, {Enter} again to save.",
 					picture: 'The popup with the "Design" folder picked, ready to save',
 				},
 				folders: {
 					title: 'Find a folder despite a typo',
-					text: 'Each folder comes with its path, and a typo or an abbreviation still matches: "desgin" finds "Design". Shift+Space opens a folder to show its subfolders.',
+					text: 'Each folder comes with its path, and a typo or an abbreviation still matches: "desgin" finds "Design". {Shift+Space} opens a folder to show its subfolders.',
 					picture: 'Typing "desgin" lists four folders, each with its path',
 				},
 				'new-folder': {
 					title: 'Create a folder on the way',
-					text: 'Type a name that matches no folder, press Enter to pick it, Enter again to save: the folder is created, with the bookmark inside.',
+					text: 'Type a name that matches no folder, press {Enter} to pick it, {Enter} again to save: the folder is created, with the bookmark inside.',
 					picture:
 						'No folder is named "Gift ideas": a button offers to create it',
 				},
@@ -76,7 +76,7 @@ export default {
 				},
 				'quick-save': {
 					title: 'Save for later in one shortcut',
-					text: 'Ctrl+Shift+B saves the current tab to your "See Later" folder, without opening the popup.',
+					text: '{Ctrl+Shift+B} saves the current tab to your "See Later" folder, without opening the popup.',
 					picture:
 						'The browser confirms the page was saved to "See Later", and the icon shows a check mark',
 				},
