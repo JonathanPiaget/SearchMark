@@ -51,37 +51,46 @@ export default {
 		],
 		features: {
 			title: 'Features',
-			macNote: 'On a Mac, Cmd replaces Ctrl.',
-			list: [
-				{
+			list: {
+				save: {
 					title: 'Save to the right folder',
-					text: "Open the popup with Ctrl+Shift+X: the tab's title is pre-filled, ready to edit. Type a few letters of a folder's name, press Enter to pick it, Enter again to save.",
+					text: "Ctrl+Shift+X opens the popup with the tab's title filled in. Type a few letters of a folder, press Enter to pick it, Enter again to save.",
+					picture: 'The popup with the "Design" folder picked, ready to save',
 				},
-				{
-					title: 'Folder search',
-					text: 'Each folder shows its path, and typos and abbreviations are tolerated: "gudie" or "gd" find "Guide". Arrow keys move through the results, Shift+Space shows a folder\'s child folders.',
+				folders: {
+					title: 'Find a folder despite a typo',
+					text: 'Each folder comes with its path, and a typo or an abbreviation still matches: "desgin" finds "Design". Shift+Space opens a folder to show its subfolders.',
+					picture: 'Typing "desgin" lists four folders, each with its path',
 				},
-				{
-					title: 'New folder while saving',
-					text: 'Type a name that matches no folder and press Enter: the folder is created when you save, and the bookmark goes into it.',
+				'new-folder': {
+					title: 'Create a folder on the way',
+					text: 'Type a name that matches no folder and press Enter: the folder is created, with the bookmark inside.',
+					picture:
+						'No folder is named "Gift ideas": a button offers to create it',
 				},
-				{
-					title: 'Bookmark search',
-					text: 'Search every bookmark and folder by title, or only inside one folder, with or without its subfolders. Inside a folder, one button opens all its bookmarks at once.',
+				search: {
+					title: 'Find a bookmark again',
+					text: "Search all your bookmarks by title or address, or only one folder's. One button opens every bookmark of a folder at once.",
+					picture: 'Typing "git" finds three bookmarks, each with its folder',
 				},
-				{
-					title: 'Quick save',
-					text: 'Ctrl+Shift+B saves the current tab to your "See Later" folder without opening the popup. You can choose another folder in the settings.',
+				'quick-save': {
+					title: 'Save for later in one shortcut',
+					text: 'Ctrl+Shift+B saves the current tab to your "See Later" folder, without opening the popup.',
+					picture:
+						'The browser confirms the page was saved to "See Later", and the icon shows a check mark',
 				},
-				{
-					title: 'Clean URLs',
-					text: 'Tracking parameters such as utm_source or fbclid are removed before saving. One click on Restore brings them back.',
+				'clean-url': {
+					title: 'Keep the address clean',
+					text: 'Tracking parameters such as utm_source or fbclid are removed before saving. One click on Restore keeps them.',
+					picture:
+						'The popup says it removed utm_source and fbclid, with a Restore link',
 				},
-				{
-					title: 'Already saved?',
-					text: 'When the current tab is already bookmarked, the popup shows each folder it is in, with a button to delete it.',
+				'already-saved': {
+					title: 'See what is already saved',
+					text: 'When the tab is already bookmarked, the popup shows which folders it is in, and can remove it from there.',
+					picture: 'The popup says the page is already saved in "Reading"',
 				},
-			],
+			},
 		},
 	},
 	stores: {

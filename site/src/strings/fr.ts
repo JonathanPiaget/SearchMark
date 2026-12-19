@@ -54,37 +54,50 @@ export default {
 		],
 		features: {
 			title: 'Fonctionnalités',
-			macNote: 'Sur Mac, Cmd remplace Ctrl.',
-			list: [
-				{
+			list: {
+				save: {
 					title: 'Ranger dans le bon dossier',
-					text: "Ouvrez la popup avec Ctrl+Maj+X\u00a0: le titre de l'onglet est déjà rempli, prêt à être modifié. Tapez quelques lettres du nom d'un dossier, appuyez sur Entrée pour le choisir, puis encore sur Entrée pour enregistrer.",
+					text: "Ctrl+Maj+X ouvre la popup, le titre de l'onglet déjà rempli. Tapez quelques lettres d'un dossier, appuyez sur Entrée pour le choisir, puis encore sur Entrée pour enregistrer.",
+					picture:
+						'La popup avec le dossier «\u00a0Design\u00a0» choisi, prête à enregistrer',
 				},
-				{
-					title: 'Recherche de dossiers',
-					text: "Chaque dossier est affiché avec son chemin, et les fautes comme les abréviations sont tolérées\u00a0: «\u00a0vacanses\u00a0» ou «\u00a0vcnce\u00a0» trouvent «\u00a0Vacances\u00a0». Les flèches parcourent les résultats, Maj+Espace affiche les sous-dossiers d'un dossier.",
+				folders: {
+					title: 'Trouver un dossier malgré une faute',
+					text: "Chaque dossier s'affiche avec son chemin, et une faute ou une abréviation suffit\u00a0: «\u00a0desgin\u00a0» trouve «\u00a0Design\u00a0». Maj+Espace déplie un dossier pour montrer ses sous-dossiers.",
+					picture:
+						'Taper «\u00a0desgin\u00a0» liste quatre dossiers, chacun avec son chemin',
 				},
-				{
-					title: 'Nouveau dossier en rangeant',
-					text: "Tapez un nom qui ne correspond à aucun dossier et appuyez sur Entrée\u00a0: le dossier est créé à l'enregistrement, et le favori y est rangé.",
+				'new-folder': {
+					title: 'Créer un dossier au passage',
+					text: 'Tapez un nom qui ne correspond à aucun dossier et appuyez sur Entrée\u00a0: le dossier est créé, et le favori rangé dedans.',
+					picture:
+						"Aucun dossier ne s'appelle «\u00a0Idées cadeaux\u00a0»\u00a0: un bouton propose de le créer",
 				},
-				{
-					title: 'Recherche de favoris',
-					text: "Cherchez par titre parmi tous vos favoris et dossiers, ou seulement dans un dossier, avec ou sans ses sous-dossiers. Dans un dossier, un bouton ouvre tous ses favoris d'un coup.",
+				search: {
+					title: 'Retrouver un favori',
+					text: "Cherchez par titre ou par adresse dans tous vos favoris, ou dans un seul dossier. Un bouton ouvre d'un coup tous les favoris d'un dossier.",
+					picture:
+						'Taper «\u00a0git\u00a0» trouve trois favoris, chacun avec son dossier',
 				},
-				{
-					title: 'Enregistrement rapide',
-					text: "Ctrl+Maj+B enregistre l'onglet courant dans votre dossier «\u00a0Voir plus tard\u00a0» sans ouvrir la popup. Vous pouvez choisir un autre dossier dans les paramètres.",
+				'quick-save': {
+					title: 'Mettre de côté en un raccourci',
+					text: "Ctrl+Maj+B range l'onglet courant dans votre dossier «\u00a0Voir plus tard\u00a0», sans ouvrir la popup.",
+					picture:
+						"Le navigateur confirme l'enregistrement dans «\u00a0Voir plus tard\u00a0», et l'icône porte une coche",
 				},
-				{
-					title: 'URL nettoyées',
-					text: "Les paramètres de suivi comme utm_source ou fbclid sont retirés avant l'enregistrement. Un clic sur Rétablir les remet.",
+				'clean-url': {
+					title: "Garder l'adresse propre",
+					text: "Les paramètres de suivi comme utm_source ou fbclid sont retirés avant l'enregistrement. Un clic sur Rétablir les conserve.",
+					picture:
+						'La popup indique avoir retiré utm_source et fbclid, avec un lien Rétablir',
 				},
-				{
-					title: 'Déjà enregistré\u00a0?',
-					text: "Quand l'onglet courant est déjà dans vos favoris, la popup affiche chaque dossier où il se trouve, avec un bouton pour le supprimer.",
+				'already-saved': {
+					title: 'Voir ce qui est déjà rangé',
+					text: "Si l'onglet est déjà dans vos favoris, la popup montre dans quels dossiers, et permet de l'en retirer.",
+					picture:
+						'La popup indique que la page est déjà enregistrée dans «\u00a0Lecture\u00a0»',
 				},
-			],
+			},
 		},
 	},
 	stores: {

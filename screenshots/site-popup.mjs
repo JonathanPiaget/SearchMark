@@ -12,7 +12,7 @@ const NEW_FOLDER = { en: 'Gift ideas', fr: 'Idées cadeaux' };
 const TRACKED_URL =
 	'https://example.com/article?utm_source=newsletter&fbclid=abc123';
 const BOOKMARKED_URL = 'https://news.ycombinator.com/';
-const CROP_MARGIN = 16;
+const CROP_MARGIN = 12;
 
 const folderSearch = (popup) => popup.locator('#folder-search');
 
@@ -32,7 +32,7 @@ async function visit(page, url) {
 async function shrinkWindowToPopupWidth(page) {
 	await page.addStyleTag({
 		content:
-			'.fake-browser { width: 452px } .fake-browser .viewport { height: 9rem }',
+			'.fake-browser { width: 450px } .fake-browser .viewport { height: 15rem }',
 	});
 }
 
@@ -44,17 +44,38 @@ const popupHeightSettled = (page) =>
 		return frame.hidden || frame.style.height === `${height}px`;
 	});
 
+const NO_FOCUS_STYLE = `
+	.form-input:focus, .search-box:focus-within {
+		border-color: var(--border-primary) !important;
+		box-shadow: none !important;
+		transition: none !important;
+	}
+	:focus-visible { outline: none !important; }
+	* { caret-color: transparent !important; }
+`;
+
+/** A picture shows a result, not where the keyboard is: the fields keep the focus their dropdown needs, without its ring or caret. */
+async function hideFocus(page, popup) {
+	await page.addStyleTag({ content: NO_FOCUS_STYLE });
+	await popup.locator('head').evaluate((head, css) => {
+		const style = head.ownerDocument.createElement('style');
+		style.textContent = css;
+		head.append(style);
+	}, NO_FOCUS_STYLE);
+}
+
 const wholePopup = (page) => page.locator('#demo-popup').screenshot();
 
 /** The popup under its tabs, down to `until` when the rest shows nothing of the feature. */
 const underTabs = (until) => async (page, popup) => {
+	await page.locator('#demo-popup').scrollIntoViewIfNeeded();
 	const frame = await page.locator('#demo-popup').boundingBox();
 	const tabs = await popup.locator('.view-tabs').boundingBox();
 	const last = until && (await popup.locator(until).boundingBox());
 	const top = tabs.y + tabs.height;
 	const bottom = Math.min(
 		last ? last.y + last.height + CROP_MARGIN : Infinity,
-		frame.y + frame.height - 1,
+		frame.y + frame.height - 2,
 	);
 	return page.screenshot({
 		clip: {
@@ -80,12 +101,13 @@ const SCENES = [
 		setup: async (_page, popup) => {
 			await searchFolders(popup, 'design');
 			await folderSearch(popup).press('Enter');
+			await popup.locator('.dropdown-container').waitFor({ state: 'hidden' });
 		},
 		capture: underTabs('.save-button'),
 	},
 	{
 		name: 'folders',
-		setup: (_page, popup) => searchFolders(popup, 'desing'),
+		setup: (_page, popup) => searchFolders(popup, 'desgin'),
 		capture: underTabs(),
 	},
 	{
@@ -152,6 +174,7 @@ for (const language of ['en', 'fr']) {
 		for (const { name, setup, capture } of SCENES) {
 			const { page, popup } = await openDemo(browser, language, theme);
 			await setup(page, popup, language);
+			if (name) await hideFocus(page, popup);
 			await popupHeightSettled(page);
 			const file = [name, language, theme].filter(Boolean).join('-');
 			pictures[`${file}.png`] = await capture(page, popup);
