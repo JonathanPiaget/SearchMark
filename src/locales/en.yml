@@ -87,6 +87,7 @@ pathLabel: "Path:"
 emptyFolderMessage: This folder is empty
 includeSubfolders: Include subfolders
 searchInScope: Search in this folder...
+searchInFolder: Search in {folder}
 searchAll: Search bookmarks and folders...
 typeToSearch: Type to search bookmarks and folders
 noResultsFor: No results for "{query}"

@@ -73,7 +73,10 @@ test('a scope lists its subfolder items and narrows the search within it', async
 
 	await searchInput(popup).fill('');
 	await searchInput(popup).press('ArrowDown');
-	const subRow = popup.locator('.search-view .folder-item', { hasText: 'Sub' });
+	const subRow = popup.getByRole('button', {
+		name: 'Sub, Folder, Bookmarks Bar > Work',
+		exact: true,
+	});
 	await expect(subRow).toBeFocused();
 	await subRow.press('Enter');
 	await expect(popup.locator('.search-view .scope-chip')).toHaveText('Sub');
