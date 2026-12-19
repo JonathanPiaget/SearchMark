@@ -49,6 +49,40 @@ export default {
 				text: 'You can use SearchMark with no account and without sending any data out of your browser. It asks only for the permissions it needs to work, and its code is open source, so anyone can check.',
 			},
 		],
+		features: {
+			title: 'Features',
+			macNote: 'On a Mac, Cmd replaces Ctrl.',
+			list: [
+				{
+					title: 'Save to the right folder',
+					text: "Open the popup with Ctrl+Shift+X: the tab's title is pre-filled, ready to edit. Type a few letters of a folder's name, press Enter to pick it, Enter again to save.",
+				},
+				{
+					title: 'Folder search',
+					text: 'Each folder shows its path, and typos and abbreviations are tolerated: "gudie" or "gd" find "Guide". Arrow keys move through the results, Shift+Space shows a folder\'s child folders.',
+				},
+				{
+					title: 'New folder while saving',
+					text: 'Type a name that matches no folder and press Enter: the folder is created when you save, and the bookmark goes into it.',
+				},
+				{
+					title: 'Bookmark search',
+					text: 'Search every bookmark and folder by title, or only inside one folder, with or without its subfolders. Inside a folder, one button opens all its bookmarks at once.',
+				},
+				{
+					title: 'Quick save',
+					text: 'Ctrl+Shift+B saves the current tab to your "See Later" folder without opening the popup. You can choose another folder in the settings.',
+				},
+				{
+					title: 'Clean URLs',
+					text: 'Tracking parameters such as utm_source or fbclid are removed before saving. One click on Restore brings them back.',
+				},
+				{
+					title: 'Already saved?',
+					text: 'When the current tab is already bookmarked, the popup shows each folder it is in, with a button to delete it.',
+				},
+			],
+		},
 	},
 	stores: {
 		chrome: 'Available in the Chrome Web Store',
