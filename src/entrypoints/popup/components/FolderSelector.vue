@@ -1,7 +1,7 @@
 <template>
   <div class="folder-selector">
     <div class="form-group">
-      <label for="folder-search">{{ i18n.t('folder') }}</label>
+      <label v-if="showLabel" for="folder-search">{{ i18n.t('folder') }}</label>
       <div class="search-container input-with-clear">
         <span v-if="scope" ref="scopeChip" class="scope-chip">
           <IconFolder class="key-icon" />
@@ -18,6 +18,11 @@
           :style="scope ? { paddingLeft: `${scopeChipWidth + 14}px` } : undefined"
           :placeholder="isInitializing ? i18n.t('loadingFolders') : i18n.t('searchFolders')"
           :disabled="isInitializing"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="folder-listbox"
+          :aria-expanded="isListOpen"
+          :aria-activedescendant="activeOptionId"
           @input="onInput"
           @keydown="handleKeydown"
           @focus="onFocus"
@@ -28,13 +33,15 @@
           v-if="(selected || pending) && inputText"
           type="button"
           class="clear-button"
-          @mousedown.prevent="picker.clear"
+          @mousedown.prevent
+          @click="clearSelection"
           :title="i18n.t('clearSelection')"
+          :aria-label="i18n.t('clearSelection')"
         >
           <IconX />
         </button>
         <div
-          v-if="isOpen && (inputText.trim() || scope)"
+          v-if="isListOpen"
           ref="dropdownRef"
           class="dropdown-container"
           :style="dropdownMaxHeight ? { maxHeight: `${dropdownMaxHeight}px` } : undefined"
@@ -57,73 +64,90 @@
               </template>
             </div>
           </div>
-          <template v-for="(row, index) in rows" :key="row.folder.id">
-            <div
-              v-if="row.kind === 'toolbar'"
-              :ref="(el) => { if (el) dropdownItemRefs[index] = el as HTMLElement }"
-              :class="['dropdown-item', 'toolbar-item', { highlighted: index === highlighted.row }]"
-              @mousedown="picker.select(row)"
-              @mouseenter="picker.highlight(index)"
-            >
-              <div class="folder-info">
-                <div class="folder-row">
-                  <span class="folder-icon"><IconLibrary /></span>
-                  <div class="folder-text">
-                    <span class="folder-name">{{ row.folder.title }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div
-              v-else
-              :ref="(el) => { if (el) dropdownItemRefs[index] = el as HTMLElement }"
-              :class="['dropdown-item', { highlighted: index === highlighted.row && highlighted.child < 0 }]"
-              @mousedown="picker.select(row)"
-              @mouseenter="picker.highlight(index)"
-            >
-              <div class="folder-info">
-                <div class="folder-row">
-                  <span class="folder-icon"><IconFolder /></span>
-                  <div class="folder-text">
-                    <span class="folder-name">
-                      <HighlightedText :text="row.folder.title" :indexes="row.indexes" />
-                    </span>
-                    <span v-if="parentPath(row.folder)" class="folder-breadcrumb">
-                      {{ parentPath(row.folder) }}
-                    </span>
-                  </div>
-                  <div v-if="row.folder.children && row.folder.children.length > 0" class="folder-actions">
-                    <span
-                      class="children-count"
-                      :title="i18n.t('childCount', row.folder.children.length)"
-                    >
-                      <IconFolders class="children-count-icon" />{{ row.folder.children.length }}
-                    </span>
-                    <span class="expand-hint">
-                      →
-                    </span>
-                  </div>
-                </div>
-                <div
-                  v-if="expandedId === row.folder.id && row.folder.children && row.folder.children.length > 0"
-                  class="children-list"
-                  @mousedown.stop
-                >
-                  <span
-                    v-for="(child, childIndex) in row.folder.children"
-                    :key="child.id"
-                    :class="['child-folder', { highlighted: index === highlighted.row && childIndex === highlighted.child }]"
-                    @click.stop="picker.selectFolder(child)"
-                    @mousedown.stop
-                    @mouseenter="picker.highlight(index, childIndex)"
+          <div id="folder-listbox" role="listbox" :aria-label="i18n.t('folder')">
+            <template v-for="(row, index) in rows" :key="row.folder.id">
+              <div
+                v-if="row.kind === 'toolbar'"
+                :ref="(el) => { if (el) dropdownItemRefs[index] = el as HTMLElement }"
+                :class="['dropdown-item', 'toolbar-item', { highlighted: index === highlighted.row }]"
+                @mousedown="picker.select(row)"
+                @mouseenter="picker.highlight(index)"
+              >
+                <div class="folder-info">
+                  <div
+                    :id="optionId(row.kind, row.folder)"
+                    class="folder-row"
+                    role="option"
+                    :aria-selected="index === highlighted.row"
                   >
-                    <span class="child-icon"><IconFolder /></span>
-                    <span class="child-name">{{ child.title }}</span>
-                  </span>
+                    <span class="folder-icon"><IconLibrary /></span>
+                    <div class="folder-text">
+                      <span class="folder-name">{{ row.folder.title }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </template>
+              <div
+                v-else
+                :ref="(el) => { if (el) dropdownItemRefs[index] = el as HTMLElement }"
+                :class="['dropdown-item', { highlighted: index === highlighted.row && highlighted.child < 0 }]"
+                @mousedown="picker.select(row)"
+                @mouseenter="picker.highlight(index)"
+              >
+                <div class="folder-info">
+                  <div
+                    :id="optionId(row.kind, row.folder)"
+                    class="folder-row"
+                    role="option"
+                    :aria-selected="index === highlighted.row && highlighted.child < 0"
+                    :aria-label="optionName(row.folder)"
+                  >
+                    <span class="folder-icon"><IconFolder /></span>
+                    <div class="folder-text">
+                      <span class="folder-name">
+                        <HighlightedText :text="row.folder.title" :indexes="row.indexes" />
+                      </span>
+                      <span v-if="parentPath(row.folder)" class="folder-breadcrumb">
+                        {{ parentPath(row.folder) }}
+                      </span>
+                    </div>
+                    <div v-if="row.folder.children && row.folder.children.length > 0" class="folder-actions">
+                      <span
+                        class="children-count"
+                        :title="i18n.t('childCount', row.folder.children.length)"
+                      >
+                        <IconFolders class="children-count-icon" />{{ row.folder.children.length }}
+                      </span>
+                      <span class="expand-hint">
+                        →
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    v-if="expandedId === row.folder.id && row.folder.children && row.folder.children.length > 0"
+                    class="children-list"
+                    @mousedown.stop
+                  >
+                    <span
+                      v-for="(child, childIndex) in row.folder.children"
+                      :key="child.id"
+                      :id="optionId('child', child)"
+                      role="option"
+                      :aria-selected="index === highlighted.row && childIndex === highlighted.child"
+                      :aria-label="optionName(child)"
+                      :class="['child-folder', { highlighted: index === highlighted.row && childIndex === highlighted.child }]"
+                      @click.stop="picker.selectFolder(child)"
+                      @mousedown.stop
+                      @mouseenter="picker.highlight(index, childIndex)"
+                    >
+                      <span class="child-icon"><IconFolder /></span>
+                      <span class="child-name">{{ child.title }}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
           <div v-if="matchCount.total === 0" class="no-results" @mousedown.prevent>
             <template v-if="canCreate">
               <div class="no-results-text">{{ i18n.t('noFolderNamed', { title: inputText.trim() }) }}</div>
@@ -173,6 +197,7 @@
           </div>
         </div>
       </div>
+      <div class="picker-status" role="status">{{ statusText }}</div>
       <p v-if="pending" class="pending-path">
         {{ i18n.t('pendingFolderIn') }} <b>{{ folderLabel(pending.parentId) }}</b>
       </p>
@@ -185,6 +210,7 @@ import { computed, nextTick, onMounted, ref, toRef, watch } from 'vue';
 import { useDropdownFit } from '@/composables/useDropdownFit';
 import {
 	type PendingFolder,
+	type PickerRow,
 	useFolderPicker,
 } from '@/composables/useFolderPicker';
 import type { BookmarkFolder } from '@/composables/useFolderTree';
@@ -206,6 +232,7 @@ interface Props {
 	autoSelectDefault?: boolean;
 	showToolbarOption?: boolean;
 	allowCreate?: boolean;
+	showLabel?: boolean;
 }
 
 interface Emits {
@@ -220,6 +247,7 @@ const props = withDefaults(defineProps<Props>(), {
 	autoSelectDefault: true,
 	showToolbarOption: false,
 	allowCreate: false,
+	showLabel: true,
 });
 const emit = defineEmits<Emits>();
 
@@ -263,6 +291,63 @@ const showPendingBadge = computed(
 );
 const folderLabel = (id: string) => folderMap.value.get(id)?.path ?? '';
 
+const isListOpen = computed(
+	() => isOpen.value && Boolean(inputText.value.trim() || scope.value),
+);
+
+const optionId = (kind: PickerRow['kind'] | 'child', folder: BookmarkFolder) =>
+	`folder-option-${kind}-${folder.id}`;
+
+const activeOptionId = computed(() => {
+	if (!isListOpen.value) return undefined;
+	const { row, child } = highlighted.value;
+	const current = rows.value[row];
+	if (!current) return undefined;
+	const childFolder =
+		expandedId.value === current.folder.id
+			? current.folder.children?.[child]
+			: undefined;
+	return childFolder
+		? optionId('child', childFolder)
+		: optionId(current.kind, current.folder);
+});
+
+const optionName = (folder: BookmarkFolder) =>
+	[
+		folder.title,
+		parentPath(folder),
+		folder.children?.length ? i18n.t('childCount', folder.children.length) : '',
+	]
+		.filter(Boolean)
+		.join(', ');
+
+const pendingStatus = (parentId: string) =>
+	i18n.t('pendingFolderCreatedIn', { folder: folderLabel(parentId) });
+
+const currentStatus = computed(() => {
+	if (!isListOpen.value) {
+		return pending.value ? pendingStatus(pending.value.parentId) : '';
+	}
+	const { total } = matchCount.value;
+	if (total > 0) return `${total} ${i18n.t('matches', total)}`;
+	const title = inputText.value.trim();
+	if (canCreate.value) {
+		return `${i18n.t('noFolderNamed', { title })}. ${pendingStatus(picker.pendingParentId())}`;
+	}
+	if (scope.value && !title) return i18n.t('emptyFolderMessage');
+	return i18n.t('noFoldersFound');
+});
+
+const STATUS_DELAY_MS = 400;
+const statusText = ref('');
+let statusTimer: ReturnType<typeof setTimeout> | undefined;
+watch(currentStatus, (text) => {
+	clearTimeout(statusTimer);
+	statusTimer = setTimeout(() => {
+		statusText.value = text;
+	}, STATUS_DELAY_MS);
+});
+
 const scopeChip = ref<HTMLElement>();
 const scopeChipWidth = ref(0);
 watch(scope, async () => {
@@ -279,6 +364,11 @@ const { maxHeight: dropdownMaxHeight } = useDropdownFit(
 const onInput = () => {
 	dropdownItemRefs.value = [];
 	picker.onInput();
+};
+
+const clearSelection = () => {
+	picker.clear();
+	folderInput.value?.focus();
 };
 
 const onFocus = () => {
@@ -421,6 +511,16 @@ onMounted(async () => {
 .scope-sep {
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+.picker-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pending-path {
@@ -614,10 +714,6 @@ onMounted(async () => {
 .dropdown-item.toolbar-item {
   background-color: var(--bg-tertiary);
   border-bottom: 2px solid var(--border-primary);
-}
-
-.dropdown-item:last-child {
-  border-bottom: none;
 }
 
 .dropdown-item:hover,

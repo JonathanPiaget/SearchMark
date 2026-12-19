@@ -57,7 +57,7 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <label class="setting-label">{{ i18n.t('seeLaterFolder') }}</label>
+            <label for="folder-search" class="setting-label">{{ i18n.t('seeLaterFolder') }}</label>
             <p class="setting-description">{{ i18n.t('seeLaterFolderDescription') }}</p>
           </div>
           <div class="folder-selector-wrapper">
@@ -70,6 +70,7 @@
               v-model="selectedFolderId"
               :autofocus="false"
               :auto-select-default="false"
+              :show-label="false"
               @change="handleSeeLaterFolderChange"
             />
           </div>
@@ -426,10 +427,6 @@ const handleUseDefaultFolder = async () => {
 
 .folder-selector-wrapper :deep(.form-group) {
   margin-bottom: 0;
-}
-
-.folder-selector-wrapper :deep(.form-group label) {
-  display: none;
 }
 
 .support-item {

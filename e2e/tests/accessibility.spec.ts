@@ -41,6 +41,18 @@ const STATES: Record<string, (extension: Extension) => Promise<Page>> = {
 		await expect(popup.locator('.dropdown-container')).toBeVisible();
 		return popup;
 	},
+	'folder row expanded': async ({ context, serviceWorker, extensionId }) => {
+		const ids = await seedWork(serviceWorker);
+		await serviceWorker.evaluate(
+			(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
+			ids.Work,
+		);
+		const popup = await openPopup(context, extensionId);
+		await popup.locator('#folder-search').fill('Work');
+		await popup.locator('#folder-search').press('Shift+Space');
+		await expect(popup.locator('.child-folder')).toBeVisible();
+		return popup;
+	},
 	'search view with results': openSearchWithResults,
 	'confirm dialog open': async (extension) => {
 		const popup = await openSearchWithResults(extension);
@@ -85,11 +97,14 @@ const BOOKMARK_PATH_CONTRAST = {
 	'color-contrast': { removedBy: 'step 6' },
 };
 
+const FOLDER_DROPDOWN_FAILURES = {
+	'color-contrast': { removedBy: 'step 6' },
+	'target-size': { removedBy: 'step 9' },
+};
+
 const KNOWN_FAILURES: Record<string, Record<string, KnownFailure>> = {
-	'folder dropdown open': {
-		'color-contrast': { removedBy: 'step 6' },
-		'target-size': { removedBy: 'step 9' },
-	},
+	'folder dropdown open': FOLDER_DROPDOWN_FAILURES,
+	'folder row expanded': FOLDER_DROPDOWN_FAILURES,
 	'search view with results': BOOKMARK_PATH_CONTRAST,
 	'confirm dialog open': BOOKMARK_PATH_CONTRAST,
 	'settings page': {
