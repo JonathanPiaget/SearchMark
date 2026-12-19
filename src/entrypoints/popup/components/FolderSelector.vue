@@ -327,6 +327,7 @@ const pendingStatus = (parentId: string) =>
 	i18n.t('pendingFolderCreatedIn', { folder: folderLabel(parentId) });
 
 const scopeOrExpandStatus = ref('');
+// inputText is watched without being read: typing ends the announcement.
 watch(
 	[scope, expandedId, inputText],
 	([newScope, newExpandedId], [oldScope, oldExpandedId]) => {

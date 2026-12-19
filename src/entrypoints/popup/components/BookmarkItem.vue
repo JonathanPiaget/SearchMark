@@ -10,7 +10,7 @@
       class="bookmark-info"
       :role="isFolder(item) ? 'button' : 'link'"
       tabindex="0"
-      :aria-label="name"
+      :aria-label="accessibleName"
       :aria-describedby="isFolder(item) ? undefined : urlId"
       @keydown="handleActivationKey"
     >
@@ -103,7 +103,7 @@ const path = computed(() =>
 
 const urlId = useId();
 
-const name = computed(() =>
+const accessibleName = computed(() =>
 	[props.item.title, isFolder(props.item) ? i18n.t('folder') : '', path.value]
 		.filter(Boolean)
 		.join(', '),
