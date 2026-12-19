@@ -43,7 +43,7 @@ export default {
 			},
 			{
 				title: 'Without leaving the keyboard',
-				text: 'Open SearchMark, save a page, find a bookmark: all of it goes very fast with keyboard shortcuts, without touching the mouse.',
+				text: 'Open SearchMark, save a page, find a bookmark: all of it goes very fast with keyboard shortcuts, without touching the mouse. SearchMark also works entirely without a mouse, and with a screen reader.',
 			},
 			{
 				title: 'And without giving up your privacy',

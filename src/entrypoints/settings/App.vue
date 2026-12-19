@@ -57,7 +57,7 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <label class="setting-label">{{ i18n.t('seeLaterFolder') }}</label>
+            <label for="folder-search" class="setting-label">{{ i18n.t('seeLaterFolder') }}</label>
             <p class="setting-description">{{ i18n.t('seeLaterFolderDescription') }}</p>
           </div>
           <div class="folder-selector-wrapper">
@@ -70,6 +70,7 @@
               v-model="selectedFolderId"
               :autofocus="false"
               :auto-select-default="false"
+              :show-label="false"
               @change="handleSeeLaterFolderChange"
             />
           </div>
@@ -143,9 +144,9 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path class="steam" d="M6 2v2" />
-                <path class="steam" d="M10 2v2" />
-                <path class="steam" d="M14 2v2" />
+                <path class="steam" d="M6 4.5c-1.3-1 1.3-2 0-3.5" />
+                <path class="steam" d="M10 4.5c-1.3-1 1.3-2 0-3.5" />
+                <path class="steam" d="M14 4.5c-1.3-1 1.3-2 0-3.5" />
                 <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
               </svg>
               {{ i18n.t('buyMeACoffee') }}
@@ -372,16 +373,11 @@ const handleUseDefaultFolder = async () => {
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 140px;
+  outline-offset: -1px;
 }
 
 .setting-select:hover {
   border-color: var(--accent-primary);
-}
-
-.setting-select:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
 }
 
 .reset-button {
@@ -404,12 +400,6 @@ const handleUseDefaultFolder = async () => {
   color: var(--accent-primary);
 }
 
-.reset-button:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
-}
-
 .folder-selector-wrapper {
   display: flex;
   align-items: flex-start;
@@ -426,10 +416,6 @@ const handleUseDefaultFolder = async () => {
 
 .folder-selector-wrapper :deep(.form-group) {
   margin-bottom: 0;
-}
-
-.folder-selector-wrapper :deep(.form-group label) {
-  display: none;
 }
 
 .support-item {
@@ -481,29 +467,43 @@ const handleUseDefaultFolder = async () => {
   box-shadow: 0 4px 12px rgba(251, 176, 52, 0.4);
 }
 
-/* Animate only the three steam strokes of the coffee icon */
+.coffee-icon {
+  overflow: visible;
+}
+
 .coffee-icon .steam {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: steam 2.4s ease-in-out infinite;
+  animation: steam 1.6s ease-in-out 2;
 }
 
 .coffee-icon .steam:nth-child(2) {
-  animation-delay: 0.5s;
+  animation-delay: 0.3s;
 }
 
 .coffee-icon .steam:nth-child(3) {
-  animation-delay: 1s;
+  animation-delay: 0.6s;
+}
+
+.coffee-button:hover .steam,
+.coffee-button:focus-visible .steam {
+  animation-iteration-count: infinite;
 }
 
 @keyframes steam {
   0%, 100% {
-    transform: translateY(0) scaleY(1);
+    transform: translate(0, 0);
     opacity: 0.85;
   }
-  50% {
-    transform: translateY(-2px) scaleY(1.35);
-    opacity: 0.3;
+  28% {
+    transform: translate(0.7px, -1.75px);
+    opacity: 0.5;
+  }
+  55% {
+    transform: translate(-0.7px, -3.5px);
+    opacity: 0;
+  }
+  56% {
+    transform: translate(0, 1.5px);
+    opacity: 0;
   }
 }
 
@@ -520,8 +520,9 @@ const handleUseDefaultFolder = async () => {
 }
 
 .rate-button:hover {
-  background: var(--accent-primary);
-  color: white;
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-text);
 }
 
 .star-gold {

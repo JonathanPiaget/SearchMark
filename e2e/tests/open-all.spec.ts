@@ -1,6 +1,6 @@
 import type { Page, Worker } from '@playwright/test';
 import { expect, test } from '../fixtures';
-import { openPopup, seedBookmarks } from '../helpers';
+import { addChildFolder, openPopup, seedBookmarks } from '../helpers';
 
 const HUMAN_DOUBLE_CLICK_PAUSE_MS = 200;
 const TABS_SETTLE_MS = 500;
@@ -36,10 +36,7 @@ test('open all opens every bookmark of the scope in list order, folders left out
 	extensionId,
 }) => {
 	const ids = await seedWork(serviceWorker, 3);
-	await serviceWorker.evaluate(
-		(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
-		ids.Work,
-	);
+	await addChildFolder(serviceWorker, ids.Work, 'Sub');
 
 	const popup = await openPopup(context, extensionId);
 	await scopeToWork(popup);

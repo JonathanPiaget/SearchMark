@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import type { BrowserContext, Page, Worker } from '@playwright/test';
 
 export interface SeedFolder {
@@ -14,6 +15,15 @@ export function getToolbarId(serviceWorker: Worker): Promise<string> {
 	return serviceWorker.evaluate(async () => {
 		const [tree] = await chrome.bookmarks.getTree();
 		return tree?.children?.[0]?.id ?? '1';
+	});
+}
+
+export function getToolbarTitle(serviceWorker: Worker): Promise<string> {
+	return serviceWorker.evaluate(async () => {
+		const [tree] = await chrome.bookmarks.getTree();
+		const title = tree?.children?.[0]?.title;
+		if (!title) throw new Error('The bookmarks toolbar has no title');
+		return title;
 	});
 }
 
@@ -37,6 +47,18 @@ export function seedBookmarks(
 		}
 		return ids;
 	}, folders);
+}
+
+export async function addChildFolder(
+	serviceWorker: Worker,
+	parentId: string | undefined,
+	title: string,
+): Promise<void> {
+	if (!parentId) throw new Error(`No seeded parent for the folder "${title}"`);
+	await serviceWorker.evaluate(
+		({ parentId, title }) => chrome.bookmarks.create({ parentId, title }),
+		{ parentId, title },
+	);
 }
 
 export function listBookmarks(
@@ -145,4 +167,16 @@ export async function openTab(
 	);
 	await page.goto(url);
 	return page;
+}
+
+const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+export async function wcagAaViolations(page: Page): Promise<string[]> {
+	const { violations } = await new AxeBuilder({ page })
+		.withTags(WCAG_AA_TAGS)
+		.analyze();
+	return violations.map(
+		(violation) =>
+			`${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+	);
 }

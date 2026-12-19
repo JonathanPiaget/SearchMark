@@ -1,5 +1,6 @@
 import { expect, test } from '../fixtures';
 import {
+	addChildFolder,
 	getToolbarId,
 	listBookmarks,
 	openPopup,
@@ -20,10 +21,7 @@ test('deleting a folder from the search view removes it with its contents', asyn
 			],
 		},
 	]);
-	await serviceWorker.evaluate(
-		(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
-		ids.Work,
-	);
+	await addChildFolder(serviceWorker, ids.Work, 'Sub');
 
 	const popup = await openPopup(context, extensionId);
 	await popup.locator('.view-tabs .tab-button').nth(1).click();

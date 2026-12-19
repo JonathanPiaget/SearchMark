@@ -25,11 +25,24 @@
 	color: var(--text-primary);
 }
 
-.form-input:focus,
-.form-textarea:focus {
-	outline: none;
-	border-color: var(--accent-primary);
-	box-shadow: 0 0 0 3px var(--shadow-primary);
+::placeholder {
+	color: var(--text-secondary);
+	opacity: 1;
+}
+
+/* The ring's size and colour are set at rest: only its style changes on focus, so `transition: all` has nothing to animate. */
+* {
+	outline: 2px none var(--accent);
+	outline-offset: 2px;
+}
+
+:focus-visible {
+	outline-style: solid;
+}
+
+.form-input,
+.form-textarea {
+	outline-offset: -1px;
 }
 
 /* Clear button for inputs */
@@ -43,13 +56,14 @@
 
 .clear-button {
 	position: absolute;
-	right: 8px;
+	right: 6px;
 	top: 50%;
 	transform: translateY(-50%);
-	width: 20px;
-	height: 20px;
-	border: none;
-	background: var(--bg-tertiary);
+	width: 24px;
+	height: 24px;
+	/* A 24px target around the 20px circle (WCAG 2.5.8). */
+	border: 2px solid transparent;
+	background: var(--bg-tertiary) padding-box;
 	color: var(--text-secondary);
 	border-radius: 50%;
 	cursor: pointer;
@@ -67,7 +81,7 @@
 }
 
 .clear-button:hover {
-	background: var(--text-secondary);
+	background-color: var(--text-secondary);
 	color: var(--bg-primary);
 }
 
@@ -94,4 +108,14 @@
 
 .checkbox-label:hover .checkbox-text {
 	color: var(--text-primary);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	margin: -1px;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }

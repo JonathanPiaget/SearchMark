@@ -149,6 +149,7 @@ const saveBookmark = async () => {
     <div class="view-tabs">
       <button
         :class="['tab-button', { active: activeView === 'save' }]"
+        :aria-pressed="activeView === 'save'"
         @click="switchView('save')"
       >
         <span class="tab-icon"><IconBookmarkPlus /></span>
@@ -156,6 +157,7 @@ const saveBookmark = async () => {
       </button>
       <button
         :class="['tab-button', { active: activeView === 'search' }]"
+        :aria-pressed="activeView === 'search'"
         @click="switchView('search')"
       >
         <span class="tab-icon"><IconSearch /></span>

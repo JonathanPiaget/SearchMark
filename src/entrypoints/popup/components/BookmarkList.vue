@@ -11,7 +11,7 @@
       <slot name="empty-action" />
     </div>
 
-    <div v-else class="bookmark-items">
+    <div v-else class="bookmark-items" role="list">
       <BookmarkItem
         v-for="{ item, indexes, urlIndexes } in results"
         :key="item.id"

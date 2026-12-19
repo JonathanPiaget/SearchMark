@@ -66,3 +66,5 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - 375 and 1280 px, light and dark, `/` and `/fr/`, Chromium and Firefox.
 - Keyboard only: every control reachable, the focus ring visible.
 - No horizontal scroll at 375 px.
+- `pnpm run test:e2e` runs axe (WCAG 2.2 AA) on every page, both themes, both widths: add a new page to `e2e/tests/site-accessibility.spec.ts`.
+- axe sees neither hover states nor the text inside pictures: check those by eye.
