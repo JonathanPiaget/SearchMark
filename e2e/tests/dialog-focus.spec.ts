@@ -49,6 +49,56 @@ test('the confirm dialog takes focus, keeps it and gives it back', async ({
 	await expect(popup.locator('.search-view .folder-item')).toHaveCount(1);
 });
 
+const deleteFromKeyboard = async (popup: Page, title: string) => {
+	await popup
+		.locator('.search-view .bookmark-item', { hasText: title })
+		.locator('.delete-button')
+		.focus();
+	await popup.keyboard.press('Space');
+	await expect(popup.getByRole('dialog')).toBeVisible();
+	await popup.keyboard.press('Enter');
+	await expect(
+		popup.locator('.search-view .bookmark-item', { hasText: title }),
+	).toHaveCount(0);
+};
+
+test('focus stays in the results after a confirmed delete', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await seedBookmarks(serviceWorker, [
+		{
+			folder: 'Work',
+			items: ['Doc A', 'Doc B', 'Doc C'].map((title) => ({
+				title,
+				url: `https://example.com/${title.at(-1)}`,
+			})),
+		},
+	]);
+	const popup = await openPopup(context, extensionId);
+	await popup.locator('.view-tabs .tab-button').nth(1).click();
+	const searchInput = popup.locator('.search-view .search-input');
+	await searchInput.fill('Doc');
+	const row = (title: string) =>
+		popup
+			.locator('.search-view .bookmark-item', { hasText: title })
+			.locator('.bookmark-info');
+
+	await expect(
+		popup.locator('.search-view .bookmark-info .bookmark-title'),
+	).toHaveText(['Doc C', 'Doc B', 'Doc A']);
+
+	await deleteFromKeyboard(popup, 'Doc B');
+	await expect(row('Doc A')).toBeFocused();
+
+	await deleteFromKeyboard(popup, 'Doc A');
+	await expect(row('Doc C')).toBeFocused();
+
+	await deleteFromKeyboard(popup, 'Doc C');
+	await expect(searchInput).toBeFocused();
+});
+
 test('the shortcuts help takes focus, keeps it and gives it back', async ({
 	context,
 	extensionId,

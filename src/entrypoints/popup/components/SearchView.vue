@@ -108,7 +108,7 @@
 
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
 	isFolder,
 	type SearchItem,
@@ -168,11 +168,13 @@ const focus = () => {
 	searchInputRef.value?.focus();
 };
 
-const focusFirstBookmark = () => {
-	const firstBookmark =
-		bookmarkListRef.value?.$el?.querySelector('.bookmark-info');
-	firstBookmark?.focus();
+const focusBookmarkAt = (index: number) => {
+	const rows: NodeListOf<HTMLElement> | undefined =
+		bookmarkListRef.value?.$el?.querySelectorAll('.bookmark-info');
+	rows?.[index]?.focus();
 };
+
+const focusFirstBookmark = () => focusBookmarkAt(0);
 
 const clearQuery = () => {
 	query.value = '';
@@ -199,7 +201,14 @@ const handleSelect = (item: SearchItem) => {
 };
 
 const handleDeleted = async (id: string) => {
+	const deletedIndex = results.value.findIndex(({ item }) => item.id === id);
 	remove(id);
+	await nextTick();
+	if (results.value.length) {
+		focusBookmarkAt(Math.min(deletedIndex, results.value.length - 1));
+	} else {
+		focus();
+	}
 	if (folderMap.value.has(id)) await refreshFolders();
 };
 
