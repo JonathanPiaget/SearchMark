@@ -57,7 +57,9 @@ html[data-theme="dark"]::view-transition-new(root) {
 
 /* The new page must show its final colours at once, or the circle's edge
    separates two near-identical shades while the 0.2s colour fades run. */
-html:active-view-transition * {
+html:active-view-transition *,
+html:active-view-transition *::before,
+html:active-view-transition *::after {
 	/* biome-ignore lint/complexity/noImportantStyles: has to beat every component's own transition */
 	transition: none !important;
 }
