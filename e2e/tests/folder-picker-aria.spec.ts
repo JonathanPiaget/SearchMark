@@ -43,6 +43,9 @@ test('the folder picker exposes its rows, the active one and the result count', 
 
 	await picker.press('ArrowUp');
 	await picker.press('Shift+Space');
+	await expect(popup.getByRole('status')).toHaveText(
+		'Work expanded. 2 matches',
+	);
 	await picker.press('ArrowDown');
 	const sub = popup.getByRole('option', {
 		name: 'Sub, Bookmarks Bar > Work',
@@ -65,6 +68,29 @@ test('the folder picker exposes its rows, the active one and the result count', 
 		.getByRole('option')
 		.evaluateAll((options) => options.map((option) => option.id));
 	expect(new Set(optionIds).size).toBe(optionIds.length);
+});
+
+test('the folder picker announces the folder entered and left', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	const ids = await seedBookmarks(serviceWorker, [{ folder: 'Work' }]);
+	await serviceWorker.evaluate(
+		(parentId) => chrome.bookmarks.create({ parentId, title: 'Sub' }),
+		ids.Work,
+	);
+	const popup = await openPopup(context, extensionId);
+	const picker = popup.getByRole('combobox', { name: 'Folder', exact: true });
+
+	await picker.fill('Work');
+	await expect(picker).toHaveAccessibleDescription(/expand.*enter folder/);
+	await picker.press('/');
+	await expect(popup.getByRole('status')).toHaveText('Search in Work. 1 match');
+	await expect(picker).toHaveAccessibleDescription(/leave Work/);
+
+	await picker.press('Backspace');
+	await expect(popup.getByRole('status')).toHaveText('Left Work');
 });
 
 test('the clear button works from the keyboard and returns to the input', async ({

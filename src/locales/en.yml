@@ -26,6 +26,8 @@ pendingFolderIn: in
 expandHint: expand
 enterFolderHint: enter folder
 leaveScopeHint: leave {folder}
+scopeLeft: Left {folder}
+folderExpanded: "{folder} expanded"
 scopeSearchHint: search limited to this folder
 keyShift: Shift
 keySpace: Space

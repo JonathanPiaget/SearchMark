@@ -28,6 +28,8 @@ pendingFolderIn: dans
 expandHint: déplier
 enterFolderHint: entrer dans le dossier
 leaveScopeHint: sortir de {folder}
+scopeLeft: Sorti de {folder}
+folderExpanded: "{folder} déplié"
 scopeSearchHint: recherche limitée à ce dossier
 keyShift: Maj
 keySpace: Espace

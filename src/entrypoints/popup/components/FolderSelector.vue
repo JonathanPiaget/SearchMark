@@ -23,6 +23,7 @@
           aria-controls="folder-listbox"
           :aria-expanded="isListOpen"
           :aria-activedescendant="activeOptionId"
+          :aria-describedby="isListOpen ? 'folder-shortcut-hint' : undefined"
           @input="onInput"
           @keydown="handleKeydown"
           @focus="onFocus"
@@ -46,7 +47,7 @@
           class="dropdown-container"
           :style="dropdownMaxHeight ? { maxHeight: `${dropdownMaxHeight}px` } : undefined"
         >
-          <div class="dropdown-header" @mousedown.prevent>
+          <div id="folder-shortcut-hint" class="dropdown-header" @mousedown.prevent>
             <div v-if="scope" class="shortcut-hint">
               <kbd class="key">⌫</kbd>
               <span class="shortcut-text">{{ i18n.t('leaveScopeHint', { folder: scope.title }) }}</span>
@@ -325,7 +326,33 @@ const optionName = (folder: BookmarkFolder) =>
 const pendingStatus = (parentId: string) =>
 	i18n.t('pendingFolderCreatedIn', { folder: folderLabel(parentId) });
 
-const currentStatus = computed(() => {
+const scopeOrExpandStatus = ref('');
+watch(
+	[scope, expandedId, inputText],
+	([newScope, newExpandedId], [oldScope, oldExpandedId]) => {
+		const expanded =
+			newExpandedId !== oldExpandedId && newExpandedId
+				? folderMap.value.get(newExpandedId)
+				: undefined;
+		if (newScope && newScope !== oldScope) {
+			scopeOrExpandStatus.value = i18n.t('searchInFolder', {
+				folder: newScope.title,
+			});
+		} else if (oldScope && !newScope) {
+			scopeOrExpandStatus.value = i18n.t('scopeLeft', {
+				folder: oldScope.title,
+			});
+		} else if (expanded) {
+			scopeOrExpandStatus.value = i18n.t('folderExpanded', {
+				folder: expanded.title,
+			});
+		} else {
+			scopeOrExpandStatus.value = '';
+		}
+	},
+);
+
+const listStatus = computed(() => {
 	if (!isListOpen.value) {
 		return pending.value ? pendingStatus(pending.value.parentId) : '';
 	}
@@ -338,6 +365,10 @@ const currentStatus = computed(() => {
 	if (scope.value && !title) return i18n.t('emptyFolderMessage');
 	return i18n.t('noFoldersFound');
 });
+
+const currentStatus = computed(() =>
+	[scopeOrExpandStatus.value, listStatus.value].filter(Boolean).join('. '),
+);
 
 const statusText = useDelayedStatus(currentStatus);
 
