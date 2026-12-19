@@ -40,6 +40,7 @@ const AUTHOR_URL = 'https://piagetjonathan.ch';
 const REPO_URL = 'https://github.com/JonathanPiaget/SearchMark';
 const SUPPORT = 'support@searchmark.ch';
 // Lucide: arrow-up-right
+const UP_ICON = '<path d="m5 12 7-7 7 7M12 19V5"/>';
 const EXTERNAL_ICON = '<path d="M7 7h10v10M7 17 17 7"/>';
 // the popup's own theme icons (Lucide: monitor, sun, moon)
 const THEME_ICONS = {
@@ -125,6 +126,9 @@ const THEME_ICONS = {
 	<body>
 		<main>
 			<slot />
+			<div class="to-top">
+				<a href="#top" aria-label={strings.toTop} title={strings.toTop}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={UP_ICON} /></a>
+			</div>
 		</main>
 		<footer>
 			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget<svg viewBox="0 0 24 24" aria-hidden="true" set:html={EXTERNAL_ICON} /></a></span>
@@ -330,7 +334,54 @@ const THEME_ICONS = {
 		padding-block: 0.75rem;
 	}
 
-	footer svg {
+	main {
+		position: relative;
+	}
+
+	/* starts one screen down, so the arrow scrolls into sight with the page and no script shows it */
+	.to-top {
+		bottom: 0;
+		overflow-y: clip;
+		pointer-events: none;
+		position: absolute;
+		right: 0;
+		top: 100lvh;
+	}
+
+	.to-top a {
+		background: var(--page);
+		border: 1px solid var(--line-strong);
+		border-radius: 50%;
+		box-shadow: 0 4px 12px -4px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 60%));
+		box-sizing: border-box;
+		display: grid;
+		height: 2.75rem;
+		place-items: center;
+		pointer-events: auto;
+		position: sticky;
+		top: calc(100dvh - 2.75rem - var(--space-3));
+		transition: translate 150ms;
+		width: 2.75rem;
+	}
+
+	.to-top svg {
+		height: 1.25rem;
+		width: 1.25rem;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.to-top a:hover {
+			translate: 0 -2px;
+		}
+	}
+
+	@media (width >= 92rem) {
+		.to-top {
+			right: -3.75rem;
+		}
+	}
+
+	:is(footer, .to-top) svg {
 		fill: none;
 		stroke: currentColor;
 		stroke-linecap: round;

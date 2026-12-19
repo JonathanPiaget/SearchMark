@@ -8,6 +8,7 @@ export default {
 	homeTitle:
 		'SearchMark\u00a0: rangez et retrouvez vos favoris en quelques secondes',
 	contact: 'Contact',
+	toTop: 'Haut de page',
 	homePage: 'Accueil',
 	notFound: 'Page introuvable',
 	credit: 'Créé par',

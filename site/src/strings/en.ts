@@ -8,6 +8,7 @@ export default {
 	privacyDescription:
 		'SearchMark does not collect or transmit any personal data: your bookmarks and settings stay in your browser.',
 	contact: 'Contact',
+	toTop: 'Back to top',
 	homePage: 'Home',
 	notFound: 'Page not found',
 	credit: 'Made by',
