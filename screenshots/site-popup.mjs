@@ -45,13 +45,10 @@ const popupHeightSettled = (page) =>
 	});
 
 const NO_FOCUS_STYLE = `
-	.form-input:focus, .search-box:focus-within {
-		border-color: var(--border-primary) !important;
-		box-shadow: none !important;
-		transition: none !important;
+	* {
+		outline: none !important;
+		caret-color: transparent !important;
 	}
-	:focus-visible { outline: none !important; }
-	* { caret-color: transparent !important; }
 `;
 
 /** A picture shows a result, not where the keyboard is: the fields keep the focus their dropdown needs, without its ring or caret. */
