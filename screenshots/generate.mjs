@@ -103,7 +103,7 @@ export const SCENES = [
 		caption: 'Rangez et retrouvez vos favoris en quelques secondes',
 		shortcutHint: "enregistre l'onglet courant",
 		// the site's demo already shows the popup in French, with French bookmarks
-		popupPicture: 'site/src/popup-pictures/fr-light.png',
+		popupPicture: 'screenshots/social-card-popup-fr.png',
 		output: 'site/src/social-card-fr.png',
 	},
 ];

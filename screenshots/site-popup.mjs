@@ -3,10 +3,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const OUTPUT_DIR = resolve(
-	dirname(fileURLToPath(import.meta.url)),
-	'../site/src/popup-pictures',
-);
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUTPUT_DIR = resolve(HERE, '../site/src/popup-pictures');
 const SITE = process.argv[2] ?? 'http://localhost:4321';
 const NEW_FOLDER = { en: 'Gift ideas', fr: 'Idées cadeaux' };
 const TRACKED_URL =
@@ -86,7 +84,7 @@ const underTabs = (until) => async (page, popup) => {
 
 const SCENES = [
 	{
-		name: undefined,
+		file: resolve(HERE, 'social-card-popup-fr.png'),
 		only: { language: 'fr', theme: 'light' },
 		setup: async (_page, popup) => {
 			await searchFolders(popup, 'design');
@@ -169,20 +167,20 @@ const pictures = {};
 const browser = await chromium.launch();
 for (const language of ['en', 'fr']) {
 	for (const theme of ['light', 'dark']) {
-		for (const { name, only, setup, capture } of SCENES) {
+		for (const { name, file, only, setup, capture } of SCENES) {
 			if (only && (only.language !== language || only.theme !== theme))
 				continue;
 			const { page, popup } = await openDemo(browser, language, theme);
 			await setup(page, popup, language);
 			if (name) await hideFocus(page, popup);
 			await popupHeightSettled(page);
-			const file = [name, language, theme].filter(Boolean).join('-');
-			pictures[`${file}.png`] = await capture(page, popup);
+			const path =
+				file ?? resolve(OUTPUT_DIR, `${name}-${language}-${theme}.png`);
+			pictures[path] = await capture(page, popup);
 			await page.close();
 		}
 	}
 }
 await browser.close();
 mkdirSync(OUTPUT_DIR, { recursive: true });
-for (const [name, png] of Object.entries(pictures))
-	writeFileSync(resolve(OUTPUT_DIR, name), png);
+for (const [path, png] of Object.entries(pictures)) writeFileSync(path, png);

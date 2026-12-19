@@ -54,7 +54,7 @@ The rules every page of the site follows, so a new page (pricing, refunds) fits 
 - Beside the text, the window is shorter than the popup can grow: a long popup hangs below the window, as in Chrome, and the page keeps room for it between the demo and the features section.
 - A line above the window says the demo is interactive and what to try; it follows the popup, open or closed, and stays outside the window.
 - Below 40rem it is hidden: the feature pictures (`src/components/PopupPicture.astro`) show the popup there.
-- The feature pictures (one per feature, language and theme) and the whole popup the French social card reuses are captured from the demo by `just site-popup`: recapture them when the popup or the sample bookmarks change.
+- The feature pictures (one per feature, language and theme) and the whole popup the French social card reuses (`screenshots/social-card-popup-fr.png`) are captured from the demo by `just site-popup`: recapture them when the popup or the sample bookmarks change.
 
 ## Motion
 
