@@ -65,7 +65,7 @@ export default {
 				},
 				'new-folder': {
 					title: 'Create a folder on the way',
-					text: 'Type a name that matches no folder and press Enter: the folder is created, with the bookmark inside.',
+					text: 'Type a name that matches no folder, press Enter to pick it, Enter again to save: the folder is created, with the bookmark inside.',
 					picture:
 						'No folder is named "Gift ideas": a button offers to create it',
 				},

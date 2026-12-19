@@ -70,7 +70,7 @@ export default {
 				},
 				'new-folder': {
 					title: 'Créer un dossier au passage',
-					text: 'Tapez un nom qui ne correspond à aucun dossier et appuyez sur Entrée\u00a0: le dossier est créé, et le favori rangé dedans.',
+					text: 'Tapez un nom qui ne correspond à aucun dossier, appuyez sur Entrée pour le choisir, puis encore sur Entrée pour enregistrer\u00a0: le dossier est créé, et le favori rangé dedans.',
 					picture:
 						"Aucun dossier ne s'appelle «\u00a0Idées cadeaux\u00a0»\u00a0: un bouton propose de le créer",
 				},
