@@ -436,10 +436,14 @@ onMounted(async () => {
 			let attempts = 0;
 			const retry = setInterval(() => {
 				const input = folderInput.value;
+				const focused = document.activeElement;
+				const focusIsElsewhere =
+					focused !== null && focused !== input && focused !== document.body;
 				const done =
 					!input ||
 					++attempts > 10 ||
-					(document.hasFocus() && document.activeElement === input);
+					focusIsElsewhere ||
+					(document.hasFocus() && focused === input);
 				if (done) {
 					clearInterval(retry);
 					return;
