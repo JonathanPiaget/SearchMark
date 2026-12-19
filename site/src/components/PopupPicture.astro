@@ -56,9 +56,12 @@ const picture = (theme: string) => {
 		max-width: 100%;
 	}
 
-	.feature-picture img {
+	.feature-picture {
 		border: 1px solid var(--line-strong);
 		border-radius: 8px;
+		max-width: 100%;
+		overflow: hidden;
+		width: fit-content;
 	}
 
 	.popup-picture img {

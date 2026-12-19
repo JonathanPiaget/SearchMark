@@ -32,7 +32,7 @@ async function visit(page, url) {
 async function shrinkWindowToPopupWidth(page) {
 	await page.addStyleTag({
 		content:
-			'.fake-browser { width: 450px } .fake-browser .viewport { height: 15rem }',
+			'.fake-browser { width: 450px } .fake-browser :is(.window, .tab-strip, .viewport) { border-radius: 0 } .fake-browser .window { border: 0 } .fake-browser .viewport { height: 18rem }',
 	});
 }
 
