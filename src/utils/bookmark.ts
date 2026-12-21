@@ -11,9 +11,33 @@ const findBookmarksWithUrl = async (url: string) => {
 	return matches.filter((bookmark) => bookmark.url === url);
 };
 
+const equivalentUrls = (url: string): string[] => {
+	const parsed = URL.parse(url);
+	if (parsed?.protocol !== 'http:' && parsed?.protocol !== 'https:')
+		return [url];
+
+	const host = parsed.host.replace(/^www\./, '');
+	const path = parsed.pathname.replace(/\/$/, '');
+	const afterPath = parsed.search + parsed.hash;
+	const origins = ['https', 'http'].flatMap((scheme) => [
+		`${scheme}://${host}`,
+		`${scheme}://www.${host}`,
+	]);
+	const variants = origins.flatMap((origin) => [
+		`${origin}${path}${afterPath}`,
+		`${origin}${path}/${afterPath}`,
+	]);
+	return [
+		url,
+		...variants.flatMap((variant) => URL.parse(variant)?.href ?? []),
+	];
+};
+
 export const findBookmarksByUrl = async (...urls: string[]) => {
 	try {
-		const distinctUrls = [...new Set(urls.filter(Boolean))];
+		const distinctUrls = [
+			...new Set(urls.filter(Boolean).flatMap(equivalentUrls)),
+		];
 		return (await Promise.all(distinctUrls.map(findBookmarksWithUrl))).flat();
 	} catch (error) {
 		logError('Error searching bookmarks by URL', error);
