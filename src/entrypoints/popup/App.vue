@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBookmarkSearch } from '@/composables/useBookmarkSearch';
+import { useAiRecommendationFlag } from '@/composables/useCachedFlag';
+import { useFolderSuggestion } from '@/composables/useFolderSuggestion';
 import { useFolderTree } from '@/composables/useFolderTree';
 import { useSaveBookmark } from '@/composables/useSaveBookmark';
 import { useTheme } from '@/composables/useTheme';
@@ -17,6 +19,8 @@ import SearchView from './components/SearchView.vue';
 import SeeLaterButton from './components/SeeLaterButton.vue';
 import SettingsButton from './components/SettingsButton.vue';
 import ShortcutsHelp from './components/ShortcutsHelp.vue';
+import SuggestButton from './components/SuggestButton.vue';
+import SuggestionStatus from './components/SuggestionStatus.vue';
 import ThemeToggle from './components/ThemeToggle.vue';
 
 const activeView = ref<'save' | 'search'>('save');
@@ -38,6 +42,26 @@ const hasOpenedSearch = ref(false);
 const isBlank = computed(() => isBlankPage(bookmarkUrl.value));
 const folderSelectorRef = ref<{ focus: () => void } | null>(null);
 const searchViewRef = ref<{ focus: () => void } | null>(null);
+const saveButtonRef = ref<{ focus: () => void } | null>(null);
+
+const { flag: aiSuggestion, load: loadAiSuggestion } =
+	useAiRecommendationFlag();
+const {
+	isSuggesting,
+	suggestion,
+	failure: suggestionFailure,
+	suggest,
+} = useFolderSuggestion(selectedFolderId);
+const canSuggest = computed(() => /^https?:/i.test(bookmarkUrl.value));
+
+const suggestFolder = async () => {
+	await suggest(bookmarkUrl.value);
+	if (!suggestion.value) return;
+	selectedFolderName.value =
+		folderMap.value.get(suggestion.value.folderId)?.title ?? '';
+	// Enter then saves: on the suggest button it would pay for a second suggestion
+	saveButtonRef.value?.focus();
+};
 
 const switchView = (view: 'save' | 'search') => {
 	activeView.value = view;
@@ -96,6 +120,7 @@ const loadCurrentTab = async () => {
 
 onMounted(() => {
 	initTheme();
+	loadAiSuggestion();
 	loadCurrentTab();
 	window.addEventListener('keydown', handleViewShortcut, true);
 });
@@ -178,9 +203,21 @@ const saveBookmark = async () => {
         v-model="selectedFolderId"
         :show-toolbar-option="true"
         :allow-create="true"
+        :suggested="!!suggestion"
         @change="(folder) => selectedFolderName = folder?.title ?? ''"
         @pending="(pending) => pendingFolder = pending"
         @submit="saveBookmark"
+      >
+        <template v-if="aiSuggestion" #label-action>
+          <SuggestButton :loading="isSuggesting" :disabled="!canSuggest" @suggest="suggestFolder" />
+        </template>
+      </FolderSelector>
+
+      <SuggestionStatus
+        v-if="aiSuggestion"
+        :suggestion="suggestion"
+        :failure="suggestionFailure"
+        @dismiss="suggestionFailure = null"
       />
 
       <BookmarkForm
@@ -192,6 +229,7 @@ const saveBookmark = async () => {
       />
 
       <SaveButton
+        ref="saveButtonRef"
         :message="isBlank ? i18n.t('nothingToSave') : message"
         :error="!isBlank && !!message"
         :is-loading="isLoading"

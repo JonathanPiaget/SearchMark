@@ -1,7 +1,10 @@
 <template>
   <div class="folder-selector">
     <div class="form-group">
-      <label v-if="showLabel" for="folder-search">{{ i18n.t('folder') }}</label>
+      <div v-if="showLabel" class="label-row">
+        <label for="folder-search">{{ i18n.t('folder') }}</label>
+        <slot name="label-action" />
+      </div>
       <div class="search-container input-with-clear">
         <span v-if="scope" ref="scopeChip" class="scope-chip">
           <IconFolder class="key-icon" />
@@ -14,7 +17,7 @@
           v-model="inputText"
           type="text"
           class="form-input"
-          :class="{ 'has-clear': selected || pending, 'has-pending': showPendingBadge }"
+          :class="{ 'has-clear': selected || pending, 'has-pending': showPendingBadge, 'is-suggested': suggested }"
           :style="scope ? { paddingLeft: `${scopeChipWidth + 14}px` } : undefined"
           :placeholder="isInitializing ? i18n.t('loadingFolders') : i18n.t('searchFolders')"
           :disabled="isInitializing"
@@ -235,6 +238,7 @@ interface Props {
 	showToolbarOption?: boolean;
 	allowCreate?: boolean;
 	showLabel?: boolean;
+	suggested?: boolean;
 }
 
 interface Emits {
@@ -491,6 +495,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.form-input.is-suggested {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
+}
+
 .search-container {
   position: relative;
 }

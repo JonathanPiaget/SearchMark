@@ -132,6 +132,16 @@ accountBalance:
   n: $1 suggestions restantes
 accountInvalidKey: Cette clé d'API n'est pas valide. Collez-en une autre, ou inscrivez-vous à nouveau pour en recevoir une nouvelle.
 accountUnavailable: SearchMark est injoignable, votre compte n'a pas pu être vérifié. Réessayez dans quelques minutes.
+suggestFolder: Suggérer
+suggestingFolder: Analyse de la page…
+suggestedByAi: "Suggéré par l'IA : {folder}"
+suggestionInvalidKey: Votre clé d'API n'est pas valide.
+suggestionOpenSettings: Ouvrir les réglages
+suggestionNoneLeft: Vous n'avez plus de suggestions.
+suggestionTooManyFolders: "Vous avez plus de 2 000 dossiers : c'est trop pour en suggérer un."
+suggestionFolderNotFound: L'IA a nommé un dossier que vous n'avez pas. Choisissez-le vous-même.
+suggestionFailed: La page n'a pas pu être analysée. Aucune suggestion n'a été utilisée.
+suggestionDismiss: Fermer le message
 clearSelection: Effacer la sélection
 clearScope: Retirer le dossier
 shortcutsTitle: Raccourcis clavier

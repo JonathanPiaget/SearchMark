@@ -129,6 +129,16 @@ accountBalance:
   n: $1 suggestions left
 accountInvalidKey: This API key is not valid. Paste another one, or sign up again to get a new key.
 accountUnavailable: SearchMark could not be reached to check your account. Try again in a few minutes.
+suggestFolder: Suggest
+suggestingFolder: Reading the page…
+suggestedByAi: "Suggested by AI: {folder}"
+suggestionInvalidKey: Your API key is not valid.
+suggestionOpenSettings: Open the settings
+suggestionNoneLeft: You have no suggestions left.
+suggestionTooManyFolders: "You have more than 2,000 folders: too many to suggest one."
+suggestionFolderNotFound: The AI named a folder you do not have. Choose one yourself.
+suggestionFailed: The page could not be read. No suggestion was used.
+suggestionDismiss: Close the message
 clearSelection: Clear selection
 clearScope: Clear folder
 shortcutsTitle: Keyboard shortcuts

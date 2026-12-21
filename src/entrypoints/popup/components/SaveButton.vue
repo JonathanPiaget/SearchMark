@@ -1,6 +1,6 @@
 <template>
   <div class="save-section">
-    <button @click="handleSave" class="save-button" :disabled="isLoading || disabled">
+    <button ref="button" @click="handleSave" class="save-button" :disabled="isLoading || disabled">
       <span>{{ isLoading ? i18n.t('saving') : i18n.t('saveBookmark') }}</span>
       <kbd v-if="!isLoading" class="key" aria-hidden="true">↵</kbd>
     </button>
@@ -13,6 +13,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue';
 import { i18n } from '@/utils/i18n';
 import IconCircleAlert from '~icons/lucide/circle-alert';
 import IconInfo from '~icons/lucide/info';
@@ -29,9 +30,13 @@ type Emits = (e: 'save') => void;
 defineProps<Props>();
 const emit = defineEmits<Emits>();
 
+const button = ref<HTMLButtonElement>();
+
 const handleSave = () => {
 	emit('save');
 };
+
+defineExpose({ focus: () => button.value?.focus() });
 </script>
 
 <style scoped>
