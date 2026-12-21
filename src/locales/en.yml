@@ -106,11 +106,11 @@ openAllFailed:
 fuzzySearch: Typo-tolerant search
 fuzzySearchDescription: 'Tolerate typos and abbreviations when searching folders and bookmarks: "gudie" or "gd" find "Guide"'
 artificialIntelligence: Artificial intelligence
-aiRecommendation: AI recommendation (beta)
+aiRecommendation: AI suggestion (beta)
 aiRecommendationDescription: Show a button in the save view that asks an AI to suggest a folder for the current page
 signupTitle: Create an account
-signupDescription: AI recommendation (beta) suggests a folder for the page you are saving. Enter your email address and we send you a link that gives you your API key.
-signupConsent: Signing up sends your email address to SearchMark. Each recommendation then sends the URL of the current tab and the names of all your bookmark folders.
+signupDescription: AI suggestion (beta) proposes a folder for the page you are saving. Enter your email address and we send you a link that gives you your API key.
+signupConsent: Signing up sends your email address to SearchMark. Each suggestion then sends the URL of the current tab and the names of all your bookmark folders.
 privacyPolicy: Privacy policy
 signupEmailPlaceholder: you@example.com
 signupSubmit: Email me the link
@@ -125,8 +125,8 @@ apiKeyDescription: Paste the key shown on the page that the link in the email op
 apiKeySave: Save the key
 account: Account
 accountBalance:
-  1: 1 credit
-  n: $1 credits
+  1: 1 suggestion left
+  n: $1 suggestions left
 accountInvalidKey: This API key is not valid. Paste another one, or sign up again to get a new key.
 accountUnavailable: SearchMark could not be reached to check your account. Try again in a few minutes.
 clearSelection: Clear selection

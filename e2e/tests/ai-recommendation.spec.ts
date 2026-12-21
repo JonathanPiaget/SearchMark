@@ -25,7 +25,7 @@ async function answerAccount(
 	return keys;
 }
 
-test('with an API key stored, the AI recommendation setting replaces the signup form', async ({
+test('with an API key stored, the AI suggestion setting replaces the signup form', async ({
 	context,
 	serviceWorker,
 	extensionId,
@@ -35,11 +35,11 @@ test('with an API key stored, the AI recommendation setting replaces the signup 
 		chrome.storage.sync.set({ searchmark_apiKey: 'key' }),
 	);
 	const settings = await openSettings(context, extensionId);
-	const toggle = settings.getByLabel('AI recommendation (beta)');
+	const toggle = settings.getByLabel('AI suggestion (beta)');
 
 	await expect(toggle).not.toBeChecked();
 	await expect(settings.getByLabel('Create an account')).toHaveCount(0);
-	await expect(settings.getByText('a@b.ch · 1 credit')).toBeVisible();
+	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeVisible();
 
 	await toggle.check();
 	await expect
@@ -60,8 +60,10 @@ test('pasting an API key turns the setting on and shows the account', async ({
 	await settings.getByLabel('API key').fill('  pasted-key ');
 	await settings.getByRole('button', { name: 'Save the key' }).click();
 
-	await expect(settings.getByText('a@b.ch · 25 credits')).toBeVisible();
-	await expect(settings.getByLabel('AI recommendation (beta)')).toBeChecked();
+	await expect(
+		settings.getByText('a@b.ch · 25 suggestions left'),
+	).toBeVisible();
+	await expect(settings.getByLabel('AI suggestion (beta)')).toBeChecked();
 	await expect(settings.getByLabel('Create an account')).toHaveCount(0);
 	await expect(settings.getByLabel('API key')).toHaveValue('');
 	expect(keys).toEqual(['Bearer pasted-key', 'Bearer pasted-key']);

@@ -108,11 +108,11 @@ openAllFailed:
 fuzzySearch: Recherche tolérante
 fuzzySearchDescription: "Tolérer les fautes et les abréviations dans la recherche de dossiers et de favoris : « vacanses » ou « vcnce » trouvent « Vacances »"
 artificialIntelligence: Intelligence artificielle
-aiRecommendation: Recommandation IA (bêta)
+aiRecommendation: Suggestion IA (bêta)
 aiRecommendationDescription: Afficher dans la vue d'enregistrement un bouton qui demande à une IA de proposer un dossier pour la page en cours
 signupTitle: Créer un compte
-signupDescription: La recommandation IA (bêta) propose un dossier pour la page que vous enregistrez. Saisissez votre adresse e-mail, nous vous envoyons un lien qui vous donne votre clé d'API.
-signupConsent: L'inscription envoie votre adresse e-mail à SearchMark. Chaque recommandation envoie ensuite l'URL de l'onglet en cours et le nom de tous vos dossiers de favoris.
+signupDescription: La suggestion IA (bêta) propose un dossier pour la page que vous enregistrez. Saisissez votre adresse e-mail, nous vous envoyons un lien qui vous donne votre clé d'API.
+signupConsent: L'inscription envoie votre adresse e-mail à SearchMark. Chaque suggestion envoie ensuite l'URL de l'onglet en cours et le nom de tous vos dossiers de favoris.
 privacyPolicy: Politique de confidentialité
 signupEmailPlaceholder: vous@exemple.ch
 signupSubmit: Envoyer le lien
@@ -127,9 +127,9 @@ apiKeyDescription: Collez la clé affichée sur la page qu'ouvre le lien reçu p
 apiKeySave: Enregistrer la clé
 account: Compte
 accountBalance:
-  0: 0 crédit
-  1: 1 crédit
-  n: $1 crédits
+  0: 0 suggestion restante
+  1: 1 suggestion restante
+  n: $1 suggestions restantes
 accountInvalidKey: Cette clé d'API n'est pas valide. Collez-en une autre, ou inscrivez-vous à nouveau pour en recevoir une nouvelle.
 accountUnavailable: SearchMark est injoignable, votre compte n'a pas pu être vérifié. Réessayez dans quelques minutes.
 clearSelection: Effacer la sélection

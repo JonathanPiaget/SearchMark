@@ -26,7 +26,7 @@ test('signing up in French sends the email and says to check the inbox', async (
 	await expect(settings.locator('html')).toHaveAttribute('lang', 'fr');
 	const requests = await openSignupForm(settings, 202);
 
-	await expect(settings.getByLabel('Recommandation IA (bêta)')).toHaveCount(0);
+	await expect(settings.getByLabel('Suggestion IA (bêta)')).toHaveCount(0);
 	await expect(
 		settings.getByRole('link', { name: 'Politique de confidentialité' }),
 	).toHaveAttribute('href', 'https://searchmark.ch/fr/privacy/');
