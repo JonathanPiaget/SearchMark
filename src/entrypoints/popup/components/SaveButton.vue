@@ -46,8 +46,8 @@ const handleSave = () => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--accent-fill) 0%, var(--accent-fill-hover) 100%);
+  color: var(--accent-text);
   border: none;
   padding: 12px 16px;
   font-size: 14px;
@@ -58,7 +58,7 @@ const handleSave = () => {
 }
 
 .save-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-hover-secondary) 100%);
+  background: var(--accent-fill-hover);
 }
 
 .save-button:active:not(:disabled) {

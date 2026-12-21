@@ -30,7 +30,7 @@ The extension surfaces are a **popup** (save + search views), a **settings** opt
 
 - `pnpm run dev` / `pnpm run dev:firefox` — launch the WXT dev server with hot reload. WXT loads the extension into a browser automatically (Firefox binary configured in [web-ext.config.ts](web-ext.config.ts)).
 - Source lives under `src/` (`srcDir: 'src'` in [wxt.config.ts](wxt.config.ts)); the build output goes to `.output/` (gitignored).
-- A [justfile](justfile) provides shortcuts: `just chrome`, `just firefox`, `just test`, `just lint`, `just ci`, `just wt <branch>` / `just wt-rm <branch>`, `just screenshots` (rebuild + regenerate store screenshots, `--list` for options), `just submit-chrome` / `just submit-firefox` (store submission from a local `.env.submit`, see `.env.submit.example`; pass `--dry-run` to only check credentials).
+- A [justfile](justfile) provides shortcuts: `just chrome`, `just firefox`, `just test`, `just lint`, `just ci`, `just wt <branch>` / `just wt-rm <branch>`, `just screenshots` (rebuild + regenerate store screenshots, `--list` for options), `just site-popup` (recapture the site's pictures of the popup, one per feature plus the French social card's, from the running dev server), `just submit-chrome` / `just submit-firefox` (store submission from a local `.env.submit`, see `.env.submit.example`; pass `--dry-run` to only check credentials).
 - Small fixes go straight to `main`. Larger features use a worktree (`/worktree <task>` skill, or `just wt feat/xyz`; `just chrome 3001` for a second dev server) and land via a squash PR gated by the CI checks. Run `just ci` before pushing.
 - **No plan file on `main`, ever** (`docs/plans/`, `tasks/`): a plan lives only in its feature worktree and is deleted before the squash merge. Never create, edit or restore one on `main`.
 - Import aliases (configured by WXT): `@/` and `~/` both map to `src/`, `@@/` and `~~/` map to the repo root.
@@ -45,6 +45,7 @@ The extension surfaces are a **popup** (save + search views), a **settings** opt
 Checking the popup in Chrome (do it for any visible `.vue` or CSS change):
 
 - **Dev server + chrome-devtools MCP** (hot reload, real Chrome): `just chrome` launches Chrome with the extension and a CDP endpoint on `127.0.0.1:9222` ([web-ext.config.ts](web-ext.config.ts)); the repo [.mcp.json](.mcp.json) points the `chrome-devtools` MCP at it. Find the extension id with `curl -s 127.0.0.1:9222/json | grep chrome-extension`, then navigate the MCP page to `chrome-extension://<id>/popup.html`, interact and screenshot. Only one dev server at a time can own port 9222.
+- **Popup page "blocked by Chrome" (`ERR_BLOCKED_BY_CLIENT`), no `chrome-extension` target in `/json`**: Chrome disables an unpacked extension while Developer mode is off in the dev profile (`.wxt/chrome-data`). Turn the switch on at `chrome://extensions` in that Chrome; the profile keeps it.
 - **No MCP**: `pnpm run build`, then a throwaway Playwright script modelled on [e2e/fixtures.ts](e2e/fixtures.ts): load `.output/chrome-mv3` in Playwright's Chromium, seed bookmarks through the service worker, open `popup.html`, screenshot to a PNG and read it. Same Blink engine as CI's e2e, so rendering is faithful.
 - Neither route can open the real browser-action popup (auto-sizing, closing on focus loss, keyboard shortcuts). Ask the developer to check those by hand.
 
@@ -122,6 +123,7 @@ Commit / PR conventions:
 - Internationalization: every user-facing string must exist in both [src/locales/en.yml](src/locales/en.yml) and [src/locales/fr.yml](src/locales/fr.yml).
 - Theming uses CSS variables ([src/entrypoints/theme-variables.css](src/entrypoints/theme-variables.css)) with Auto/Light/Dark modes persisted in storage and synced across popup + settings.
 - Icons come from Lucide via `unplugin-icons`; import as components (e.g. `import IconSun from '~icons/lucide/sun'`).
+- Public site (`site/`, Astro): read [site/DESIGN.md](site/DESIGN.md) before adding or restyling a page.
 
 ## Agent skills
 

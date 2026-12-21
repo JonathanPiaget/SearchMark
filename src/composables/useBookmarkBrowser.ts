@@ -5,8 +5,8 @@ import { useBookmarkFolder } from '@/composables/useBookmarkFolder';
 import { useFuzzyFlag } from '@/composables/useCachedFlag';
 import type { BookmarkFolder } from '@/composables/useFolderTree';
 import { logError } from '@/utils/logger';
-import type { TitleMatch } from '@/utils/matchByTitle';
-import { matchByTitle } from '@/utils/matchByTitle';
+import type { TitleAndAddressMatch } from '@/utils/matchByTitleAndAddress';
+import { matchByTitleAndAddress } from '@/utils/matchByTitleAndAddress';
 
 const MAX_RESULTS = 100;
 const recursiveItem = storage.defineItem<boolean>(
@@ -58,9 +58,9 @@ export function useBookmarkBrowser(
 		...source.value.bookmarks.value,
 	]);
 
-	const matches = computed<TitleMatch<SearchItem>[]>(() => {
+	const matches = computed<TitleAndAddressMatch<SearchItem>[]>(() => {
 		if (trimmedQuery.value) {
-			return matchByTitle(
+			return matchByTitleAndAddress(
 				items.value,
 				trimmedQuery.value,
 				fuzzy.value,
@@ -68,7 +68,7 @@ export function useBookmarkBrowser(
 			);
 		}
 		return scopeId.value
-			? items.value.map((item) => ({ item, indexes: null }))
+			? items.value.map((item) => ({ item, indexes: null, urlIndexes: [] }))
 			: [];
 	});
 	const results = computed(() => matches.value.slice(0, MAX_RESULTS));

@@ -9,7 +9,9 @@
             type="button"
             class="scope-clear"
             :title="i18n.t('clearScope')"
-            @mousedown.prevent="clearScope"
+            :aria-label="i18n.t('clearScope')"
+            @mousedown.prevent
+            @click.stop="clearScope"
           >
             <IconX />
           </button>
@@ -20,6 +22,7 @@
           type="text"
           class="search-input"
           :placeholder="scope ? i18n.t('searchInScope') : i18n.t('searchAll')"
+          :aria-label="scope ? i18n.t('searchInFolder', { folder: scope.title }) : i18n.t('search')"
           @keydown.down.prevent="focusFirstBookmark"
           @keydown.backspace="onBackspace"
         >
@@ -27,8 +30,10 @@
           v-if="query"
           type="button"
           class="clear-button"
-          @mousedown.prevent="query = ''"
+          @mousedown.prevent
+          @click.stop="clearQuery"
           :title="i18n.t('clearSelection')"
+          :aria-label="i18n.t('clearSelection')"
         >
           <IconX />
         </button>
@@ -93,6 +98,8 @@
       </template>
     </BookmarkList>
 
+    <div class="visually-hidden" role="status">{{ statusText }}</div>
+
     <div v-if="hiddenCount" class="more-results">
       {{ i18n.t('moreResults', hiddenCount) }}
     </div>
@@ -101,12 +108,13 @@
 
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
 	isFolder,
 	type SearchItem,
 	useBookmarkBrowser,
 } from '@/composables/useBookmarkBrowser';
+import { useDelayedStatus } from '@/composables/useDelayedStatus';
 import { useFolderTree } from '@/composables/useFolderTree';
 import { i18n } from '@/utils/i18n';
 import { openInBackgroundTabs } from '@/utils/tabs';
@@ -143,16 +151,34 @@ const emptyMessage = computed(() => {
 	return scopeId.value ? i18n.t('emptyFolderMessage') : i18n.t('typeToSearch');
 });
 
+const currentStatus = computed(() => {
+	if (isLoading.value || error.value) return '';
+	const count = results.value.length;
+	if (!count) return emptyMessage.value;
+	const shown = `${count} ${i18n.t('matches', count)}`;
+	return hiddenCount.value
+		? `${shown}, ${i18n.t('moreResults', hiddenCount.value)}`
+		: shown;
+});
+const statusText = useDelayedStatus(currentStatus);
+
 const errorMessage = computed(() => (error.value ? i18n.t(error.value) : ''));
 
 const focus = () => {
 	searchInputRef.value?.focus();
 };
 
-const focusFirstBookmark = () => {
-	const firstBookmark =
-		bookmarkListRef.value?.$el?.querySelector('.bookmark-item');
-	firstBookmark?.focus();
+const focusBookmarkAt = (index: number) => {
+	const rows: NodeListOf<HTMLElement> | undefined =
+		bookmarkListRef.value?.$el?.querySelectorAll('.bookmark-info');
+	rows?.[index]?.focus();
+};
+
+const focusFirstBookmark = () => focusBookmarkAt(0);
+
+const clearQuery = () => {
+	query.value = '';
+	focus();
 };
 
 const clearScope = () => {
@@ -175,13 +201,21 @@ const handleSelect = (item: SearchItem) => {
 };
 
 const handleDeleted = async (id: string) => {
+	const deletedIndex = results.value.findIndex(({ item }) => item.id === id);
 	remove(id);
+	await nextTick();
+	if (results.value.length) {
+		focusBookmarkAt(Math.min(deletedIndex, results.value.length - 1));
+	} else {
+		focus();
+	}
 	if (folderMap.value.has(id)) await refreshFolders();
 };
 
 const confirmOpenAllVisible = ref(false);
 const refusedCount = ref(0);
 
+const DOUBLE_CLICK_GUARD_MS = 500;
 const isOpeningAll = ref(false);
 
 const openAll = async () => {
@@ -192,7 +226,9 @@ const openAll = async () => {
 			openable.value.map((bookmark) => bookmark.url),
 		);
 	} finally {
-		isOpeningAll.value = false;
+		setTimeout(() => {
+			isOpeningAll.value = false;
+		}, DOUBLE_CLICK_GUARD_MS);
 	}
 };
 
@@ -250,7 +286,7 @@ onMounted(async () => {
 }
 
 .fuzzy-retry:hover {
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
 }
 
@@ -283,7 +319,7 @@ onMounted(async () => {
 }
 
 .open-all:hover {
-  background: var(--accent-primary);
+  background: var(--accent-fill);
   color: var(--accent-text);
 }
 
@@ -308,11 +344,11 @@ onMounted(async () => {
   position: static;
   transform: none;
   flex-shrink: 0;
+  margin: -2px;
 }
 
-.search-box:focus-within {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--shadow-primary);
+.search-box:has(.search-input:focus-visible) {
+  outline-style: solid;
 }
 
 .search-input {

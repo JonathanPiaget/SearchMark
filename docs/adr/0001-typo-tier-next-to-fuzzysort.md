@@ -17,8 +17,10 @@ Fuzzy matching (see `GLOSSARY.md`) uses fuzzysort: it accepts skipped letters in
 
 Option 4. fuzzysort runs first and its results keep their order; titles only the typo tier accepts are appended after them. Every query word must match some title word, in any order. A title word is compared cut to the query word's length plus or minus the budget, so a word still being typed matches and a missing or extra letter does not shift the cut into a second edit ("jvascript" is one edit from "javascript", two from "javascrip"). A typo-corrected word is highlighted whole, mapped back to the original title through the shared accent fold (`src/utils/foldAccents.ts`).
 
+Search also compares a bookmark's address (see `GLOSSARY.md`): there the typo tier reads the words of the title and of the address as one list, and highlights the corrected word where it was found. Folder search reads titles only.
+
 ## Consequences
 
 - We own about 70 lines (`src/utils/matchByTypos.ts`) and their tests instead of a dependency.
 - Typo matches always rank below fuzzysort matches, regardless of how close they are.
-- The typo tier scans every title not matched by fuzzysort; fine for bookmark-sized lists, to revisit if search gets slow on very large libraries.
+- The typo tier scans every title, and every address in search, not matched by fuzzysort; fine for bookmark-sized lists, to revisit if search gets slow on very large libraries.

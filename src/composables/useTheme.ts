@@ -76,8 +76,8 @@ const canAnimateThemeChange = (event?: MouseEvent): event is MouseEvent => {
 };
 
 /**
- * Apply the theme with an expanding-circle View Transition originating from the
- * click position. Falls back to an instant change when unsupported.
+ * Apply the theme with a circular View Transition centred on the clicked
+ * button. Falls back to an instant change when unsupported.
  */
 const applyThemeAnimated = async (
 	theme: 'light' | 'dark',
@@ -88,8 +88,9 @@ const applyThemeAnimated = async (
 		return;
 	}
 
-	const x = event.clientX;
-	const y = event.clientY;
+	const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+	const x = button.left + button.width / 2;
+	const y = button.top + button.height / 2;
 	const endRadius = Math.hypot(
 		Math.max(x, window.innerWidth - x),
 		Math.max(y, window.innerHeight - y),
@@ -107,7 +108,7 @@ const applyThemeAnimated = async (
 		`circle(0px at ${x}px ${y}px)`,
 		`circle(${endRadius}px at ${x}px ${y}px)`,
 	];
-	document.documentElement.animate(
+	const reveal = document.documentElement.animate(
 		{ clipPath: isDark ? [...clipPath].reverse() : clipPath },
 		{
 			duration: 400,
@@ -118,6 +119,8 @@ const applyThemeAnimated = async (
 				: '::view-transition-new(root)',
 		},
 	);
+	// A filled animation outlives the transition and would clip the next one.
+	transition.finished.then(() => reveal.cancel());
 };
 
 /**

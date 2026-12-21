@@ -11,12 +11,13 @@
       <slot name="empty-action" />
     </div>
 
-    <div v-else class="bookmark-items">
+    <div v-else class="bookmark-items" role="list">
       <BookmarkItem
-        v-for="{ item, indexes } in results"
+        v-for="{ item, indexes, urlIndexes } in results"
         :key="item.id"
         :item="item"
         :highlight-indexes="indexes"
+        :url-highlight-indexes="urlIndexes"
         @open="emit('select', item)"
         @deleted="(id) => emit('bookmarkDeleted', id)"
         @escape-top="emit('escapeTop')"
@@ -28,13 +29,13 @@
 <script lang="ts" setup>
 import type { SearchItem } from '@/composables/useBookmarkBrowser';
 import { i18n } from '@/utils/i18n';
-import type { TitleMatch } from '@/utils/matchByTitle';
+import type { TitleAndAddressMatch } from '@/utils/matchByTitleAndAddress';
 import IconInbox from '~icons/lucide/inbox';
 import IconLoader from '~icons/lucide/loader-circle';
 import BookmarkItem from './BookmarkItem.vue';
 
 interface Props {
-	results: TitleMatch<SearchItem>[];
+	results: TitleAndAddressMatch<SearchItem>[];
 	isLoading?: boolean;
 	emptyMessage?: string;
 }

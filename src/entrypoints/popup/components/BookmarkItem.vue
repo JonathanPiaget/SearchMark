@@ -2,24 +2,30 @@
   <div
     class="bookmark-item"
     :class="{ 'folder-item': isFolder(item) }"
-    tabindex="0"
+    role="listitem"
     @click="handleOpen"
-    @keydown="handleKeydown"
+    @keydown="handleArrowKeys"
   >
-    <div class="bookmark-info">
+    <div
+      class="bookmark-info"
+      :role="isFolder(item) ? 'button' : 'link'"
+      tabindex="0"
+      :aria-label="accessibleName"
+      :aria-describedby="isFolder(item) ? undefined : urlId"
+      @keydown="handleActivationKey"
+    >
       <div class="bookmark-header">
         <span class="bookmark-icon">
           <IconFolder v-if="isFolder(item)" />
           <IconBookOpen v-else />
         </span>
         <span class="bookmark-title" :title="item.title">
-          <template v-for="(part, idx) in highlightedTitle" :key="idx">
-            <span v-if="part.highlighted" class="highlight">{{ part.text }}</span>
-            <span v-else>{{ part.text }}</span>
-          </template>
+          <HighlightedText :text="item.title" :indexes="highlightIndexes" />
         </span>
       </div>
-      <div v-if="!isFolder(item)" class="bookmark-url" :title="item.url">{{ item.url }}</div>
+      <div v-if="!isFolder(item)" :id="urlId" class="bookmark-url" :title="item.url">
+        <HighlightedText :text="item.url" :indexes="urlHighlightIndexes" />
+      </div>
       <div v-if="path" class="bookmark-path" :title="path">
         {{ i18n.t('pathLabel') }} {{ path }}
       </div>
@@ -28,7 +34,8 @@
       v-if="canDelete"
       class="delete-button"
       :disabled="isDeleting"
-      :title="isFolder(item) ? i18n.t('deleteFolder') : i18n.t('delete')"
+      :title="deleteLabel"
+      :aria-label="deleteLabel"
       @click.stop="showConfirmDialog"
     >
       <IconLoader v-if="isDeleting" class="spin" />
@@ -45,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import {
 	countFolderContents,
 	folderDeletionMessage,
@@ -56,17 +63,18 @@ import {
 	type BookmarkFolder,
 	useFolderTree,
 } from '@/composables/useFolderTree';
-import { highlightByIndexes } from '@/utils/highlight';
 import { i18n } from '@/utils/i18n';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconFolder from '~icons/lucide/folder';
 import IconLoader from '~icons/lucide/loader-circle';
 import IconTrash from '~icons/lucide/trash-2';
 import ConfirmDialog from './ConfirmDialog.vue';
+import HighlightedText from './HighlightedText.vue';
 
 interface Props {
 	item: SearchItem;
 	highlightIndexes?: readonly number[] | null;
+	urlHighlightIndexes?: readonly number[];
 }
 
 const props = defineProps<Props>();
@@ -89,12 +97,20 @@ const canDelete = computed(
 	() => !isFolder(props.item) || !isBrowserRoot(props.item),
 );
 
-const highlightedTitle = computed(() =>
-	highlightByIndexes(props.item.title, props.highlightIndexes),
-);
-
 const path = computed(() =>
 	isFolder(props.item) ? parentPath(props.item) : props.item.path,
+);
+
+const urlId = useId();
+
+const accessibleName = computed(() =>
+	[props.item.title, isFolder(props.item) ? i18n.t('folder') : '', path.value]
+		.filter(Boolean)
+		.join(', '),
+);
+
+const deleteLabel = computed(() =>
+	isFolder(props.item) ? i18n.t('deleteFolder') : i18n.t('delete'),
 );
 
 const showConfirmDialog = async () => {
@@ -118,26 +134,32 @@ const handleOpen = () => {
 	emit('open');
 };
 
-const handleKeydown = (event: KeyboardEvent) => {
+const handleActivationKey = (event: KeyboardEvent) => {
+	const activates =
+		event.key === 'Enter' || (event.key === ' ' && isFolder(props.item));
+	if (!activates) return;
+	event.preventDefault();
+	handleOpen();
+};
+
+const focusRow = (row?: Element) =>
+	row?.querySelector<HTMLElement>('.bookmark-info')?.focus();
+
+const handleArrowKeys = (event: KeyboardEvent) => {
 	if (confirmDialogVisible.value) return;
 
-	if (event.key === 'Enter') {
-		handleOpen();
-		return;
-	}
-
 	if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-		const currentItem = event.target as HTMLElement;
+		const currentItem = event.currentTarget as HTMLElement;
 		const allItems = Array.from(
 			currentItem.parentElement?.querySelectorAll('.bookmark-item') || [],
 		);
 		const currentIndex = allItems.indexOf(currentItem);
 
 		if (event.key === 'ArrowDown' && currentIndex < allItems.length - 1) {
-			(allItems[currentIndex + 1] as HTMLElement).focus();
+			focusRow(allItems[currentIndex + 1]);
 			event.preventDefault();
 		} else if (event.key === 'ArrowUp' && currentIndex > 0) {
-			(allItems[currentIndex - 1] as HTMLElement).focus();
+			focusRow(allItems[currentIndex - 1]);
 			event.preventDefault();
 		} else if (event.key === 'ArrowUp' && currentIndex === 0) {
 			emit('escapeTop');
@@ -158,12 +180,20 @@ const handleKeydown = (event: KeyboardEvent) => {
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
+  outline-offset: -2px;
 }
 
 .bookmark-item:hover,
-.bookmark-item:focus {
+.bookmark-item:has(.bookmark-info:focus) {
   background: var(--bg-tertiary);
   border-color: var(--accent-primary);
+}
+
+.bookmark-item:has(.bookmark-info:focus-visible) {
+  outline-style: solid;
+}
+
+.bookmark-info:focus {
   outline: none;
 }
 
@@ -192,13 +222,6 @@ const handleKeydown = (event: KeyboardEvent) => {
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 0.2s ease;
-}
-
-.bookmark-title .highlight {
-  background-color: var(--highlight-bg);
-  color: var(--highlight-text);
-  border-radius: 2px;
-  padding: 0 1px;
 }
 
 .bookmark-url {

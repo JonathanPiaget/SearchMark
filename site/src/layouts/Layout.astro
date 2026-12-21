@@ -1,21 +1,54 @@
 ---
+import { Font } from 'astro:assets';
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import pngIcon from '../../../public/icon/96.png';
 import icon from '../../../public/icon.svg';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageOf, STRINGS } from '../languages';
+import socialCardEn from '../social-card.png';
+import socialCardFr from '../social-card-fr.png';
+import { THEMES } from '../theme';
 
 interface Props {
 	title?: string;
+	description?: string;
+	preloadMono?: boolean;
+	notFound?: boolean;
 }
 
-const { title } = Astro.props;
 const language = languageOf(Astro.currentLocale);
 const strings = STRINGS[language];
+const socialCard = { en: socialCardEn, fr: socialCardFr }[language];
+const {
+	title,
+	description = strings.description,
+	preloadMono = false,
+	notFound = false,
+} = Astro.props;
 const { pathname } = Astro.url;
-const page = pathname.startsWith(`/${language}/`)
+const localizedPage = pathname.startsWith(`/${language}/`)
 	? pathname.slice(language.length + 2)
 	: pathname.slice(1);
-const otherLanguages = LANGUAGES.filter((other) => other !== language);
+const page = notFound ? '' : localizedPage;
+const pageTitle = title ? `${title} | ${strings.title}` : strings.homeTitle;
+const siteName = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: strings.title,
+	url: Astro.site,
+});
+const AUTHOR_URL = 'https://piagetjonathan.ch';
+const REPO_URL = 'https://github.com/JonathanPiaget/SearchMark';
+const SUPPORT = 'support@searchmark.ch';
+// Lucide: arrow-up-right
+const UP_ICON = '<path d="m5 12 7-7 7 7M12 19V5"/>';
+const EXTERNAL_ICON = '<path d="M7 7h10v10M7 17 17 7"/>';
+// the popup's own theme icons (Lucide: monitor, sun, moon)
+const THEME_ICONS = {
+	auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+	light:
+		'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+	dark: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+};
 ---
 
 <!doctype html>
@@ -23,62 +56,501 @@ const otherLanguages = LANGUAGES.filter((other) => other !== language);
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content={strings.description} />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			document.querySelector('meta[name="color-scheme"]').content =
+				localStorage.getItem('theme') ?? 'light dark';
+			document.documentElement.classList.toggle(
+				'mac',
+				/mac/i.test(navigator.userAgentData?.platform ?? navigator.platform),
+			);
+		</script>
+		{
+			!notFound && (
+				<script define:vars={{ LANGUAGES, language, DEFAULT_LANGUAGE }}>
+					// once per visitor: afterwards the address decides, so the language switch is never undone
+					if (!localStorage.getItem('language-detected')) {
+						localStorage.setItem('language-detected', '1');
+						const preferred = navigator.languages
+							.map((locale) => locale.split('-')[0])
+							.find((locale) => LANGUAGES.includes(locale));
+						if (language === DEFAULT_LANGUAGE && preferred && preferred !== language)
+							location.replace(
+								`/${preferred}${location.pathname}${location.search}${location.hash}`,
+							);
+					}
+				</script>
+			)
+		}
+		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href={icon.src} />
 		<!-- Google Search does not accept an SVG favicon -->
 		<link rel="icon" type="image/png" sizes="96x96" href={pngIcon.src} />
-		<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		{
-			LANGUAGES.map((each) => (
-				<link
-					rel="alternate"
-					hreflang={each}
-					href={getAbsoluteLocaleUrl(each, page)}
-				/>
-			))
+			notFound ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<>
+					<link rel="canonical" href={getAbsoluteLocaleUrl(language, page)} />
+					<meta property="og:type" content="website" />
+					<meta property="og:site_name" content={strings.title} />
+					<meta property="og:title" content={pageTitle} />
+					<meta property="og:description" content={description} />
+					<meta property="og:url" content={getAbsoluteLocaleUrl(language, page)} />
+					<meta property="og:image" content={new URL(socialCard.src, Astro.site)} />
+					<meta property="og:image:width" content={socialCard.width} />
+					<meta property="og:image:height" content={socialCard.height} />
+					<meta property="og:image:alt" content={strings.home.popupPicture} />
+					<meta name="twitter:card" content="summary_large_image" />
+					{LANGUAGES.map((each) => (
+						<link
+							rel="alternate"
+							hreflang={each}
+							href={getAbsoluteLocaleUrl(each, page)}
+						/>
+					))}
+					<link
+						rel="alternate"
+						hreflang="x-default"
+						href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
+					/>
+				</>
+			)
 		}
-		<link
-			rel="alternate"
-			hreflang="x-default"
-			href={getAbsoluteLocaleUrl(DEFAULT_LANGUAGE, page)}
-		/>
-		<title>{title ? `${title} | ${strings.title}` : strings.title}</title>
+		{
+			pathname === '/' && (
+				<script type="application/ld+json" set:html={siteName} />
+			)
+		}
+		<Font cssVariable="--sans" preload />
+		<Font cssVariable="--mono" preload={preloadMono} />
+		<title>{pageTitle}</title>
 	</head>
 	<body>
 		<main>
 			<slot />
+			<div class="to-top">
+				<a href="#top" aria-label={strings.toTop} title={strings.toTop}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={UP_ICON} /></a>
+			</div>
 		</main>
 		<footer>
-			<a href="mailto:support@searchmark.ch">support@searchmark.ch</a>
-			<a href={getRelativeLocaleUrl(language, 'privacy')}>{strings.privacy}</a>
-			{
-				otherLanguages.map((other) => (
-					<a href={getRelativeLocaleUrl(other, page)} lang={other} hreflang={other}>
-						{STRINGS[other].languageName}
-					</a>
-				))
-			}
+			<span class="credit">{strings.credit} <a href={AUTHOR_URL} target="_blank" rel="noopener">Jonathan Piaget<svg viewBox="0 0 24 24" aria-hidden="true" set:html={EXTERNAL_ICON} /></a></span>
+			<nav aria-label={strings.footerLinks}>
+				<a href={getRelativeLocaleUrl(language, 'privacy')} aria-current={page.startsWith('privacy') ? 'page' : undefined}>{strings.privacy}</a>
+				<a href={`mailto:${SUPPORT}`} title={SUPPORT}>{strings.contact}</a>
+				<a href={REPO_URL} target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true" set:html={EXTERNAL_ICON} /></a>
+			</nav>
+			<div class="preferences">
+				<div class="language-switch" role="group" aria-label={strings.language}>
+					{
+						LANGUAGES.map((each) => {
+							const name = (
+								<>
+									<span class="code" aria-hidden="true">{each.toUpperCase()}</span>
+									<span class="name">{STRINGS[each].languageName}</span>
+								</>
+							);
+							return each === language ? (
+								<span class="language" aria-current="true">{name}</span>
+							) : (
+								<a class="language" href={getRelativeLocaleUrl(each, page)} lang={each} hreflang={each}>{name}</a>
+							);
+						})
+					}
+				</div>
+				<fieldset class="theme-switch">
+					<legend>{strings.theme.label}</legend>
+					{
+						THEMES.map((theme) => (
+							<label title={strings.theme[theme]}>
+								<input
+									type="radio"
+									name="theme"
+									value={theme}
+									checked={theme === 'auto'}
+									autocomplete="off"
+								/>
+								<svg
+									viewBox="0 0 24 24"
+									width="16"
+									height="16"
+									aria-hidden="true"
+									set:html={THEME_ICONS[theme]}
+								/>
+								<span>{strings.theme[theme]}</span>
+							</label>
+						))
+					}
+				</fieldset>
+			</div>
+			<script is:inline>
+				// before the first paint, as the script in the head
+				(() => {
+					const theme = localStorage.getItem('theme') ?? 'auto';
+					const option = document.querySelector(`.theme-switch [value="${theme}"]`);
+					if (option) option.checked = true;
+				})();
+			</script>
 		</footer>
+		<script>
+			import {
+				onPageThemeChange,
+				pageTheme,
+				setPageTheme,
+				THEME_STORAGE_KEY,
+				toTheme,
+			} from '../theme';
+
+			const control = document.querySelector<HTMLElement>('.theme-switch');
+			if (!control) throw new Error('No theme switch on the page');
+
+			const showTheme = () => {
+				const option = control.querySelector<HTMLInputElement>(
+					`[value="${pageTheme()}"]`,
+				);
+				if (option) option.checked = true;
+			};
+
+			control.addEventListener('change', (event) =>
+				setPageTheme(toTheme((event.target as HTMLInputElement).value)),
+			);
+			onPageThemeChange(showTheme);
+			// the theme was changed in another tab
+			window.addEventListener('storage', (event) => {
+				if (event.key === THEME_STORAGE_KEY) setPageTheme(toTheme(event.newValue));
+			});
+			showTheme();
+		</script>
 	</body>
 </html>
 
 <style is:global>
+	/* Astro's generated fallback draws the bold headline in regular Arial, 5% too narrow: these two faces replace it */
+	@font-face {
+		ascent-override: 98.7991%;
+		descent-override: 31.7282%;
+		font-family: 'Atkinson Hyperlegible Next fallback';
+		font-weight: 200 500;
+		line-gap-override: 0%;
+		size-adjust: 99.5961%;
+		src: local('Arial');
+	}
+
+	@font-face {
+		ascent-override: 100.24%;
+		descent-override: 32.19%;
+		font-family: 'Atkinson Hyperlegible Next fallback';
+		font-weight: 600 800;
+		line-gap-override: 0%;
+		size-adjust: 98.16%;
+		src: local('Arial Bold'), local('Arial-BoldMT');
+	}
+
 	:root {
+		--page: light-dark(#fafafa, #161616);
+		--ink: light-dark(#1a1a1a, #ededed);
+		--ink-dim: light-dark(#666666, #a3a3a3);
+		--line: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
+		--line-strong: light-dark(rgb(0 0 0 / 22%), rgb(255 255 255 / 22%));
+		--accent: light-dark(oklch(0.5 0.2 295), oklch(0.76 0.13 295));
+		--highlight: #f3c44c;
+		--highlight-ink: #1c1206;
+		--size-display: clamp(2.25rem, 4.2vw, 3.25rem);
+		--size-lead: clamp(1.125rem, 1.6vw, 1.25rem);
+		--size-body: 1rem;
+		--size-small: 0.875rem;
+		--space-1: 0.5rem;
+		--space-2: 1rem;
+		--space-3: 1.5rem;
+		--space-4: 2rem;
+		--space-5: 3rem;
+		--space-6: 4rem;
+		--space-7: 6rem;
+		--gap-title: var(--space-3);
+		--gap-block: var(--space-5);
+		--gap-section: var(--space-6);
+		background: var(--page);
+		color: var(--ink);
 		color-scheme: light dark;
-		font-family: system-ui, sans-serif;
+		font-family: var(--sans);
 		line-height: 1.5;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
+	}
+
+	::selection {
+		background: var(--highlight);
+		color: var(--highlight-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	body {
 		margin: 0 auto;
-		max-width: 60rem;
-		padding: 2rem 1rem;
+		max-width: 45rem;
+		padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 6rem;
+	}
+
+	@media (width >= 76rem) {
+		body {
+			max-width: 84rem;
+			padding-top: var(--space-6);
+		}
+	}
+
+	h1 {
+		font-size: var(--size-display);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		margin: 0;
+		text-wrap: balance;
+	}
+
+	a {
+		color: var(--ink);
+		text-underline-offset: 0.2em;
+	}
+
+	kbd {
+		font-family: var(--mono);
+		font-size: var(--size-small);
+		white-space: nowrap;
+	}
+
+	kbd .cmd,
+	.mac kbd .ctrl {
+		display: none;
+	}
+
+	.mac kbd .cmd {
+		display: inline;
+	}
+
+	kbd kbd {
+		border: 1px solid var(--line-strong);
+		border-bottom-width: 2px;
+		border-radius: 4px;
+		color: var(--ink);
+		padding: 0 0.35em;
 	}
 
 	footer {
+		align-items: center;
+		border-top: 1px solid var(--line);
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
-		margin-top: 4rem;
+		font-family: var(--mono);
+		font-size: var(--size-small);
+		gap: 0 1.5rem;
+		margin-top: var(--gap-section);
+		padding-top: var(--space-1);
+	}
+
+	footer a:not(.language) {
+		padding-block: 0.75rem;
+	}
+
+	main {
+		position: relative;
+	}
+
+	/* starts one screen down, so the arrow scrolls into sight with the page and no script shows it */
+	.to-top {
+		bottom: 0;
+		overflow-y: clip;
+		pointer-events: none;
+		position: absolute;
+		right: 0;
+		top: 100lvh;
+	}
+
+	.to-top a {
+		background: var(--page);
+		border: 1px solid var(--line-strong);
+		border-radius: 50%;
+		box-shadow: 0 4px 12px -4px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 60%));
+		box-sizing: border-box;
+		display: grid;
+		height: 2.75rem;
+		place-items: center;
+		pointer-events: auto;
+		position: sticky;
+		top: calc(100dvh - 2.75rem - var(--space-3));
+		transition: translate 150ms;
+		width: 2.75rem;
+	}
+
+	.to-top svg {
+		height: 1.25rem;
+		width: 1.25rem;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.to-top a:hover {
+			translate: 0 -2px;
+		}
+	}
+
+	@media (width >= 92rem) {
+		.to-top {
+			right: -3.75rem;
+		}
+	}
+
+	:is(footer, .to-top) svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	.credit {
+		color: var(--ink-dim);
+	}
+
+	footer a[target='_blank'] svg {
+		color: var(--ink-dim);
+		height: 0.75em;
+		margin-left: 0.25em;
+		width: 0.75em;
+		transition: translate 150ms;
+	}
+
+	footer a[target='_blank']:hover svg {
+		color: var(--ink);
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		footer a[target='_blank']:hover svg {
+			translate: 2px -2px;
+		}
+	}
+
+	footer nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+	}
+
+	footer nav::before {
+		align-self: center;
+		color: var(--ink-dim);
+		content: '·';
+	}
+
+	footer nav [aria-current] {
+		text-decoration: none;
+	}
+
+	.preferences {
+		align-items: center;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		display: flex;
+		margin-left: auto;
+		padding: 2px;
+	}
+
+	.language-switch,
+	.theme-switch {
+		border: 0;
+		display: flex;
+		gap: 2px;
+		margin: 0;
+		min-inline-size: auto;
+		padding: 0;
+	}
+
+	.theme-switch {
+		border-left: 1px solid var(--line-strong);
+		margin-left: 6px;
+		padding-left: 6px;
+	}
+
+	.language-switch .name,
+	.theme-switch :is(legend, input, span) {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+
+	.language,
+	.theme-switch label {
+		align-items: center;
+		border-radius: 999px;
+		color: var(--ink-dim);
+		display: flex;
+		height: 28px;
+		justify-content: center;
+	}
+
+	.language {
+		padding: 0 0.625rem;
+		text-decoration: none;
+	}
+
+	.theme-switch label {
+		cursor: pointer;
+		width: 28px;
+	}
+
+	a.language:hover,
+	.theme-switch label:hover {
+		color: var(--ink);
+	}
+
+	.language[aria-current],
+	.theme-switch label:has(:checked) {
+		background: color-mix(in srgb, var(--ink) 10%, transparent);
+		color: var(--ink);
+	}
+
+	.theme-switch label:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	@media (width < 30rem) {
+		footer {
+			align-items: start;
+			flex-direction: column;
+			padding-top: var(--space-2);
+		}
+
+		footer nav {
+			flex-direction: column;
+		}
+
+		footer a,
+		.credit {
+			padding-block: 0.5rem;
+		}
+
+		footer nav::before {
+			content: none;
+		}
+
+		.preferences {
+			margin: var(--space-1) 0 0;
+		}
+
+		a.language {
+			padding-block: 0;
+		}
 	}
 </style>

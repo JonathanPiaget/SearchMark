@@ -28,6 +28,8 @@ pendingFolderIn: dans
 expandHint: déplier
 enterFolderHint: entrer dans le dossier
 leaveScopeHint: sortir de {folder}
+scopeLeft: Sorti de {folder}
+folderExpanded: "{folder} déplié"
 scopeSearchHint: recherche limitée à ce dossier
 keyShift: Maj
 keySpace: Espace
@@ -89,6 +91,7 @@ pathLabel: "Chemin :"
 emptyFolderMessage: Ce dossier est vide
 includeSubfolders: Inclure les sous-dossiers
 searchInScope: Rechercher dans ce dossier…
+searchInFolder: Rechercher dans {folder}
 searchAll: Rechercher favoris et dossiers…
 typeToSearch: Tapez pour rechercher favoris et dossiers
 noResultsFor: Aucun résultat pour « {query} »
@@ -102,7 +105,6 @@ confirmOpenAll: Ouvrir $1 onglets ?
 openAllFailed:
   1: 1 favori n'a pas pu être ouvert.
   n: $1 favoris n'ont pas pu être ouverts.
-bookmarkToolbar: Barre de favoris
 fuzzySearch: Recherche tolérante
 fuzzySearchDescription: "Tolérer les fautes et les abréviations dans la recherche de dossiers et de favoris : « vacanses » ou « vcnce » trouvent « Vacances »"
 artificialIntelligence: Intelligence artificielle
@@ -133,3 +135,5 @@ support: Soutenir
 supportMessage: Si SearchMark vous est utile, pensez à soutenir son développement ou à laisser un avis. Vos retours aident les autres à découvrir cette extension !
 buyMeACoffee: M'offrir un café
 rateExtension: Noter l'extension
+extName: "SearchMark : ajoutez et retrouvez vos favoris"
+extDescription: Enregistrez une page dans le bon dossier des favoris de votre navigateur, et retrouvez-la en quelques secondes.

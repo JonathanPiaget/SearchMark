@@ -83,6 +83,61 @@ describe('setTheme', () => {
 	});
 });
 
+describe('setTheme - circular reveal', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('centres the circle on the button and cancels the reveal once the transition ends', async () => {
+		const cancel = vi.fn();
+		const animate = vi.fn(() => ({ cancel }));
+		const finished = Promise.resolve();
+		vi.stubGlobal('document', {
+			documentElement: { setAttribute: vi.fn(), animate },
+			startViewTransition: (update: () => Promise<void>) => ({
+				ready: update(),
+				finished,
+			}),
+		});
+		vi.stubGlobal('window', {
+			innerWidth: 400,
+			innerHeight: 600,
+			matchMedia: () => ({ matches: false }),
+		});
+		stubLocalStorage();
+		const keyboardClick = {
+			clientX: 0,
+			clientY: 0,
+			currentTarget: {
+				getBoundingClientRect: () => ({
+					left: 300,
+					top: 10,
+					width: 40,
+					height: 32,
+				}),
+			},
+		} as unknown as MouseEvent;
+
+		const { setTheme } = await freshUseTheme();
+		await setTheme('dark', keyboardClick);
+		await finished;
+
+		expect(animate).toHaveBeenCalledWith(
+			{
+				clipPath: [
+					expect.stringMatching(/^circle\(.+px at 320px 26px\)$/),
+					'circle(0px at 320px 26px)',
+				],
+			},
+			expect.objectContaining({
+				fill: 'forwards',
+				pseudoElement: '::view-transition-old(root)',
+			}),
+		);
+		expect(cancel).toHaveBeenCalledOnce();
+	});
+});
+
 describe('cycleTheme', () => {
 	it('cycles auto → light → dark → auto and persists each step', async () => {
 		const { currentTheme, cycleTheme } = await freshUseTheme();

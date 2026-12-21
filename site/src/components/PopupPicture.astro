@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Language } from '../languages';
+
+interface Props {
+	language: Language;
+	alt: string;
+	feature: string;
+}
+
+const { language, alt, feature } = Astro.props;
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+	'../popup-pictures/*.png',
+	{ eager: true },
+);
+const picture = (theme: string) => {
+	const name = `${feature}-${language}-${theme}`;
+	const found = pictures[`../popup-pictures/${name}.png`];
+	if (!found) throw new Error(`No popup picture ${name}`);
+	return found.default;
+};
+---
+
+<div class="feature-picture">
+	{
+		['light', 'dark'].map((theme) => (
+			<Image
+				class={theme}
+				src={picture(theme)}
+				alt={alt}
+				width={picture(theme).width / 2}
+				densities={[1, 2]}
+				format="webp"
+			/>
+		))
+	}
+</div>
+
+<style>
+	img {
+		display: block;
+		height: auto;
+		max-width: 100%;
+	}
+
+	.feature-picture {
+		border: 1px solid var(--line-strong);
+		border-radius: 8px;
+		max-width: 100%;
+		overflow: hidden;
+		width: fit-content;
+	}
+
+	.dark {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root:not(:has(> head > meta[name='color-scheme'][content='light'])) .light {
+			display: none;
+		}
+
+		:root:not(:has(> head > meta[name='color-scheme'][content='light'])) .dark {
+			display: block;
+		}
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) .light {
+		display: none;
+	}
+
+	:root:has(> head > meta[name='color-scheme'][content='dark']) .dark {
+		display: block;
+	}
+</style>

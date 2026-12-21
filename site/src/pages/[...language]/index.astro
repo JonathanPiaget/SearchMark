@@ -1,56 +1,280 @@
 ---
-import { Image } from 'astro:assets';
-import chromeStore from '../../../../.github/assets/chrome-store.svg';
-import firefoxAddons from '../../../../.github/assets/firefox-addons.svg';
+import Demo from '../../components/Demo.astro';
+import PopupPicture from '../../components/PopupPicture.astro';
+import { withKeys } from '../../keys';
 import { languageOf, languagePaths, STRINGS } from '../../languages';
 import Layout from '../../layouts/Layout.astro';
+import chromeLettering from '../../store-badges/chrome-store-lettering.svg';
+import chromeLogo from '../../store-badges/chrome-store-logo.svg';
+import firefoxLettering from '../../store-badges/firefox-addons-lettering.svg';
+import firefoxLogo from '../../store-badges/firefox-addons-logo.svg';
 
 export const getStaticPaths = languagePaths;
 
-const { home, stores } = STRINGS[languageOf(Astro.currentLocale)];
+const language = languageOf(Astro.currentLocale);
+const { home, stores } = STRINGS[language];
 ---
 
 <Layout>
-	<h1>{home.headline}</h1>
-	<p>{home.tagline}</p>
+	<div class="intro">
+		<h1>{home.headline}</h1>
+		<p class="tagline">{home.tagline}</p>
 
-	<p class="stores">
-		<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
-			<Image src={chromeStore} loading="eager" alt={stores.chrome} height="60" />
-		</a>
-		<a href="https://addons.mozilla.org/firefox/addon/searchmark/">
-			<Image src={firefoxAddons} loading="eager" alt={stores.firefox} height="60" />
-		</a>
-	</p>
+		<ul class="points">
+			{
+				home.points.map((point) => (
+					<li>
+						<h2>{point.title}</h2>
+						<p>{point.text}</p>
+					</li>
+				))
+			}
+		</ul>
 
-	<ul class="points">
-		{
-			home.points.map((point) => (
-				<li>
-					<h2>{point.title}</h2>
-					<p>{point.text}</p>
-				</li>
-			))
-		}
-	</ul>
+		<p class="stores">
+			<a href="https://chromewebstore.google.com/detail/searchmark/ojcnjoecdiojbelkehfhibhljjaocfaf">
+				<span class="drawn" style={`--lettering: url(${chromeLettering.src})`}>
+					<img src={chromeLogo.src} alt={stores.chrome} />
+				</span>
+			</a>
+			<a href="https://addons.mozilla.org/firefox/addon/searchmark/">
+				<span class="drawn" style={`--lettering: url(${firefoxLettering.src})`}>
+					<img src={firefoxLogo.src} alt={stores.firefox} />
+				</span>
+			</a>
+		</p>
+
+		<Demo
+			title={home.demoTitle}
+			reset={home.demoReset}
+			hints={home.demoHints}
+			controls={home.demoControls}
+		/>
+	</div>
+
+	<section class="features">
+		<h2>{home.features.title}</h2>
+		<ul>
+			{
+				Object.entries(home.features.list).map(([feature, { title, text, picture }]) => (
+					<li>
+						<div>
+							<h3>{title}</h3>
+							<p set:html={withKeys(text)} />
+						</div>
+						<PopupPicture language={language} feature={feature} alt={picture} />
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </Layout>
 
 <style>
+	.tagline {
+		font-size: var(--size-lead);
+		margin: var(--gap-title) 0 var(--gap-block);
+		max-width: 34rem;
+		text-wrap: pretty;
+	}
+
 	.stores {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1rem;
+		margin: var(--gap-block) 0 0;
+	}
+
+	.stores a {
+		border-radius: 8px;
+		display: flex;
+		transition: translate 150ms;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.stores a:hover {
+			translate: 0 -2px;
+		}
+	}
+
+	.drawn {
+		background: light-dark(#ffffff, #222222);
+		border: 1px solid light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 16%));
+		border-radius: 8px;
+		box-sizing: border-box;
+		display: block;
+		height: 60px;
+		overflow: hidden;
+		position: relative;
+		width: 201px;
+	}
+
+	.drawn img {
+		height: 100%;
+		left: -1px;
+		position: absolute;
+		top: -1px;
+		width: auto;
+	}
+
+	.drawn::after {
+		background: light-dark(#5f6368, #c7c7c7);
+		content: '';
+		inset: -1px;
+		mask: var(--lettering) left / auto 100% no-repeat;
+		position: absolute;
 	}
 
 	.points {
+		counter-reset: point;
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 		list-style: none;
+		margin: var(--gap-section) 0 0;
 		padding: 0;
 	}
 
+	.points li {
+		column-gap: var(--space-2);
+		counter-increment: point;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.points li::before {
+		align-self: start;
+		background: var(--highlight);
+		border-radius: 3px;
+		color: var(--highlight-ink);
+		content: counter(point, decimal-leading-zero);
+		font-family: var(--mono);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		grid-row: 1 / span 2;
+		line-height: 1.3;
+		padding: 0 0.3em;
+	}
+
 	.points h2 {
-		font-size: 1.125rem;
+		font-size: var(--size-body);
+		font-weight: 600;
+		line-height: 1.3;
+		margin: 0 0 0.5rem;
+	}
+
+	.points p {
+		color: var(--ink-dim);
+		margin: 0;
+		max-width: 32rem;
+		text-wrap: pretty;
+	}
+
+	.features {
+		margin-top: var(--gap-section);
+	}
+
+	.features h2 {
+		font-size: var(--size-display);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		margin: 0 0 var(--gap-block);
+	}
+
+	.features ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.features li {
+		border-top: 1px solid var(--line);
+		display: grid;
+		gap: var(--space-3);
+		padding: var(--space-5) 0;
+	}
+
+	.features h3 {
+		font-size: var(--size-lead);
+		font-weight: 600;
+		line-height: 1.3;
+		margin: 0 0 var(--space-1);
+	}
+
+	.features p {
+		color: var(--ink-dim);
+		margin: 0;
+		max-width: 32rem;
+		text-wrap: pretty;
+	}
+
+	@media (width >= 76rem) {
+		.features {
+			margin-top: 0;
+		}
+
+		.features li {
+			column-gap: var(--space-4);
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.stores {
+			grid-row: 3;
+			margin-top: 0;
+		}
+
+		.points {
+			align-content: space-between;
+			align-self: stretch;
+			grid-row: 4;
+		}
+	}
+</style>
+
+<style is:global>
+	.fake-browser {
+		margin-top: var(--gap-section);
+	}
+
+	@media (width < 40rem) {
+		.fake-browser {
+			display: none;
+		}
+	}
+
+	@media (width >= 76rem) {
+		.intro {
+			align-items: start;
+			column-gap: var(--space-4);
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) clamp(40rem, 50vw, 45rem);
+			grid-template-rows: repeat(3, auto) 1fr;
+			/* room for the popup when it hangs below the window */
+			padding-bottom: 12rem;
+			reading-flow: grid-columns;
+		}
+
+		.intro > :where(:not(.fake-browser)) {
+			grid-column: 1;
+		}
+
+		main > .intro > :is(h1, .tagline) {
+			grid-column: 1 / -1;
+			max-width: none;
+		}
+
+		.fake-browser {
+			grid-column: 2;
+			grid-row: 3 / span 2;
+			margin-top: 0;
+			position: relative;
+		}
+	}
+
+	@media (width >= 76rem) and (height >= 54rem) {
+		.fake-browser {
+			position: sticky;
+			top: var(--space-6);
+		}
 	}
 </style>

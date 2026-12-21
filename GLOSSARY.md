@@ -22,6 +22,10 @@ _Avoid_: bookmarks bar, toolbar folder, root folder
 The titles of a folder's ancestors and of the folder itself, joined with " > ", starting at a child of the bookmark toolbar's level. A bookmark's path is the path of the folder that holds it.
 _Avoid_: parentPath, folderPath, breadcrumb, location
 
+**Address**:
+A bookmark's URL without its scheme, `www.`, query and fragment, e.g. `github.com/vuejs/core/issues`. Search compares it as the result shows it, not percent-decoded. A URL without `scheme://` (`javascript:`, `data:`) has no address.
+_Avoid_: domain, host, site, link
+
 ### Saving
 
 **Current tab**:
@@ -59,7 +63,7 @@ Typing in the folder picker to find a folder by title. Results show each folder'
 _Avoid_: folder filter, autocomplete
 
 **Search**:
-Typing in the Search view's single input to find folders and bookmarks by title, across all bookmarks or, when a scope is set, inside it.
+Typing in the Search view's single input to find folders by title and bookmarks by title or address, across all bookmarks or, when a scope is set, inside it.
 _Avoid_: bookmark filter, bookmark search, global search, filter
 
 **Scope**:
@@ -67,11 +71,11 @@ The folder a search is narrowed to, shown as a chip in the input. In the Search 
 _Avoid_: folder filter, selected folder, current folder, context, parent
 
 **Fuzzy matching** / **Exact matching**:
-The two ways a typed query is compared to a title. Both ignore case and accents ("developpement" finds "Développement"). Fuzzy accepts skipped letters as long as they stay in order, and tolerates typos (a swapped, wrong, extra or missing letter) in each word of the query, the longer the word the more typos; exact requires a substring. In both modes the matched letters are highlighted in the result; for a typo-corrected word the whole word is highlighted. One setting, on by default and changed in Settings, applies to both folder search and search; when a search finds nothing, the empty state offers to switch it on.
+The two ways a typed query is compared to a title or an address. Both ignore case and accents ("developpement" finds "Développement"). Fuzzy accepts skipped letters as long as they stay in order, and tolerates typos (a swapped, wrong, extra or missing letter) in each word of the query, the longer the word the more typos; the words of a query may be spread over a bookmark's title and address. Exact requires a substring of the title or of the address. In both modes the matched letters are highlighted in the result's title and URL; for a typo-corrected word the whole word is highlighted. One setting, on by default and changed in Settings, applies to both folder search and search; when a search finds nothing, the empty state offers to switch it on.
 _Avoid_: fuzzy search, strict, substring mode
 
 **Typo tier**:
-The second pass of fuzzy matching, run on titles fuzzysort rejected: each query word must be within its typo budget (0 typos under 5 letters, 1 from 5, 2 from 9) of the start of some title word. Its matches rank after fuzzysort's. See `docs/adr/0001-typo-tier-next-to-fuzzysort.md`.
+The second pass of fuzzy matching, run on what fuzzysort rejected: each query word must be within its typo budget (0 typos under 5 letters, 1 from 5, 2 from 9) of the start of some word of the title or, for a bookmark, of the address. Its matches rank after fuzzysort's. See `docs/adr/0001-typo-tier-next-to-fuzzysort.md`.
 _Avoid_: typo-tolerant matching, typo matcher, second pass
 
 **Recursive**:
@@ -95,7 +99,7 @@ The popup running on the public site for a visitor to try, on the sample bookmar
 _Avoid_: playground, preview, live example
 
 **Sample bookmarks**:
-The made-up bookmark tree and current tab shown wherever SearchMark is presented outside a real browser profile: the demo and the store screenshots.
+The made-up bookmark tree and current tab shown wherever SearchMark is presented outside a real browser profile: the demo and the store screenshots. The current tab is searchmark.ch. In the demo, folder titles and the current tab's title are in the page's language; bookmark titles that are brand names stay as they are.
 _Avoid_: demo data, fixtures, fake bookmarks
 
 **Fake browser**:

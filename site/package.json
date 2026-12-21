@@ -4,10 +4,11 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "astro dev",
-		"build": "astro build"
+		"dev": "node copy-popup.mjs && astro dev",
+		"build": "node copy-popup.mjs && astro build"
 	},
 	"dependencies": {
+		"@astrojs/sitemap": "^3.7.7",
 		"astro": "^7.4.0"
 	}
 }

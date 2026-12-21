@@ -2,6 +2,11 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import {
+	BOOKMARKED_TAB,
+	SAMPLE_BOOKMARKS,
+	SAMPLE_TAB,
+} from './sample-bookmarks.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -21,77 +26,6 @@ const LOCALE = 'en';
 export const TARGETS = [
 	{ store: 'chrome', viewport: { width: 640, height: 400 } }, // -> 1280x800
 	{ store: 'firefox', viewport: { width: 1200, height: 900 } }, // -> 2400x1800
-];
-
-// The current tab is simulated; the popup reads url/title from it automatically.
-const DEMO_TAB = {
-	url: 'https://piagetjonathan.ch',
-	title: 'Jonathan Piaget - Full-Stack Developer | Neuchâtel, Switzerland',
-};
-// A tab whose URL matches a demo bookmark, so the "already saved" card shows.
-const BOOKMARKED_TAB = {
-	url: 'https://news.ycombinator.com/',
-	title: 'Hacker News',
-};
-
-const DEMO_BOOKMARKS = [
-	{
-		folder: 'Work',
-		items: [
-			{ title: 'Linear', url: 'https://linear.app' },
-			{ title: 'Figma', url: 'https://figma.com' },
-			{ title: 'GitHub', url: 'https://github.com' },
-		],
-		children: [
-			{
-				folder: 'Design',
-				children: [
-					{
-						folder: 'Design Systems',
-						items: [{ title: 'Radix UI', url: 'https://www.radix-ui.com' }],
-					},
-				],
-			},
-		],
-	},
-	{
-		folder: 'Learning',
-		children: [
-			{
-				folder: 'Web Design',
-				items: [
-					{ title: 'Refactoring UI', url: 'https://www.refactoringui.com' },
-				],
-			},
-		],
-	},
-	{
-		folder: 'Reading',
-		items: [
-			{ title: 'Hacker News', url: BOOKMARKED_TAB.url },
-			{ title: 'GitHub Blog', url: 'https://github.blog' },
-			{ title: 'The Verge', url: 'https://www.theverge.com' },
-			{ title: 'Ars Technica', url: 'https://arstechnica.com' },
-		],
-		children: [
-			{
-				folder: 'Design Blogs',
-				items: [
-					{
-						title: 'Smashing Magazine',
-						url: 'https://www.smashingmagazine.com',
-					},
-				],
-			},
-		],
-	},
-	{
-		folder: 'Recipes',
-		items: [
-			{ title: 'Serious Eats', url: 'https://www.seriouseats.com' },
-			{ title: 'NYT Cooking', url: 'https://cooking.nytimes.com' },
-		],
-	},
 ];
 
 // One screenshot per scene; all light, with a final dark-mode showcase.
@@ -148,6 +82,30 @@ export const SCENES = [
 		layout: layoutPromo,
 		caption: 'Save and find bookmarks in a keystroke',
 	},
+	{
+		id: 'social-card',
+		stores: ['chrome'],
+		viewport: { width: 600, height: 315 }, // -> 1200x630 link preview
+		theme: 'light',
+		setup: setupFolderSearch,
+		keepFocus: true,
+		layout: layoutPromo,
+		caption: 'Save and find bookmarks in a keystroke',
+		output: 'site/src/social-card.png',
+	},
+	{
+		id: 'social-card-fr',
+		stores: ['chrome'],
+		viewport: { width: 600, height: 315 },
+		theme: 'light',
+		setup: setupSave,
+		layout: layoutPromo,
+		caption: 'Rangez et retrouvez vos favoris en quelques secondes',
+		shortcutHint: "enregistre l'onglet courant",
+		// the site's demo already shows the popup in French, with French bookmarks
+		popupPicture: 'screenshots/social-card-popup-fr.png',
+		output: 'site/src/social-card-fr.png',
+	},
 ];
 
 async function setupSave() {
@@ -187,7 +145,7 @@ async function injectDemoBookmarks(serviceWorker) {
 			}
 		};
 		await createFolders(toolbarId, bookmarks);
-	}, DEMO_BOOKMARKS);
+	}, SAMPLE_BOOKMARKS);
 }
 
 async function disableFuzzy(serviceWorker) {
@@ -416,9 +374,12 @@ async function layoutBrowserFrame(page, frame, caption, tab) {
 
 // Store promo art: the brand on a violet gradient. The wide marquee also shows
 // the live popup; the small tile has no room to keep it readable.
-async function layoutPromo(page, frame, caption) {
+async function layoutPromo(page, frame, caption, _tab, scene) {
+	const popupPicture =
+		scene.popupPicture &&
+		`data:image/png;base64,${readFileSync(resolve(ROOT, scene.popupPicture), 'base64')}`;
 	await page.evaluate(
-		({ width, height, caption }) => {
+		async ({ width, height, caption, shortcutHint, popupPicture }) => {
 			const u = height / 100;
 			const px = (n) => `${Math.round(n * u)}px`;
 			const el = (tag, style, text) => {
@@ -427,7 +388,7 @@ async function layoutPromo(page, frame, caption) {
 				if (text) node.textContent = text;
 				return node;
 			};
-			const wide = width > 2 * height;
+			const wide = width > 1.8 * height;
 
 			Object.assign(document.body.style, {
 				margin: '0',
@@ -537,9 +498,7 @@ async function layoutPromo(page, frame, caption) {
 					),
 				);
 			}
-			shortcut.append(
-				el('span', { marginLeft: px(1) }, 'quick-saves the current tab'),
-			);
+			shortcut.append(el('span', { marginLeft: px(1) }, shortcutHint));
 			document.body.append(shortcut);
 
 			Object.assign(app.style, {
@@ -553,13 +512,26 @@ async function layoutPromo(page, frame, caption) {
 					'0 24px 60px rgba(10, 0, 40, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12)',
 			});
 			const container = document.querySelector('.container');
+			if (popupPicture) {
+				const picture = el('img', { display: 'block', width: '100%' });
+				picture.src = popupPicture;
+				await picture.decode();
+				container.style.padding = '0';
+				container.replaceChildren(picture);
+			}
 			const rect = container.getBoundingClientRect();
 			container.style.zoom = Math.min(
 				(86 * u) / rect.height,
 				(0.42 * width) / rect.width,
 			);
 		},
-		{ width: frame.width, height: frame.height, caption },
+		{
+			width: frame.width,
+			height: frame.height,
+			caption,
+			shortcutHint: scene.shortcutHint ?? 'quick-saves the current tab',
+			popupPicture,
+		},
 	);
 }
 
@@ -593,7 +565,7 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 				value: () => locale,
 			});
 		},
-		{ tab: scene.tab ?? DEMO_TAB, msgs: messages, locale: LOCALE },
+		{ tab: scene.tab ?? SAMPLE_TAB, msgs: messages, locale: LOCALE },
 	);
 
 	await page.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -610,10 +582,18 @@ async function capturePopup(context, extensionId, target, scene, messages) {
 	await page.waitForTimeout(350);
 	const layout =
 		scene.layout ?? (scene.browserFrame ? layoutBrowserFrame : layoutFrame);
-	await layout(page, viewport, scene.caption ?? '', scene.tab ?? DEMO_TAB);
+	await layout(
+		page,
+		viewport,
+		scene.caption ?? '',
+		scene.tab ?? SAMPLE_TAB,
+		scene,
+	);
 	await page.waitForTimeout(150);
 
-	const outputPath = resolve(OUTPUT_DIR, target.store, `${scene.id}.png`);
+	const outputPath = scene.output
+		? resolve(ROOT, scene.output)
+		: resolve(OUTPUT_DIR, target.store, `${scene.id}.png`);
 	mkdirSync(dirname(outputPath), { recursive: true });
 	await page.screenshot({ path: outputPath });
 	await page.close();

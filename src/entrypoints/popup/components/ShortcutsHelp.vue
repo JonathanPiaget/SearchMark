@@ -8,8 +8,16 @@
     <span class="shortcuts-icon"><IconKeyboard /></span>
   </button>
 
-  <div v-if="isOpen" class="shortcuts-overlay" @click.self="close">
-    <div class="shortcuts-panel" role="dialog" :aria-label="i18n.t('shortcutsTitle')">
+  <dialog
+    v-if="isRendered"
+    ref="dialog"
+    class="shortcuts-panel"
+    :aria-label="i18n.t('shortcutsTitle')"
+    @cancel.prevent="close"
+    @keydown.esc.prevent.stop="close"
+    @click.self="close"
+  >
+    <div class="shortcuts-panel-body">
       <div class="shortcuts-panel-header">
         <span class="shortcuts-panel-title">
           <IconKeyboard class="shortcuts-panel-title-icon" />
@@ -42,11 +50,12 @@
         >{{ i18n.t('shortcutChange') }}</button>
       </div>
     </div>
-  </div>
+  </dialog>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useModalDialog } from '@/composables/useModalDialog';
 import { getOpenShortcut, getQuickSaveShortcut } from '@/utils/commands';
 import { i18n } from '@/utils/i18n';
 import IconKeyboard from '~icons/lucide/keyboard';
@@ -54,6 +63,8 @@ import IconX from '~icons/lucide/x';
 import ShortcutKeys from './ShortcutKeys.vue';
 
 const isOpen = ref(false);
+const dialog = ref<HTMLDialogElement>();
+const { isRendered } = useModalDialog(dialog, isOpen);
 const isMac = navigator.userAgent.includes('Mac');
 const isFirefox = navigator.userAgent.includes('Firefox');
 const openShortcut = ref(isMac ? 'Command+Shift+X' : 'Ctrl+Shift+X');
@@ -69,22 +80,12 @@ const openShortcutsPage = async () => {
 	await browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
 };
 
-const handleKeydown = (event: KeyboardEvent) => {
-	if (event.key === 'Escape') {
-		event.stopPropagation();
-		event.preventDefault();
-		close();
-	}
-};
-
 const open = () => {
 	isOpen.value = true;
-	window.addEventListener('keydown', handleKeydown, true);
 };
 
 const close = () => {
 	isOpen.value = false;
-	window.removeEventListener('keydown', handleKeydown, true);
 };
 
 onMounted(async () => {
@@ -94,10 +95,6 @@ onMounted(async () => {
 	]);
 	if (open) openShortcut.value = open;
 	if (quickSave) quickSaveShortcut.value = quickSave;
-});
-
-onUnmounted(() => {
-	window.removeEventListener('keydown', handleKeydown, true);
 });
 </script>
 
@@ -131,24 +128,25 @@ onUnmounted(() => {
   display: inline-block;
 }
 
-.shortcuts-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+.shortcuts-panel::backdrop {
   background: var(--shadow-primary);
   backdrop-filter: blur(1px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .shortcuts-panel {
-  width: 100%;
+  width: calc(100% - 32px);
+  max-width: 418px;
+  overscroll-behavior: contain;
   background: var(--bg-secondary);
   border: 1px solid var(--border-primary);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 0;
+}
+
+.shortcuts-panel-body {
   padding: 16px;
 }
 

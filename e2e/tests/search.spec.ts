@@ -3,6 +3,7 @@ import { expect, test } from '../fixtures';
 import {
 	findTabIdByUrl,
 	getStorage,
+	getToolbarTitle,
 	openPopup,
 	seedBookmarks,
 	setStorage,
@@ -73,7 +74,11 @@ test('a scope lists its subfolder items and narrows the search within it', async
 
 	await searchInput(popup).fill('');
 	await searchInput(popup).press('ArrowDown');
-	const subRow = popup.locator('.search-view .folder-item', { hasText: 'Sub' });
+	const toolbar = await getToolbarTitle(serviceWorker);
+	const subRow = popup.getByRole('button', {
+		name: `Sub, Folder, ${toolbar} > Work`,
+		exact: true,
+	});
 	await expect(subRow).toBeFocused();
 	await subRow.press('Enter');
 	await expect(popup.locator('.search-view .scope-chip')).toHaveText('Sub');
@@ -115,6 +120,31 @@ test('search without a scope opens a matching bookmark in a new tab', async ({
 	await expect
 		.poll(() => findTabIdByUrl(serviceWorker, 'https://example.com/alpha'))
 		.not.toBeNull();
+});
+
+test('a bookmark found by its address has the matched letters highlighted in its url', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await seedBookmarks(serviceWorker, [
+		{
+			folder: 'Reading',
+			items: [{ title: 'Dashboard', url: 'https://www.github.com/vuejs' }],
+		},
+	]);
+
+	const popup = await openPopup(context, extensionId);
+	await switchToSearch(popup);
+
+	await searchInput(popup).fill('github');
+
+	const url = popup.locator('.search-view .bookmark-url');
+	await expect(url).toHaveText('https://www.github.com/vuejs');
+	await expect(url.locator('.highlight')).toHaveText('github');
+	await expect(
+		popup.locator('.search-view .bookmark-title .highlight'),
+	).toHaveCount(0);
 });
 
 test('shows an error box instead of a blank list when bookmarks fail to load', async ({

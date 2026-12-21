@@ -31,40 +31,38 @@ const damerauLevenshtein = (a: string, b: string, max: number): number => {
 	return cell(previous, b.length);
 };
 
-// Title words are cut to about the query word's length so a word still being typed matches.
-const wordMatchesWithTypos = (titleWord: string, queryWord: string) => {
+// Text words are cut to about the query word's length so a word still being typed matches.
+const wordMatchesWithTypos = (textWord: string, queryWord: string) => {
 	const budget = typoBudget(queryWord.length);
 	for (
 		let cut = queryWord.length - budget;
 		cut <= queryWord.length + budget;
 		cut++
 	) {
-		if (
-			damerauLevenshtein(queryWord, titleWord.slice(0, cut), budget) <= budget
-		)
+		if (damerauLevenshtein(queryWord, textWord.slice(0, cut), budget) <= budget)
 			return true;
 	}
 	return false;
 };
 
 export const matchWordsWithTypos = (
-	title: string,
+	text: string,
 	query: string,
 ): number[] | null => {
 	const queryWords = foldAccents(query).folded.match(WORD);
 	if (!queryWords) return null;
 
-	const { folded, originalIndexes } = foldAccents(title);
-	const titleWords = [...folded.matchAll(WORD)];
+	const { folded, originalIndexes } = foldAccents(text);
+	const textWords = [...folded.matchAll(WORD)];
 	const indexes = new Set<number>();
 	for (const queryWord of queryWords) {
-		const titleWord = titleWords.find(([word]) =>
+		const textWord = textWords.find(([word]) =>
 			wordMatchesWithTypos(word, queryWord),
 		);
-		if (!titleWord) return null;
+		if (!textWord) return null;
 		for (const index of originalIndexes(
-			titleWord.index,
-			titleWord.index + titleWord[0].length,
+			textWord.index,
+			textWord.index + textWord[0].length,
 		))
 			indexes.add(index);
 	}

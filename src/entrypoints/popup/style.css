@@ -30,9 +30,9 @@ body {
 }
 
 /* Circular theme transition (View Transitions API).
-   Disable the browser's default cross-fade so the expanding clip-path circle
-   is visible. The circle grows when switching to dark and shrinks back to
-   light, driven from useTheme.ts. */
+   Disable the browser's default cross-fade so the clip-path circle is visible.
+   To light, the new page grows from the button; to dark, the old page sits on
+   top and shrinks onto it. Driven from useTheme.ts. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation: none;
@@ -53,6 +53,15 @@ html[data-theme="dark"]::view-transition-old(root) {
 
 html[data-theme="dark"]::view-transition-new(root) {
 	z-index: 1;
+}
+
+/* The new page must show its final colours at once, or the circle's edge
+   separates two near-identical shades while the 0.2s colour fades run. */
+html:active-view-transition *,
+html:active-view-transition *::before,
+html:active-view-transition *::after {
+	/* biome-ignore lint/complexity/noImportantStyles: has to beat every component's own transition */
+	transition: none !important;
 }
 
 button {
