@@ -25,7 +25,7 @@ import IconX from '~icons/lucide/x';
 const emit = defineEmits<{ dismiss: [] }>();
 
 const openSettings = () => {
-	browser.runtime.openOptionsPage();
+	browser.tabs.create({ url: browser.runtime.getURL('/settings.html#ai') });
 	window.close();
 };
 </script>

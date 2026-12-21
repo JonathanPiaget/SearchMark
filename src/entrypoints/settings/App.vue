@@ -121,7 +121,7 @@
         </div>
       </section>
 
-      <section class="settings-section">
+      <section ref="aiSection" class="settings-section">
         <h2>{{ i18n.t('artificialIntelligence') }}</h2>
 
         <div v-if="hasApiKey" class="setting-item">
@@ -203,7 +203,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAccount } from '@/composables/useAccount';
 import {
 	useAiRecommendationFlag,
@@ -286,6 +286,15 @@ const handleNotificationsToggle = async () => {
 	}
 };
 
+const aiSection = ref<HTMLElement | null>(null);
+const showAiSetup = async () => {
+	await nextTick();
+	aiSection.value?.scrollIntoView();
+	aiSection.value
+		?.querySelector<HTMLElement>('#signup-email, #ai-recommendation-toggle')
+		?.focus({ preventScroll: true });
+};
+
 onMounted(async () => {
 	await initTheme();
 	selectedFolderId.value = (await getSeeLaterFolderId()) ?? '';
@@ -297,6 +306,7 @@ onMounted(async () => {
 	notificationsEnabled.value = await browser.permissions.contains({
 		permissions: ['notifications'],
 	});
+	if (location.hash === '#ai') await showAiSetup();
 	await loadAccount();
 });
 
