@@ -59,3 +59,21 @@ test('shows an inline error and keeps the popup open when the save fails', async
 	const children = await listBookmarks(serviceWorker, ids.Reading ?? '');
 	expect(children).toHaveLength(0);
 });
+
+test('typing in the folder field right after leaving it keeps the list open', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await seedBookmarks(serviceWorker, [{ folder: 'Reading' }]);
+	const popup = await openPopup(context, extensionId, { tab: TAB });
+	await expect(popup.locator('#folder-search')).toBeFocused();
+
+	await popup.clock.install();
+	await popup.focus('#title');
+	await popup.fill('#folder-search', 'Reading');
+	await popup.clock.runFor(300);
+
+	await expect(popup.locator('.dropdown-container')).toBeVisible();
+	await expect(popup.locator('#folder-search')).toHaveValue('Reading');
+});

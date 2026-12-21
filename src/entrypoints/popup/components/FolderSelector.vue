@@ -396,7 +396,10 @@ const clearSelection = () => {
 	folderInput.value?.focus();
 };
 
+let pendingBlur: ReturnType<typeof setTimeout> | undefined;
+
 const onFocus = () => {
+	clearTimeout(pendingBlur);
 	picker.onFocus();
 	// Firefox keeps the old scrollLeft after clearing, which renders the
 	// placeholder right-aligned with a leading ellipsis. Reset it.
@@ -410,7 +413,7 @@ const onBlur = (event: FocusEvent) => {
 	if (relatedTarget && dropdownRef.value?.contains(relatedTarget)) {
 		return;
 	}
-	setTimeout(picker.onBlur, 150);
+	pendingBlur = setTimeout(picker.onBlur, 150);
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
