@@ -39,7 +39,7 @@
 	--highlight-selected: var(--hl-bg);
 	--highlight-text: var(--hl-text);
 	--error-bg: #fef2f2;
-	--error-text: #dc2626;
+	--error-text: #b91c1c;
 	--error-border: #fecaca;
 	--success: oklch(0.55 0.15 158);
 	--warning-bg: #fffbeb;
