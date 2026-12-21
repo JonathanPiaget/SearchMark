@@ -32,6 +32,7 @@ export default defineConfig({
 		},
 		browser_specific_settings: {
 			gecko: {
+				id: '{a9cf3113-afb3-49cd-8fb2-2bd37e89943d}',
 				data_collection_permissions: {
 					required: ['none'],
 				},
