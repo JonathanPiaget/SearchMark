@@ -44,7 +44,16 @@ test('with an API key stored, the AI suggestion setting replaces the signup form
 
 	await toggle.check();
 	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeVisible();
+	await expect(settings.getByLabel('API key')).toBeHidden();
+
+	await settings.getByRole('button', { name: 'Change key' }).click();
 	await expect(settings.getByLabel('API key')).toBeVisible();
+
+	await settings.getByRole('button', { name: 'Cancel' }).click();
+	await expect(settings.getByLabel('API key')).toBeHidden();
+	await expect(
+		settings.getByRole('button', { name: 'Change key' }),
+	).toBeVisible();
 	await expect
 		.poll(() => getStorage(serviceWorker, 'searchmark_aiRecommendation'))
 		.toBe(true);
@@ -69,6 +78,7 @@ test('pasting an API key turns the setting on and shows the account', async ({
 	await expect(settings.getByLabel('AI suggestion (beta)')).toBeChecked();
 	await expect(settings.getByLabel('Create an account')).toHaveCount(0);
 	await expect(settings.getByLabel('API key')).toHaveValue('');
+	await expect(settings.getByLabel('API key')).toBeHidden();
 	expect(keys).toEqual(['Bearer pasted-key', 'Bearer pasted-key']);
 });
 

@@ -142,10 +142,10 @@
         </div>
 
         <div
-          class="account-setup"
-          :class="{ 'account-setup-collapsed': !showsAccountSetup, 'account-setup-animated': settingsLoaded }"
+          class="collapsible"
+          :class="{ 'collapsible-collapsed': !showsAccountSetup, 'collapsible-animated': settingsLoaded }"
         >
-          <div class="account-setup-content">
+          <div class="collapsible-content">
             <div v-if="hasApiKey && !keyRejected" class="setting-item">
               <div class="setting-info" role="status">
                 <div class="setting-label">{{ i18n.t('account') }}</div>
@@ -154,14 +154,26 @@
                 </p>
                 <p v-else-if="accountFailure" class="account-failure">{{ i18n.t(accountFailure) }}</p>
               </div>
+              <button
+                type="button"
+                class="reset-button change-key-button"
+                @click="changingKey = !changingKey"
+              >{{ i18n.t(changingKey ? 'cancel' : 'accountChangeKey') }}</button>
             </div>
 
             <div v-if="!hasApiKey || keyRejected" class="setting-item">
               <SignupForm />
             </div>
 
-            <div class="setting-item">
-              <ApiKeyForm :stored-key-rejected="keyRejected" @saved="aiRecommendation = true" />
+            <div
+              class="collapsible"
+              :class="{ 'collapsible-collapsed': !showsKeyForm, 'collapsible-animated': settingsLoaded }"
+            >
+              <div class="collapsible-content">
+                <div class="setting-item">
+                  <ApiKeyForm :stored-key-rejected="keyRejected" @saved="handleKeySaved" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -271,6 +283,15 @@ const showsAccountSetup = computed(
 const keyRejected = computed(
 	() => accountFailure.value === 'accountInvalidKey',
 );
+
+const changingKey = ref(false);
+const showsKeyForm = computed(
+	() => !hasApiKey.value || keyRejected.value || changingKey.value,
+);
+const handleKeySaved = () => {
+	aiRecommendation.value = true;
+	changingKey.value = false;
+};
 
 const isFirefox = computed(() => navigator.userAgent.includes('Firefox'));
 
@@ -441,28 +462,28 @@ const handleUseDefaultFolder = async () => {
   color: var(--error-text);
 }
 
-.account-setup {
+.collapsible {
   display: grid;
   grid-template-rows: 1fr;
 }
 
-.account-setup-animated {
+.collapsible-animated {
   transition: grid-template-rows 0.25s ease-out, opacity 0.2s ease-out, visibility 0.25s;
 }
 
-.account-setup-collapsed {
+.collapsible-collapsed {
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
 }
 
-.account-setup-content {
+.collapsible-content {
   min-height: 0;
   overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-setup-animated {
+  .collapsible-animated {
     transition: opacity 0.1s, visibility 0.1s;
   }
 }
@@ -558,6 +579,10 @@ const handleUseDefaultFolder = async () => {
   background-color: var(--bg-tertiary);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
+}
+
+.change-key-button {
+  margin-right: 0;
 }
 
 .folder-selector-wrapper {

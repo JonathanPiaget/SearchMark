@@ -127,6 +127,7 @@ account: Account
 accountBalance:
   1: 1 suggestion left
   n: $1 suggestions left
+accountChangeKey: Change key
 accountInvalidKey: This API key is not valid. Paste another one, or sign up again to get a new key.
 accountUnavailable: SearchMark could not be reached to check your account. Try again in a few minutes.
 suggestFolder: Suggest
