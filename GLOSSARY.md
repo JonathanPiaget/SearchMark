@@ -41,7 +41,7 @@ The folder Quick Save targets. Either chosen by the user in settings, or created
 _Avoid_: quick save folder, read later, default folder
 
 **Existing bookmark**:
-A bookmark whose URL equals the current tab's URL, either as the tab shows it or after tracking parameters were removed when that setting is on. The Save view lists them so the user can see where the page is already saved and delete it.
+A bookmark that points to the current tab's page: same URL, ignoring the scheme (http/https), a leading `www.`, a trailing slash and, when that setting is on, tracking parameters. The Save view lists them so the user can see where the page is already saved and delete it.
 _Avoid_: duplicate, already saved, location
 
 **Tracking parameter**:

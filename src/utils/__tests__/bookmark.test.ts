@@ -60,27 +60,61 @@ describe('findBookmarksByUrl', () => {
 		expect(matches[0]?.id).toBe('1');
 	});
 
-	it('gathers the matches of each distinct url', async () => {
-		const searchSpy = vi
+	const stubSavedUrls = (...saved: string[]) =>
+		vi
 			.spyOn(bookmarks, 'search')
-			.mockImplementation(async (query) => [
-				{
-					id: (query as { url: string }).url,
-					url: (query as { url: string }).url,
-				} as BookmarkTreeNode,
-			]);
+			.mockImplementation(async (query) =>
+				saved
+					.filter((url) => url === (query as { url: string }).url)
+					.map((url) => ({ id: url, url }) as BookmarkTreeNode),
+			);
 
-		const matches = await findBookmarksByUrl(
-			'https://a.com/',
-			'https://a.com/?utm_source=x',
-			'https://a.com/',
+	const urlsFound = async (...urls: string[]) =>
+		(await findBookmarksByUrl(...urls)).map((bookmark) => bookmark.url);
+
+	it('gathers the matches of each url, once each', async () => {
+		stubSavedUrls('https://a.com/', 'https://a.com/?utm_source=x');
+
+		expect(
+			await urlsFound(
+				'https://a.com/',
+				'https://a.com/?utm_source=x',
+				'https://a.com/',
+			),
+		).toEqual(['https://a.com/', 'https://a.com/?utm_source=x']);
+	});
+
+	it.each([
+		['a leading www.', 'https://www.a.com/trends'],
+		['the scheme', 'http://a.com/trends'],
+		['a trailing slash', 'https://a.com/trends/'],
+		['all three at once', 'http://www.a.com/trends/'],
+	])('finds a bookmark that differs by %s', async (_, saved) => {
+		stubSavedUrls(saved);
+
+		expect(await urlsFound('https://a.com/trends')).toEqual([saved]);
+		stubSavedUrls('https://a.com/trends');
+		expect(await urlsFound(saved)).toEqual(['https://a.com/trends']);
+	});
+
+	it('keeps the query significant, and the slash before it optional', async () => {
+		stubSavedUrls(
+			'https://www.a.com/trends/?id=1',
+			'https://a.com/trends?id=2',
 		);
 
-		expect(matches.map((bookmark) => bookmark.url)).toEqual([
-			'https://a.com/',
-			'https://a.com/?utm_source=x',
+		expect(await urlsFound('https://a.com/trends?id=1')).toEqual([
+			'https://www.a.com/trends/?id=1',
 		]);
-		expect(searchSpy).toHaveBeenCalledTimes(2);
+	});
+
+	it('searches a url that is not http(s) as it is', async () => {
+		const searchSpy = stubSavedUrls('file:///tmp/a.html');
+
+		expect(await urlsFound('file:///tmp/a.html')).toEqual([
+			'file:///tmp/a.html',
+		]);
+		expect(searchSpy).toHaveBeenCalledTimes(1);
 	});
 
 	it('returns an empty array when the search throws', async () => {

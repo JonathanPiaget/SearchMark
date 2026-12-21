@@ -40,3 +40,30 @@ test('deleting from "Already saved in" clears the list and the badge', async ({
 		.poll(() => getBadgeText(serviceWorker, tabId as number))
 		.toBe('');
 });
+
+test('a bookmark that differs by scheme, www. and trailing slash is an existing bookmark', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	const tabUrl = 'https://example.com/variant';
+	await seedBookmarks(serviceWorker, [
+		{
+			folder: 'Reading',
+			items: [{ title: 'Variant', url: 'http://www.example.com/variant/' }],
+		},
+	]);
+
+	await openTab(context, tabUrl);
+
+	const tabId = await findTabIdByUrl(serviceWorker, tabUrl);
+	expect(tabId).not.toBeNull();
+	await expect
+		.poll(() => getBadgeText(serviceWorker, tabId as number))
+		.toBe('✓');
+
+	const popup = await openPopup(context, extensionId, {
+		tab: { url: tabUrl, title: 'Variant' },
+	});
+	await expect(popup.locator('.location-item')).toHaveCount(1);
+});
