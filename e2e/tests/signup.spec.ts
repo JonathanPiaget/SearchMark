@@ -34,7 +34,7 @@ test('signing up in French sends the email and says to check the inbox', async (
 	await settings.getByLabel('Créer un compte').fill('a@b.ch');
 	await settings.getByRole('button', { name: 'Envoyer le lien' }).click();
 
-	await expect(settings.getByRole('status')).toContainText(
+	await expect(settings.locator('.signup').getByRole('status')).toContainText(
 		'E-mail en route !a@b.ch',
 	);
 	expect(requests).toEqual([{ language: 'fr', body: { email: 'a@b.ch' } }]);
@@ -50,7 +50,7 @@ test('a rate-limited signup says to try again later', async ({
 	await settings.getByLabel('Create an account').fill('a@b.ch');
 	await settings.getByRole('button', { name: 'Email me the link' }).click();
 
-	await expect(settings.getByRole('status')).toHaveText(
+	await expect(settings.locator('.signup').getByRole('status')).toHaveText(
 		'Too many attempts. Try again in a few minutes.',
 	);
 });

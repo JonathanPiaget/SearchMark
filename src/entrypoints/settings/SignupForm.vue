@@ -141,10 +141,10 @@ const signUp = async () => {
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 500;
-  border: 1px solid var(--accent-primary);
+  border: 1px solid var(--accent-fill);
   border-radius: 6px;
-  background: var(--accent-primary);
-  color: white;
+  background: var(--accent-fill);
+  color: var(--accent-text);
   cursor: pointer;
   flex-shrink: 0;
 }
