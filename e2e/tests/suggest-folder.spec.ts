@@ -138,7 +138,7 @@ test('with no suggestions left, the message says so and can be closed', async ({
 	await answerRecommend(context, 402, { detail: 'No credits left' });
 	await turnSuggestionsOn(serviceWorker);
 	const popup = await openPopup(context, extensionId, { tab: TAB });
-	const suggest = popup.getByRole('button', { name: 'Suggest' });
+	const suggest = popup.getByRole('button', { name: 'Suggest', exact: true });
 
 	await suggest.click();
 
@@ -148,6 +148,38 @@ test('with no suggestions left, the message says so and can be closed', async ({
 
 	await popup.getByRole('button', { name: 'Close the message' }).click();
 	await expect(failure).toHaveCount(0);
+});
+
+test('with no suggestions left, the message offers to buy a pack', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await answerRecommend(context, 402, { detail: 'No credits left' });
+	await context.route('**/billing/checkout', (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({
+					status: 204,
+					headers: { ...CORS, 'access-control-allow-headers': 'authorization' },
+				})
+			: route.fulfill({
+					headers: CORS,
+					json: { url: 'https://pay.example/session' },
+				}),
+	);
+	await turnSuggestionsOn(serviceWorker);
+	const popup = await openPopup(context, extensionId, { tab: TAB });
+	await popup.getByRole('button', { name: 'Suggest' }).click();
+
+	await popup.getByRole('button', { name: 'Buy 300 suggestions' }).click();
+
+	await expect
+		.poll(() =>
+			serviceWorker.evaluate(async () =>
+				(await chrome.tabs.query({})).map((tab) => tab.pendingUrl ?? tab.url),
+			),
+		)
+		.toContain('https://pay.example/session');
 });
 
 test('a rejected key links to the settings', async ({

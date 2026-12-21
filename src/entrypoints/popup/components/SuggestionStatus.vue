@@ -9,13 +9,20 @@
     </p>
     <p v-else-if="failure" class="suggestion-failure">
       <span class="suggestion-failure-text">
-        {{ i18n.t(failure) }}
+        {{ i18n.t(checkoutFailed ? 'accountBuyFailed' : failure) }}
         <button
           v-if="failure === 'suggestionInvalidKey'"
           type="button"
           class="suggestion-link"
           @click="openSettings"
         >{{ i18n.t('suggestionOpenSettings') }}</button>
+        <button
+          v-else-if="failure === 'suggestionNoneLeft'"
+          type="button"
+          class="suggestion-link"
+          :disabled="openingCheckout"
+          @click="buySuggestions"
+        >{{ i18n.t('accountBuy') }}</button>
       </span>
       <button
         type="button"
@@ -31,13 +38,15 @@
 </template>
 
 <script lang="ts" setup>
+import { ref, watch } from 'vue';
+import { openCheckout } from '@/composables/useAccount';
 import type { FolderSuggestion } from '@/composables/useFolderSuggestion';
 import type { SuggestionFailure } from '@/utils/folderSuggestion';
 import { i18n } from '@/utils/i18n';
 import IconSparkles from '~icons/lucide/sparkles';
 import IconX from '~icons/lucide/x';
 
-defineProps<{
+const props = defineProps<{
 	suggestion: FolderSuggestion | null;
 	failure: SuggestionFailure | null;
 }>();
@@ -46,6 +55,21 @@ const emit = defineEmits<{ dismiss: [] }>();
 const openSettings = () => {
 	browser.runtime.openOptionsPage();
 	window.close();
+};
+
+const openingCheckout = ref(false);
+const checkoutFailed = ref(false);
+watch(
+	() => props.failure,
+	() => {
+		checkoutFailed.value = false;
+	},
+);
+const buySuggestions = async () => {
+	openingCheckout.value = true;
+	checkoutFailed.value = !(await openCheckout());
+	openingCheckout.value = false;
+	if (!checkoutFailed.value) window.close();
 };
 </script>
 
