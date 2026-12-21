@@ -39,9 +39,9 @@ export const callApi = async <T>(
 	const response = await fetch(`${API_URL}${path}`, {
 		method,
 		headers: {
-			...extraHeaders,
 			...(apiKey && { Authorization: `Bearer ${apiKey}` }),
 			...(payload !== undefined && { 'Content-Type': 'application/json' }),
+			...extraHeaders,
 		},
 		body: payload === undefined ? undefined : JSON.stringify(payload),
 	});

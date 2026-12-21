@@ -120,6 +120,15 @@ signupOtherAddress: Use another address
 signupInvalidEmail: This email address is not valid.
 signupTooManyAttempts: Too many attempts. Try again in a few minutes.
 signupFailed: SearchMark could not be reached. If you have just tried several times, wait a few minutes.
+apiKey: API key
+apiKeyDescription: Paste the key shown on the page that the link in the email opens. Once checked, it replaces the key stored here, if any.
+apiKeySave: Save the key
+account: Account
+accountBalance:
+  1: 1 credit
+  n: $1 credits
+accountInvalidKey: This API key is not valid. Paste another one, or sign up again to get a new key.
+accountUnavailable: SearchMark could not be reached to check your account. Try again in a few minutes.
 clearSelection: Clear selection
 clearScope: Clear folder
 shortcutsTitle: Keyboard shortcuts

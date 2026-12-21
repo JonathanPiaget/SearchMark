@@ -137,8 +137,22 @@
           >
         </div>
 
-        <div v-else class="setting-item">
+        <div v-if="hasApiKey && !keyRejected" class="setting-item">
+          <div class="setting-info" role="status">
+            <div class="setting-label">{{ i18n.t('account') }}</div>
+            <p v-if="account" class="setting-description">
+              {{ account.email }} · {{ i18n.t('accountBalance', account.balance) }}
+            </p>
+            <p v-else-if="accountFailure" class="account-failure">{{ i18n.t(accountFailure) }}</p>
+          </div>
+        </div>
+
+        <div v-if="!hasApiKey || keyRejected" class="setting-item">
           <SignupForm />
+        </div>
+
+        <div class="setting-item">
+          <ApiKeyForm :stored-key-rejected="keyRejected" @saved="aiRecommendation = true" />
         </div>
       </section>
 
@@ -190,6 +204,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useAccount } from '@/composables/useAccount';
 import {
 	useAiRecommendationFlag,
 	useCachedFlag,
@@ -209,6 +224,7 @@ import {
 import { STRIP_TRACKING_PARAMS_KEY } from '@/utils/trackingParams';
 import IconChevronDown from '~icons/lucide/chevron-down';
 import IconStar from '~icons/lucide/star';
+import ApiKeyForm from './ApiKeyForm.vue';
 import SignupForm from './SignupForm.vue';
 
 const STORE_URLS = {
@@ -227,6 +243,10 @@ const { flag: fuzzySearch, load: loadFuzzySearch } = useFuzzyFlag();
 const hasApiKey = ref(false);
 const { flag: aiRecommendation, load: loadAiRecommendation } =
 	useAiRecommendationFlag();
+const { account, failure: accountFailure, load: loadAccount } = useAccount();
+const keyRejected = computed(
+	() => accountFailure.value === 'accountInvalidKey',
+);
 
 const isFirefox = computed(() => navigator.userAgent.includes('Firefox'));
 
@@ -268,6 +288,7 @@ onMounted(async () => {
 	notificationsEnabled.value = await browser.permissions.contains({
 		permissions: ['notifications'],
 	});
+	await loadAccount();
 });
 
 const unwatchSeeLaterFolder = watchSeeLaterFolderId((id) => {
@@ -276,6 +297,7 @@ const unwatchSeeLaterFolder = watchSeeLaterFolderId((id) => {
 
 const unwatchApiKey = apiKeyItem.watch((key) => {
 	hasApiKey.value = key !== null;
+	loadAccount();
 });
 
 onUnmounted(() => {
@@ -376,6 +398,12 @@ const handleUseDefaultFolder = async () => {
   color: var(--text-secondary);
   margin: 0;
   transition: color 0.2s ease;
+}
+
+.account-failure {
+  font-size: 14px;
+  margin: 0;
+  color: var(--error-text);
 }
 
 .toggle-checkbox {
