@@ -9,6 +9,10 @@
 @chrome port="3000":
     pnpm run dev --port {{port}}
 
+# Show the AI suggestion banner again in the popup of the running `just chrome` (turns the setting off)
+@banner:
+    node scripts/set-dev-storage.mjs '{"searchmark_aiRecommendation": false, "searchmark_suggestionBannerDismissed": false}'
+
 # Run the public site's development server (builds the extension first: the demo embeds its popup)
 @site:
     pnpm run build
