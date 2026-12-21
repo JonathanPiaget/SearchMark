@@ -1,5 +1,6 @@
 import type { BookmarkFolder } from '@/composables/useFolderTree';
 import { ApiError, callApi } from '@/utils/api';
+import { currentLanguage } from '@/utils/i18n';
 import { logError } from '@/utils/logger';
 
 interface SentFolder {
@@ -58,6 +59,7 @@ export const requestSuggestion = async (
 				url,
 				folders,
 				create_new_folder: false,
+				language: await currentLanguage(),
 			});
 		if (recommended_folder_id)
 			return { folderId: recommended_folder_id, reasoning };

@@ -43,8 +43,11 @@ async function fetchMessages(language: ResolvedLanguage): Promise<Messages> {
 	return loaded;
 }
 
+export const currentLanguage = async (): Promise<ResolvedLanguage> =>
+	resolveLanguage(await languageItem.getValue());
+
 export async function loadLanguage(): Promise<void> {
-	const language = resolveLanguage(await languageItem.getValue());
+	const language = await currentLanguage();
 	messages = await fetchMessages(language);
 	if (typeof document !== 'undefined') document.documentElement.lang = language;
 }

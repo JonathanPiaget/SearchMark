@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Browser } from 'wxt/browser';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { buildFolderTree } from '@/composables/useFolderTree';
+import { stubUiLanguage } from '@/test-utils/locales';
 import { requestSuggestion } from '@/utils/folderSuggestion';
+import { languageItem } from '@/utils/i18n';
 
 type Node = Browser.bookmarks.BookmarkTreeNode;
 
@@ -45,10 +47,22 @@ describe('requestSuggestion', () => {
 	beforeEach(() => {
 		fakeBrowser.reset();
 		vi.spyOn(console, 'error').mockImplementation(() => {});
+		stubUiLanguage('en-US');
 	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		vi.restoreAllMocks();
+	});
+
+	it("sends the extension's language, for the reasoning to be written in it", async () => {
+		const fetchMock = answer(200, { recommended_folder_id: '100' });
+		await languageItem.setValue('fr');
+
+		await requestSuggestion('https://a.ch', []);
+
+		expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1].body)).language).toBe(
+			'fr',
+		);
 	});
 
 	it('sends the url and every folder as a tree starting at the top-level folders', async () => {
@@ -67,6 +81,7 @@ describe('requestSuggestion', () => {
 		expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1].body))).toEqual({
 			url: 'https://docs.python.org',
 			create_new_folder: false,
+			language: 'en',
 			folders: [
 				{
 					id: '1',
