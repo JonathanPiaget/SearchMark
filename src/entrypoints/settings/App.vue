@@ -85,6 +85,7 @@
             id="notifications-toggle"
             v-model="notificationsEnabled"
             type="checkbox"
+            role="switch"
             class="toggle-checkbox"
             @change="handleNotificationsToggle"
           >
@@ -99,6 +100,7 @@
             id="strip-tracking-toggle"
             v-model="stripTrackingParams"
             type="checkbox"
+            role="switch"
             class="toggle-checkbox"
           >
         </div>
@@ -116,6 +118,7 @@
             id="fuzzy-search-toggle"
             v-model="fuzzySearch"
             type="checkbox"
+            role="switch"
             class="toggle-checkbox"
           >
         </div>
@@ -133,11 +136,12 @@
             id="ai-recommendation-toggle"
             v-model="aiRecommendation"
             type="checkbox"
+            role="switch"
             class="toggle-checkbox"
           >
         </div>
 
-        <div v-if="hasApiKey && !keyRejected" class="setting-item">
+        <div v-if="showsAccountSetup && hasApiKey && !keyRejected" class="setting-item">
           <div class="setting-info" role="status">
             <div class="setting-label">{{ i18n.t('account') }}</div>
             <p v-if="account" class="setting-description">
@@ -147,11 +151,11 @@
           </div>
         </div>
 
-        <div v-if="!hasApiKey || keyRejected" class="setting-item">
+        <div v-if="showsAccountSetup && (!hasApiKey || keyRejected)" class="setting-item">
           <SignupForm />
         </div>
 
-        <div class="setting-item">
+        <div v-if="showsAccountSetup" class="setting-item">
           <ApiKeyForm :stored-key-rejected="keyRejected" @saved="aiRecommendation = true" />
         </div>
       </section>
@@ -253,6 +257,9 @@ watch(
 	{ immediate: true },
 );
 const { account, failure: accountFailure, load: loadAccount } = useAccount();
+const showsAccountSetup = computed(
+	() => !hasApiKey.value || aiRecommendation.value,
+);
 const keyRejected = computed(
 	() => accountFailure.value === 'accountInvalidKey',
 );
@@ -426,11 +433,43 @@ const handleUseDefaultFolder = async () => {
 }
 
 .toggle-checkbox {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent-primary);
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-checkbox::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.toggle-checkbox:checked {
+  background: var(--accent-fill);
+}
+
+.toggle-checkbox:checked::before {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-checkbox,
+  .toggle-checkbox::before {
+    transition: none;
+  }
 }
 
 .setting-select-wrapper {

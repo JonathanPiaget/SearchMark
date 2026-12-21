@@ -49,9 +49,9 @@ const saveKey = async () => {
 	pastedKeyFailure.value = await checkApiKey(pastedKey.value);
 	checking.value = false;
 	if (pastedKeyFailure.value) return;
+	emit('saved');
 	await apiKeyItem.setValue(pastedKey.value);
 	pastedKey.value = '';
-	emit('saved');
 };
 </script>
 

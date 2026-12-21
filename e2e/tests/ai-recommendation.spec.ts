@@ -1,6 +1,6 @@
 import type { BrowserContext } from '@playwright/test';
 import { expect, test } from '../fixtures';
-import { getStorage, openSettings } from '../helpers';
+import { getStorage, openSettings, setStorage } from '../helpers';
 
 const CORS = { 'access-control-allow-origin': '*' };
 
@@ -39,9 +39,12 @@ test('with an API key stored, the AI suggestion setting replaces the signup form
 
 	await expect(toggle).not.toBeChecked();
 	await expect(settings.getByLabel('Create an account')).toHaveCount(0);
-	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeVisible();
+	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toHaveCount(0);
+	await expect(settings.getByLabel('API key')).toHaveCount(0);
 
 	await toggle.check();
+	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeVisible();
+	await expect(settings.getByLabel('API key')).toBeVisible();
 	await expect
 		.poll(() => getStorage(serviceWorker, 'searchmark_aiRecommendation'))
 		.toBe(true);
@@ -102,6 +105,7 @@ test('a rejected API key is reported, with the ways to get another one', async (
 	await serviceWorker.evaluate(() =>
 		chrome.storage.sync.set({ searchmark_apiKey: 'old' }),
 	);
+	await setStorage(serviceWorker, 'searchmark_aiRecommendation', true);
 	const settings = await openSettings(context, extensionId);
 
 	await expect(settings.getByText('This API key is not valid.')).toBeVisible();
