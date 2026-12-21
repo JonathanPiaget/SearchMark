@@ -142,6 +142,8 @@ suggestionTooManyFolders: "Vous avez plus de 2 000 dossiers : c'est trop pour en
 suggestionFolderNotFound: L'IA a nommé un dossier que vous n'avez pas. Choisissez-le vous-même.
 suggestionFailed: La page n'a pas pu être analysée. Aucune suggestion n'a été utilisée.
 suggestionDismiss: Fermer le message
+suggestionBannerTitle: Le bon dossier, suggéré par IA
+suggestionBannerTry: 25 essais offerts
 clearSelection: Effacer la sélection
 clearScope: Retirer le dossier
 shortcutsTitle: Raccourcis clavier

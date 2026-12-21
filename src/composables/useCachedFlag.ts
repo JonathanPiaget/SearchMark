@@ -24,3 +24,5 @@ export function useCachedFlag(key: string, fallback = true) {
 export const useFuzzyFlag = () => useCachedFlag('searchmark_fuzzy_search');
 export const useAiRecommendationFlag = () =>
 	useCachedFlag('searchmark_aiRecommendation', false);
+export const useSuggestionBannerDismissedFlag = () =>
+	useCachedFlag('searchmark_suggestionBannerDismissed', false);

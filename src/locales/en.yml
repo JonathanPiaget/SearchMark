@@ -139,6 +139,8 @@ suggestionTooManyFolders: "You have more than 2,000 folders: too many to suggest
 suggestionFolderNotFound: The AI named a folder you do not have. Choose one yourself.
 suggestionFailed: The page could not be read. No suggestion was used.
 suggestionDismiss: Close the message
+suggestionBannerTitle: The right folder, suggested by AI
+suggestionBannerTry: Try 25 free
 clearSelection: Clear selection
 clearScope: Clear folder
 shortcutsTitle: Keyboard shortcuts

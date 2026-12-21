@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBookmarkSearch } from '@/composables/useBookmarkSearch';
-import { useAiRecommendationFlag } from '@/composables/useCachedFlag';
+import {
+	useAiRecommendationFlag,
+	useSuggestionBannerDismissedFlag,
+} from '@/composables/useCachedFlag';
 import { useFolderSuggestion } from '@/composables/useFolderSuggestion';
 import { useFolderTree } from '@/composables/useFolderTree';
 import { useSaveBookmark } from '@/composables/useSaveBookmark';
@@ -20,6 +23,7 @@ import SeeLaterButton from './components/SeeLaterButton.vue';
 import SettingsButton from './components/SettingsButton.vue';
 import ShortcutsHelp from './components/ShortcutsHelp.vue';
 import SuggestButton from './components/SuggestButton.vue';
+import SuggestionBanner from './components/SuggestionBanner.vue';
 import SuggestionStatus from './components/SuggestionStatus.vue';
 import ThemeToggle from './components/ThemeToggle.vue';
 
@@ -46,6 +50,8 @@ const saveButtonRef = ref<{ focus: () => void } | null>(null);
 
 const { flag: aiSuggestion, load: loadAiSuggestion } =
 	useAiRecommendationFlag();
+const { flag: bannerDismissed, load: loadBannerDismissed } =
+	useSuggestionBannerDismissedFlag();
 const {
 	isSuggesting,
 	suggestion,
@@ -121,6 +127,7 @@ const loadCurrentTab = async () => {
 onMounted(() => {
 	initTheme();
 	loadAiSuggestion();
+	loadBannerDismissed();
 	loadCurrentTab();
 	window.addEventListener('keydown', handleViewShortcut, true);
 });
@@ -192,6 +199,11 @@ const saveBookmark = async () => {
 
     <!-- Save View -->
     <div v-show="activeView === 'save'" class="save-view">
+      <SuggestionBanner
+        v-if="!aiSuggestion && !bannerDismissed"
+        @dismiss="bannerDismissed = true"
+      />
+
       <ExistingBookmarks
         :locations="bookmarkLocations"
         :is-loading="isSearching"

@@ -203,12 +203,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAccount } from '@/composables/useAccount';
 import {
 	useAiRecommendationFlag,
 	useCachedFlag,
 	useFuzzyFlag,
+	useSuggestionBannerDismissedFlag,
 } from '@/composables/useCachedFlag';
 import type { BookmarkFolder } from '@/composables/useFolderTree';
 import type { Theme } from '@/composables/useTheme';
@@ -243,6 +244,14 @@ const { flag: fuzzySearch, load: loadFuzzySearch } = useFuzzyFlag();
 const hasApiKey = ref(false);
 const { flag: aiRecommendation, load: loadAiRecommendation } =
 	useAiRecommendationFlag();
+const { flag: bannerDismissed } = useSuggestionBannerDismissedFlag();
+watch(
+	aiRecommendation,
+	(on) => {
+		if (on) bannerDismissed.value = true;
+	},
+	{ immediate: true },
+);
 const { account, failure: accountFailure, load: loadAccount } = useAccount();
 const keyRejected = computed(
 	() => accountFailure.value === 'accountInvalidKey',
