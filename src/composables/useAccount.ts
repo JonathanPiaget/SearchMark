@@ -41,8 +41,9 @@ export const openCheckout = async (): Promise<boolean> => {
 		if (new URL(url).protocol !== 'https:') {
 			throw new Error(`Unexpected checkout address: ${url}`);
 		}
-		await browser.tabs.create({ url });
+		// Before the tab: it takes the focus, which closes the popup and ends its code
 		await balanceItem.setValue(null);
+		await browser.tabs.create({ url });
 		return true;
 	} catch (error) {
 		logError('Checkout could not be opened', error);

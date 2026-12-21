@@ -61,13 +61,17 @@ describe('openCheckout', () => {
 		expect(tabs.map((tab) => tab.url)).toContain('https://pay.example/session');
 	});
 
-	it('forgets the stored balance, which the payment is about to change', async () => {
+	it('forgets the stored balance before the tab opens and closes the popup', async () => {
 		await balanceItem.setValue(0);
 		answer(200, '{"url":"https://pay.example/session"}');
+		let balanceWhenTabOpened: number | null = 0;
+		fakeBrowser.tabs.onCreated.addListener(async () => {
+			balanceWhenTabOpened = await balanceItem.getValue();
+		});
 
 		await openCheckout();
 
-		expect(await balanceItem.getValue()).toBeNull();
+		expect(balanceWhenTabOpened).toBeNull();
 	});
 
 	it.each([
