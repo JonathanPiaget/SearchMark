@@ -39,8 +39,8 @@ test('with an API key stored, the AI suggestion setting replaces the signup form
 
 	await expect(toggle).not.toBeChecked();
 	await expect(settings.getByLabel('Create an account')).toHaveCount(0);
-	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toHaveCount(0);
-	await expect(settings.getByLabel('API key')).toHaveCount(0);
+	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeHidden();
+	await expect(settings.getByLabel('API key')).toBeHidden();
 
 	await toggle.check();
 	await expect(settings.getByText('a@b.ch · 1 suggestion left')).toBeVisible();

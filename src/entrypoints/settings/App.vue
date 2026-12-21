@@ -141,22 +141,29 @@
           >
         </div>
 
-        <div v-if="showsAccountSetup && hasApiKey && !keyRejected" class="setting-item">
-          <div class="setting-info" role="status">
-            <div class="setting-label">{{ i18n.t('account') }}</div>
-            <p v-if="account" class="setting-description">
-              {{ account.email }} · {{ i18n.t('accountBalance', account.balance) }}
-            </p>
-            <p v-else-if="accountFailure" class="account-failure">{{ i18n.t(accountFailure) }}</p>
+        <div
+          class="account-setup"
+          :class="{ 'account-setup-collapsed': !showsAccountSetup, 'account-setup-animated': settingsLoaded }"
+        >
+          <div class="account-setup-content">
+            <div v-if="hasApiKey && !keyRejected" class="setting-item">
+              <div class="setting-info" role="status">
+                <div class="setting-label">{{ i18n.t('account') }}</div>
+                <p v-if="account" class="setting-description">
+                  {{ account.email }} · {{ i18n.t('accountBalance', account.balance) }}
+                </p>
+                <p v-else-if="accountFailure" class="account-failure">{{ i18n.t(accountFailure) }}</p>
+              </div>
+            </div>
+
+            <div v-if="!hasApiKey || keyRejected" class="setting-item">
+              <SignupForm />
+            </div>
+
+            <div class="setting-item">
+              <ApiKeyForm :stored-key-rejected="keyRejected" @saved="aiRecommendation = true" />
+            </div>
           </div>
-        </div>
-
-        <div v-if="showsAccountSetup && (!hasApiKey || keyRejected)" class="setting-item">
-          <SignupForm />
-        </div>
-
-        <div v-if="showsAccountSetup" class="setting-item">
-          <ApiKeyForm :stored-key-rejected="keyRejected" @saved="aiRecommendation = true" />
         </div>
       </section>
 
@@ -257,6 +264,7 @@ watch(
 	{ immediate: true },
 );
 const { account, failure: accountFailure, load: loadAccount } = useAccount();
+const settingsLoaded = ref(false);
 const showsAccountSetup = computed(
 	() => !hasApiKey.value || aiRecommendation.value,
 );
@@ -315,6 +323,7 @@ onMounted(async () => {
 	});
 	if (location.hash === '#ai') await showAiSetup();
 	await loadAccount();
+	settingsLoaded.value = true;
 });
 
 const unwatchSeeLaterFolder = watchSeeLaterFolderId((id) => {
@@ -430,6 +439,32 @@ const handleUseDefaultFolder = async () => {
   font-size: 14px;
   margin: 0;
   color: var(--error-text);
+}
+
+.account-setup {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.account-setup-animated {
+  transition: grid-template-rows 0.25s ease-out, opacity 0.2s ease-out, visibility 0.25s;
+}
+
+.account-setup-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.account-setup-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-setup-animated {
+    transition: opacity 0.1s, visibility 0.1s;
+  }
 }
 
 .toggle-checkbox {
