@@ -13,11 +13,32 @@ const TAB = { url: 'https://docs.python.org/3/', title: 'Python docs' };
 const CORS = { 'access-control-allow-origin': '*' };
 const THEMES = ['light', 'dark'];
 
+async function answerAccount(context: BrowserContext, balance: number) {
+	const calls: string[] = [];
+	await context.route('**/account', async (route) => {
+		const request = route.request();
+		if (request.method() === 'OPTIONS') {
+			await route.fulfill({
+				status: 204,
+				headers: { ...CORS, 'access-control-allow-headers': 'authorization' },
+			});
+			return;
+		}
+		calls.push(request.url());
+		await route.fulfill({
+			headers: CORS,
+			json: { email: 'a@b.ch', balance },
+		});
+	});
+	return calls;
+}
+
 async function answerRecommend(
 	context: BrowserContext,
 	status: number,
 	body: object,
 ) {
+	await answerAccount(context, 24);
 	const payloads: { url: string; folders: { name: string }[] }[] = [];
 	await context.route('**/recommend', async (route) => {
 		const request = route.request();
@@ -68,15 +89,19 @@ test('a suggestion is asked on a click only, fills the folder and Enter then sav
 		recommended_folder_id: ids.Dev,
 		reasoning: 'It is a programming reference.',
 	});
+	const accountCalls = await answerAccount(context, 24);
 	await turnSuggestionsOn(serviceWorker);
+	await setStorage(serviceWorker, 'searchmark_balance', 25);
 	const popup = await openPopup(context, extensionId, { tab: TAB });
 	const suggest = popup.getByRole('button', { name: 'Suggest' });
 
-	await expect(suggest).toBeVisible();
+	await expect(suggest).toHaveAccessibleDescription('25 suggestions left');
 	expect(payloads).toEqual([]);
+	expect(accountCalls).toEqual([]);
 
 	await suggest.click();
 
+	await expect(suggest).toHaveAccessibleDescription('24 suggestions left');
 	await expect(popup.locator('#folder-search')).toHaveValue('Dev');
 	await expect(popup.locator('.suggestion-note')).toContainText(
 		`Suggested by AI: ${toolbar} > Dev`,

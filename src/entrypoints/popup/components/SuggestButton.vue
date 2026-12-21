@@ -4,6 +4,7 @@
     class="suggest-button"
     :disabled="disabled"
     :aria-disabled="loading ? 'true' : undefined"
+    :title="balance === null ? undefined : i18n.t('accountBalance', balance)"
     @click="emit('suggest')"
   >
     <IconLoader v-if="loading" class="suggest-icon spin" aria-hidden="true" />
@@ -17,7 +18,11 @@ import { i18n } from '@/utils/i18n';
 import IconLoader from '~icons/lucide/loader-circle';
 import IconSparkles from '~icons/lucide/sparkles';
 
-defineProps<{ loading: boolean; disabled: boolean }>();
+defineProps<{
+	loading: boolean;
+	disabled: boolean;
+	balance: number | null;
+}>();
 const emit = defineEmits<{ suggest: [] }>();
 </script>
 

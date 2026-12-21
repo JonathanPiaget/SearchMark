@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { balanceItem, useAccount } from '@/composables/useAccount';
 import { useBookmarkSearch } from '@/composables/useBookmarkSearch';
 import {
 	useAiRecommendationFlag,
@@ -59,9 +60,19 @@ const {
 	suggest,
 } = useFolderSuggestion(selectedFolderId);
 const canSuggest = computed(() => /^https?:/i.test(bookmarkUrl.value));
+const balance = ref<number | null>(null);
+const { load: reloadBalance } = useAccount();
+const unwatchBalance = balanceItem.watch((stored) => {
+	balance.value = stored;
+});
+const loadBalance = async () => {
+	balance.value = await balanceItem.getValue();
+};
 
 const suggestFolder = async () => {
+	if (isSuggesting.value) return;
 	await suggest(bookmarkUrl.value);
+	reloadBalance();
 	if (!suggestion.value) return;
 	selectedFolderName.value =
 		folderMap.value.get(suggestion.value.folderId)?.title ?? '';
@@ -128,12 +139,14 @@ onMounted(() => {
 	initTheme();
 	loadAiSuggestion();
 	loadBannerDismissed();
+	loadBalance();
 	loadCurrentTab();
 	window.addEventListener('keydown', handleViewShortcut, true);
 });
 
 onUnmounted(() => {
 	window.removeEventListener('keydown', handleViewShortcut, true);
+	unwatchBalance();
 });
 
 const handleBookmarkDeleted = async () => {
@@ -221,7 +234,12 @@ const saveBookmark = async () => {
         @submit="saveBookmark"
       >
         <template v-if="aiSuggestion" #label-action>
-          <SuggestButton :loading="isSuggesting" :disabled="!canSuggest" @suggest="suggestFolder" />
+          <SuggestButton
+            :loading="isSuggesting"
+            :disabled="!canSuggest"
+            :balance="balance"
+            @suggest="suggestFolder"
+          />
         </template>
       </FolderSelector>
 
