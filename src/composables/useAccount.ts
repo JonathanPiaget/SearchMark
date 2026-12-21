@@ -30,17 +30,35 @@ export const checkApiKey = async (
 	}
 };
 
+export const openCheckout = async (): Promise<boolean> => {
+	try {
+		const { url } = await callApi<{ url: string }>('POST', '/billing/checkout');
+		if (new URL(url).protocol !== 'https:') {
+			throw new Error(`Unexpected checkout address: ${url}`);
+		}
+		await browser.tabs.create({ url });
+		return true;
+	} catch (error) {
+		logError('Checkout could not be opened', error);
+		return false;
+	}
+};
+
 export function useAccount() {
 	const account = ref<Account | null>(null);
 	const failure = ref<AccountFailure | null>(null);
 
 	const load = async () => {
-		account.value = null;
-		failure.value = null;
-		if ((await apiKeyItem.getValue()) === null) return;
+		if ((await apiKeyItem.getValue()) === null) {
+			account.value = null;
+			failure.value = null;
+			return;
+		}
 		try {
 			account.value = await callApi<Account>('GET', '/account');
+			failure.value = null;
 		} catch (error) {
+			account.value = null;
 			failure.value = failureOf(error);
 		}
 	};

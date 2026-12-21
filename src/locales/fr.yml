@@ -131,6 +131,8 @@ accountBalance:
   1: 1 suggestion restante
   n: $1 suggestions restantes
 accountChangeKey: Changer de clé
+accountBuy: Acheter 300 suggestions
+accountBuyFailed: La page de paiement n'a pas pu s'ouvrir. Réessayez dans quelques minutes.
 accountInvalidKey: Cette clé d'API n'est pas valide. Collez-en une autre, ou inscrivez-vous à nouveau pour en recevoir une nouvelle.
 accountUnavailable: SearchMark est injoignable, votre compte n'a pas pu être vérifié. Réessayez dans quelques minutes.
 suggestFolder: Suggérer

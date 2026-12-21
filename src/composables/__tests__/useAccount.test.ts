@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { checkApiKey, useAccount } from '@/composables/useAccount';
+import {
+	checkApiKey,
+	openCheckout,
+	useAccount,
+} from '@/composables/useAccount';
 import { apiKeyItem } from '@/utils/api';
 
 const answer = (status: number, body = '') => {
@@ -29,6 +33,43 @@ describe('checkApiKey', () => {
 		answer(401);
 
 		expect(await checkApiKey('pasted')).toBe('accountInvalidKey');
+	});
+});
+
+describe('openCheckout', () => {
+	beforeEach(() => {
+		fakeBrowser.reset();
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('opens the payment page the API answers in a tab', async () => {
+		await apiKeyItem.setValue('secret');
+		const fetchMock = answer(200, '{"url":"https://pay.example/session"}');
+
+		expect(await openCheckout()).toBe(true);
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			'https://api.searchmark.ch/billing/checkout',
+			expect.objectContaining({ method: 'POST' }),
+		);
+		const tabs = await fakeBrowser.tabs.query({});
+		expect(tabs.map((tab) => tab.url)).toContain('https://pay.example/session');
+	});
+
+	it.each([
+		['the API refuses', 402, '{"detail":"no"}'],
+		['the address is not https', 200, '{"url":"javascript:alert(1)"}'],
+	])('opens nothing when %s', async (_case, status, body) => {
+		answer(status, body);
+		const tabsBefore = (await fakeBrowser.tabs.query({})).length;
+
+		expect(await openCheckout()).toBe(false);
+
+		expect((await fakeBrowser.tabs.query({})).length).toBe(tabsBefore);
 	});
 });
 

@@ -59,6 +59,40 @@ test('with an API key stored, the AI suggestion setting replaces the signup form
 		.toBe(true);
 });
 
+test('"Buy 300 suggestions" opens the payment page the API answers', async ({
+	context,
+	serviceWorker,
+	extensionId,
+}) => {
+	await answerAccount(context, 200, { email: 'a@b.ch', balance: 0 });
+	await context.route('**/billing/checkout', (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({
+					status: 204,
+					headers: { ...CORS, 'access-control-allow-headers': 'authorization' },
+				})
+			: route.fulfill({
+					headers: CORS,
+					json: { url: 'https://pay.example/session' },
+				}),
+	);
+	await serviceWorker.evaluate(() =>
+		chrome.storage.sync.set({ searchmark_apiKey: 'key' }),
+	);
+	await setStorage(serviceWorker, 'searchmark_aiRecommendation', true);
+	const settings = await openSettings(context, extensionId);
+
+	await settings.getByRole('button', { name: 'Buy 300 suggestions' }).click();
+
+	await expect
+		.poll(() =>
+			serviceWorker.evaluate(async () =>
+				(await chrome.tabs.query({})).map((tab) => tab.pendingUrl ?? tab.url),
+			),
+		)
+		.toContain('https://pay.example/session');
+});
+
 test('pasting an API key turns the setting on and shows the account', async ({
 	context,
 	extensionId,

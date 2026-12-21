@@ -153,12 +153,21 @@
                   {{ account.email }} · {{ i18n.t('accountBalance', account.balance) }}
                 </p>
                 <p v-else-if="accountFailure" class="account-failure">{{ i18n.t(accountFailure) }}</p>
+                <p v-if="checkoutFailed" class="account-failure">{{ i18n.t('accountBuyFailed') }}</p>
               </div>
-              <button
-                type="button"
-                class="reset-button change-key-button"
-                @click="changingKey = !changingKey"
-              >{{ i18n.t(changingKey ? 'cancel' : 'accountChangeKey') }}</button>
+              <div class="account-actions">
+                <button
+                  type="button"
+                  class="buy-button"
+                  :disabled="openingCheckout"
+                  @click="buySuggestions"
+                >{{ i18n.t('accountBuy') }}</button>
+                <button
+                  type="button"
+                  class="reset-button change-key-button"
+                  @click="changingKey = !changingKey"
+                >{{ i18n.t(changingKey ? 'cancel' : 'accountChangeKey') }}</button>
+              </div>
             </div>
 
             <div v-if="!hasApiKey || keyRejected" class="setting-item">
@@ -227,7 +236,7 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useAccount } from '@/composables/useAccount';
+import { openCheckout, useAccount } from '@/composables/useAccount';
 import {
 	useAiRecommendationFlag,
 	useCachedFlag,
@@ -293,6 +302,14 @@ const handleKeySaved = () => {
 	changingKey.value = false;
 };
 
+const openingCheckout = ref(false);
+const checkoutFailed = ref(false);
+const buySuggestions = async () => {
+	openingCheckout.value = true;
+	checkoutFailed.value = !(await openCheckout());
+	openingCheckout.value = false;
+};
+
 const isFirefox = computed(() => navigator.userAgent.includes('Firefox'));
 
 const storeUrl = computed(() =>
@@ -356,7 +373,10 @@ const unwatchApiKey = apiKeyItem.watch((key) => {
 	loadAccount();
 });
 
+window.addEventListener('focus', loadAccount);
+
 onUnmounted(() => {
+	window.removeEventListener('focus', loadAccount);
 	unwatchSeeLaterFolder();
 	unwatchApiKey();
 });
@@ -583,6 +603,36 @@ const handleUseDefaultFolder = async () => {
 
 .change-key-button {
   margin-right: 0;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.buy-button {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--accent-fill);
+  border-radius: 6px;
+  background: var(--accent-fill);
+  color: var(--accent-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.buy-button:hover {
+  background: var(--accent-fill-hover);
+  border-color: var(--accent-fill-hover);
+}
+
+.buy-button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .folder-selector-wrapper {
