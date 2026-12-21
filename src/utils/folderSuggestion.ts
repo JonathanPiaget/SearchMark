@@ -11,6 +11,7 @@ interface SentFolder {
 interface Recommendation {
 	reasoning: string;
 	recommended_folder: string;
+	recommended_folder_id: string | null;
 }
 
 export type SuggestionFailure =
@@ -31,26 +32,12 @@ const FAILURE_BY_STATUS: Record<number, SuggestionFailure> = {
 
 const isTopLevel = (folder: BookmarkFolder) => folder.path === folder.title;
 
-export const toSentFolders = (folders: BookmarkFolder[]): SentFolder[] =>
+const toSentFolders = (folders: BookmarkFolder[]): SentFolder[] =>
 	folders.map((folder) => ({
 		id: folder.id,
 		name: folder.title,
 		children: toSentFolders(folder.children ?? []),
 	}));
-
-// The API answers with the names joined by "/", so a name holding a "/" is never split here.
-export const folderIdsByApiPath = (
-	folders: SentFolder[],
-	prefix = '',
-	ids = new Map<string, string>(),
-): Map<string, string> => {
-	for (const folder of folders) {
-		const path = `${prefix}${folder.name}`;
-		if (!ids.has(path)) ids.set(path, folder.id);
-		folderIdsByApiPath(folder.children, `${path}/`, ids);
-	}
-	return ids;
-};
 
 const failureOf = (error: unknown): SuggestionFailure => {
 	const known =
@@ -66,13 +53,14 @@ export const requestSuggestion = async (
 ): Promise<SuggestionOutcome> => {
 	const folders = toSentFolders(allFolders.filter(isTopLevel));
 	try {
-		const { recommended_folder, reasoning } = await callApi<Recommendation>(
-			'POST',
-			'/recommend',
-			{ url, folders, create_new_folder: false },
-		);
-		const folderId = folderIdsByApiPath(folders).get(recommended_folder);
-		if (folderId) return { folderId, reasoning };
+		const { recommended_folder, recommended_folder_id, reasoning } =
+			await callApi<Recommendation>('POST', '/recommend', {
+				url,
+				folders,
+				create_new_folder: false,
+			});
+		if (recommended_folder_id)
+			return { folderId: recommended_folder_id, reasoning };
 		logError('Suggested folder not found', recommended_folder);
 		return { failure: 'suggestionFolderNotFound' };
 	} catch (error) {

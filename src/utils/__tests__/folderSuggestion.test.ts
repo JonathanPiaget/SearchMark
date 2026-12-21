@@ -2,11 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Browser } from 'wxt/browser';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { buildFolderTree } from '@/composables/useFolderTree';
-import {
-	folderIdsByApiPath,
-	requestSuggestion,
-	toSentFolders,
-} from '@/utils/folderSuggestion';
+import { requestSuggestion } from '@/utils/folderSuggestion';
 
 type Node = Browser.bookmarks.BookmarkTreeNode;
 
@@ -58,6 +54,7 @@ describe('requestSuggestion', () => {
 	it('sends the url and every folder as a tree starting at the top-level folders', async () => {
 		const fetchMock = answer(200, {
 			recommended_folder: 'Bookmarks Bar/Dev/Python',
+			recommended_folder_id: '100',
 			reasoning: 'Python docs',
 		});
 
@@ -97,19 +94,12 @@ describe('requestSuggestion', () => {
 		});
 	});
 
-	it('finds a folder under a name that holds a slash', async () => {
+	it('reports a path that names no folder', async () => {
 		answer(200, {
-			recommended_folder: 'Bookmarks Bar/CI/CD/Python',
+			recommended_folder: 'Dev/Rust',
+			recommended_folder_id: null,
 			reasoning: '',
 		});
-
-		expect(
-			await requestSuggestion('https://a.ch', withoutUntitledRoot()),
-		).toMatchObject({ folderId: '110' });
-	});
-
-	it('reports a path that names no folder', async () => {
-		answer(200, { recommended_folder: 'Dev/Rust', reasoning: '' });
 
 		expect(
 			await requestSuggestion('https://a.ch', withoutUntitledRoot()),
@@ -140,24 +130,5 @@ describe('requestSuggestion', () => {
 		expect(
 			await requestSuggestion('https://a.ch', withoutUntitledRoot()),
 		).toEqual({ failure: 'suggestionFailed' });
-	});
-});
-
-describe('folderIdsByApiPath', () => {
-	it('gives back every folder from its own path, the first one for two siblings of the same name', () => {
-		const sent = toSentFolders(
-			withoutUntitledRoot().filter((folder) => folder.path === folder.title),
-		);
-		const ids = folderIdsByApiPath(sent);
-
-		expect(Object.fromEntries(ids)).toEqual({
-			'Bookmarks Bar': '1',
-			'Bookmarks Bar/Dev': '10',
-			'Bookmarks Bar/Dev/Python': '100',
-			'Bookmarks Bar/CI/CD': '11',
-			'Bookmarks Bar/CI/CD/Python': '110',
-			'Other Bookmarks': '2',
-			'Other Bookmarks/Python': '20',
-		});
 	});
 });

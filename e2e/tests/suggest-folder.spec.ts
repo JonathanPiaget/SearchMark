@@ -65,6 +65,7 @@ test('a suggestion is asked on a click only, fills the folder and Enter then sav
 	const toolbar = await getToolbarTitle(serviceWorker);
 	const payloads = await answerRecommend(context, 200, {
 		recommended_folder: `${toolbar}/Dev`,
+		recommended_folder_id: ids.Dev,
 		reasoning: 'It is a programming reference.',
 	});
 	await turnSuggestionsOn(serviceWorker);
@@ -107,13 +108,14 @@ test('choosing another folder drops the suggestion note', async ({
 	serviceWorker,
 	extensionId,
 }) => {
-	await seedBookmarks(serviceWorker, [
+	const ids = await seedBookmarks(serviceWorker, [
 		{ folder: 'Dev' },
 		{ folder: 'Recipes' },
 	]);
 	const toolbar = await getToolbarTitle(serviceWorker);
 	await answerRecommend(context, 200, {
 		recommended_folder: `${toolbar}/Dev`,
+		recommended_folder_id: ids.Dev,
 		reasoning: 'r',
 	});
 	await turnSuggestionsOn(serviceWorker);
@@ -190,10 +192,11 @@ for (const theme of THEMES) {
 			serviceWorker,
 			extensionId,
 		}) => {
-			await seedBookmarks(serviceWorker, [{ folder: 'Dev' }]);
+			const ids = await seedBookmarks(serviceWorker, [{ folder: 'Dev' }]);
 			const toolbar = await getToolbarTitle(serviceWorker);
 			await answerRecommend(context, status, {
 				recommended_folder: `${toolbar}/Dev`,
+				recommended_folder_id: ids.Dev,
 				reasoning: 'It is a programming reference.',
 			});
 			await turnSuggestionsOn(serviceWorker);
