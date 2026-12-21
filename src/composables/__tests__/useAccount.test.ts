@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
+	balanceItem,
 	checkApiKey,
 	openCheckout,
 	useAccount,
@@ -58,6 +59,15 @@ describe('openCheckout', () => {
 		);
 		const tabs = await fakeBrowser.tabs.query({});
 		expect(tabs.map((tab) => tab.url)).toContain('https://pay.example/session');
+	});
+
+	it('forgets the stored balance, which the payment is about to change', async () => {
+		await balanceItem.setValue(0);
+		answer(200, '{"url":"https://pay.example/session"}');
+
+		await openCheckout();
+
+		expect(await balanceItem.getValue()).toBeNull();
 	});
 
 	it.each([
@@ -142,5 +152,37 @@ describe('useAccount', () => {
 		await load();
 
 		expect(account.value).toBeNull();
+	});
+
+	it('keeps the balance the API answered in storage', async () => {
+		await apiKeyItem.setValue('secret');
+		answer(200, '{"email":"a@b.ch","balance":25}');
+
+		await useAccount().load();
+
+		expect(await balanceItem.getValue()).toBe(25);
+	});
+
+	it.each([
+		['the key is rejected', 'old', 401],
+		['no key is stored', null, 200],
+	])('forgets the stored balance when %s', async (_case, key, status) => {
+		await apiKeyItem.setValue(key);
+		await balanceItem.setValue(25);
+		answer(status);
+
+		await useAccount().load();
+
+		expect(await balanceItem.getValue()).toBeNull();
+	});
+
+	it('keeps the stored balance when the API cannot be reached', async () => {
+		await apiKeyItem.setValue('secret');
+		await balanceItem.setValue(25);
+		answer(500);
+
+		await useAccount().load();
+
+		expect(await balanceItem.getValue()).toBe(25);
 	});
 });

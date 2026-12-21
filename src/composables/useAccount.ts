@@ -7,6 +7,11 @@ export interface Account {
 	balance: number;
 }
 
+export const balanceItem = storage.defineItem<number | null>(
+	'local:searchmark_balance',
+	{ fallback: null },
+);
+
 export type AccountFailure = 'accountInvalidKey' | 'accountUnavailable';
 
 const failureOf = (error: unknown): AccountFailure => {
@@ -37,6 +42,7 @@ export const openCheckout = async (): Promise<boolean> => {
 			throw new Error(`Unexpected checkout address: ${url}`);
 		}
 		await browser.tabs.create({ url });
+		await balanceItem.setValue(null);
 		return true;
 	} catch (error) {
 		logError('Checkout could not be opened', error);
@@ -52,14 +58,19 @@ export function useAccount() {
 		if ((await apiKeyItem.getValue()) === null) {
 			account.value = null;
 			failure.value = null;
+			await balanceItem.setValue(null);
 			return;
 		}
 		try {
 			account.value = await callApi<Account>('GET', '/account');
 			failure.value = null;
+			await balanceItem.setValue(account.value.balance);
 		} catch (error) {
 			account.value = null;
 			failure.value = failureOf(error);
+			if (failure.value === 'accountInvalidKey') {
+				await balanceItem.setValue(null);
+			}
 		}
 	};
 
