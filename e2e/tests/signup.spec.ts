@@ -37,7 +37,15 @@ test('signing up in French sends the email and says to check the inbox', async (
 	await expect(settings.locator('.signup').getByRole('status')).toContainText(
 		'E-mail en route !a@b.ch',
 	);
-	expect(requests).toEqual([{ language: 'fr', body: { email: 'a@b.ch' } }]);
+	expect(requests).toEqual([
+		{
+			language: 'fr',
+			body: {
+				email: 'a@b.ch',
+				code_challenge: expect.stringMatching(/^[0-9a-f]{64}$/),
+			},
+		},
+	]);
 });
 
 test('a rate-limited signup says to try again later', async ({

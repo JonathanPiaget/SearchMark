@@ -61,6 +61,7 @@ import { ref } from 'vue';
 import { ApiError, callApi } from '@/utils/api';
 import { i18n } from '@/utils/i18n';
 import { logError } from '@/utils/logger';
+import { startSignupSecret } from '@/utils/signupSecret';
 import IconSend from '~icons/lucide/send';
 
 type Failure = 'signupInvalidEmail' | 'signupTooManyAttempts' | 'signupFailed';
@@ -97,7 +98,7 @@ const signUp = async () => {
 		await callApi(
 			'POST',
 			'/auth/signup',
-			{ email: email.value },
+			{ email: email.value, code_challenge: await startSignupSecret() },
 			{ 'Accept-Language': language },
 		);
 		sentTo.value = email.value;
