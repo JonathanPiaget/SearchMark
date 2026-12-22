@@ -1,3 +1,6 @@
+import { ApiError, callApi } from '@/utils/api';
+import { logError } from '@/utils/logger';
+
 const LIFETIME_MS = 15 * 60 * 1000;
 
 interface StoredSecret {
@@ -46,4 +49,38 @@ export const startSignupSecret = async (): Promise<string> => {
 		expiresAt: Date.now() + LIFETIME_MS,
 	});
 	return codeChallengeOf(secret);
+};
+
+export type CodeFailure =
+	'signupCodeWrong' | 'signupCodeExpired' | 'signupFailed';
+
+export type CodeOutcome = { apiKey: string } | { failure: CodeFailure };
+
+const codeFailureOf = async (error: unknown): Promise<CodeFailure> => {
+	const status = error instanceof ApiError ? error.status : null;
+	if (status === 400) return 'signupCodeWrong';
+	if (status === 410) {
+		await signupSecretItem.removeValue();
+		return 'signupCodeExpired';
+	}
+	logError('The signup code could not be traded', error);
+	return 'signupFailed';
+};
+
+export const tradeSignupCode = async (code: string): Promise<CodeOutcome> => {
+	const secret = await readSignupSecret();
+	if (secret === null) {
+		return { failure: 'signupCodeExpired' };
+	}
+	try {
+		const { api_key } = await callApi<{ api_key: string }>(
+			'POST',
+			'/account/key',
+			{ code, code_verifier: secret },
+		);
+		await signupSecretItem.removeValue();
+		return { apiKey: api_key };
+	} catch (error) {
+		return { failure: await codeFailureOf(error) };
+	}
 };

@@ -5,6 +5,7 @@ import {
 	readSignupSecret,
 	signupSecretItem,
 	startSignupSecret,
+	tradeSignupCode,
 } from '@/utils/signupSecret';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -14,7 +15,17 @@ describe('signup secret', () => {
 		fakeBrowser.reset();
 		vi.useFakeTimers({ toFake: ['Date'] });
 	});
-	afterEach(() => vi.useRealTimers());
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	const answer = (status: number, body = '') => {
+		const fetchMock = vi.fn(async () => new Response(body, { status }));
+		vi.stubGlobal('fetch', fetchMock);
+		return fetchMock;
+	};
 
 	it('hashes the text of the secret, as 64 lowercase hex characters', async () => {
 		expect(
@@ -54,5 +65,62 @@ describe('signup secret', () => {
 		vi.advanceTimersByTime(FIFTEEN_MINUTES);
 
 		expect(await startSignupSecret()).not.toBe(first);
+	});
+
+	it('trades the code and the secret for the key, then drops the secret', async () => {
+		await startSignupSecret();
+		const secret = await readSignupSecret();
+		const fetchMock = answer(200, '{"api_key":"new-key"}');
+
+		expect(await tradeSignupCode('123456')).toEqual({ apiKey: 'new-key' });
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			'https://api.searchmark.ch/account/key',
+			expect.objectContaining({
+				method: 'POST',
+				body: JSON.stringify({ code: '123456', code_verifier: secret }),
+			}),
+		);
+		expect(await readSignupSecret()).toBeNull();
+	});
+
+	it('keeps the secret after a wrong code', async () => {
+		await startSignupSecret();
+		answer(400, '{"detail":"Wrong code"}');
+
+		expect(await tradeSignupCode('000000')).toEqual({
+			failure: 'signupCodeWrong',
+		});
+		expect(await readSignupSecret()).not.toBeNull();
+	});
+
+	it('drops the secret when no code waits for it any more', async () => {
+		await startSignupSecret();
+		answer(410);
+
+		expect(await tradeSignupCode('123456')).toEqual({
+			failure: 'signupCodeExpired',
+		});
+		expect(await readSignupSecret()).toBeNull();
+	});
+
+	it('says the code expired without a call when no secret is live', async () => {
+		const fetchMock = answer(200);
+
+		expect(await tradeSignupCode('123456')).toEqual({
+			failure: 'signupCodeExpired',
+		});
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('keeps the secret when the API cannot be reached', async () => {
+		await startSignupSecret();
+		answer(500);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		expect(await tradeSignupCode('123456')).toEqual({
+			failure: 'signupFailed',
+		});
+		expect(await readSignupSecret()).not.toBeNull();
 	});
 });
