@@ -84,6 +84,24 @@ const STATES: Record<string, (extension: Extension) => Promise<Page>> = {
 		await expect(settings.locator('.dropdown-container')).toBeVisible();
 		return settings;
 	},
+	'settings page with a wrong signup code': async ({
+		context,
+		extensionId,
+	}) => {
+		const settings = await openSettings(context, extensionId);
+		const cors = { 'access-control-allow-origin': '*' };
+		await settings.route('**/auth/signup', (route) =>
+			route.fulfill({ status: 202, headers: cors }),
+		);
+		await settings.route('**/account/key', (route) =>
+			route.fulfill({ status: 400, headers: cors, json: {} }),
+		);
+		await settings.locator('#signup-email').fill('a@b.ch');
+		await settings.locator('.signup-button').click();
+		await settings.locator('#signup-code').fill('123456');
+		await expect(settings.getByRole('alert')).toBeVisible();
+		return settings;
+	},
 };
 
 const finiteAnimationsEnd = (page: Page) =>

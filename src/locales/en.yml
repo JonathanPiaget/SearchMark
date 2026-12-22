@@ -114,8 +114,12 @@ signupConsent: Signing up sends your email address to SearchMark. Each suggestio
 privacyPolicy: Privacy policy
 signupEmailPlaceholder: you@example.com
 signupSubmit: Email me the link
-signupSentTitle: Email on its way!
-signupSentHint: Open the link we sent to this address. It is valid for 15 minutes.
+signupSentTitle: Email sent to
+signupCodeLabel: Code from the email
+signupCodeHint: Its 6-digit code is valid for 15 minutes.
+signupCodeChecking: Checking…
+signupCodeWrong: This is not the right code.
+signupCodeExpired: This code is no longer valid. Ask for a new email.
 signupOtherAddress: Use another address
 signupInvalidEmail: This email address is not valid.
 signupTooManyAttempts: Too many attempts. Try again in a few minutes.

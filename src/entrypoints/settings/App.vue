@@ -171,7 +171,7 @@
             </div>
 
             <div v-if="!hasApiKey || keyRejected" class="setting-item">
-              <SignupForm />
+              <SignupForm @saved="handleKeySaved" />
             </div>
 
             <div

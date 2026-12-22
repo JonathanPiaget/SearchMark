@@ -116,8 +116,12 @@ signupConsent: L'inscription envoie votre adresse e-mail à SearchMark. Chaque s
 privacyPolicy: Politique de confidentialité
 signupEmailPlaceholder: vous@exemple.ch
 signupSubmit: Envoyer le lien
-signupSentTitle: E-mail en route !
-signupSentHint: Ouvrez le lien envoyé à cette adresse. Il est valable 15 minutes.
+signupSentTitle: E-mail envoyé à
+signupCodeLabel: Code reçu par e-mail
+signupCodeHint: Son code à 6 chiffres est valable 15 minutes.
+signupCodeChecking: Vérification…
+signupCodeWrong: Ce n'est pas le bon code.
+signupCodeExpired: Ce code n'est plus valable. Demandez un nouvel e-mail.
 signupOtherAddress: Utiliser une autre adresse
 signupInvalidEmail: Cette adresse e-mail n'est pas valide.
 signupTooManyAttempts: Trop de tentatives. Réessayez dans quelques minutes.
