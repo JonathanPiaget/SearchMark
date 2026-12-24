@@ -33,7 +33,7 @@ test('signing up in French sends the email and says to check the inbox', async (
 	).toHaveAttribute('href', 'https://searchmark.ch/fr/privacy/');
 
 	await settings.getByLabel('Créer un compte').fill('a@b.ch');
-	await settings.getByRole('button', { name: 'Envoyer le lien' }).click();
+	await settings.getByRole('button', { name: 'Envoyer le code' }).click();
 
 	await expect(settings.locator('.signup').getByRole('status')).toContainText(
 		'E-mail envoyé à a@b.ch',
@@ -57,7 +57,7 @@ test('a rate-limited signup says to try again later', async ({
 	await openSignupForm(settings, 429);
 
 	await settings.getByLabel('Create an account').fill('a@b.ch');
-	await settings.getByRole('button', { name: 'Email me the link' }).click();
+	await settings.getByRole('button', { name: 'Email me the code' }).click();
 
 	await expect(settings.locator('.signup').getByRole('status')).toHaveText(
 		'Too many attempts. Try again in a few minutes.',
@@ -82,7 +82,7 @@ async function answerTrades(settings: Page, answers: [number, object?][]) {
 async function signUp(settings: Page) {
 	const requests = await openSignupForm(settings, 202);
 	await settings.getByLabel('Create an account').fill('a@b.ch');
-	await settings.getByRole('button', { name: 'Email me the link' }).click();
+	await settings.getByRole('button', { name: 'Email me the code' }).click();
 	await expect(settings.getByLabel('Code from the email')).toBeFocused();
 	return requests;
 }
@@ -201,7 +201,7 @@ test('a signup that failed shows the form again when the settings reopen', async
 	const settings = await openSettings(context, extensionId);
 	await openSignupForm(settings, 429);
 	await settings.getByLabel('Create an account').fill('a@b.ch');
-	await settings.getByRole('button', { name: 'Email me the link' }).click();
+	await settings.getByRole('button', { name: 'Email me the code' }).click();
 	await expect(settings.locator('.signup').getByRole('status')).not.toBeEmpty();
 
 	await settings.reload();

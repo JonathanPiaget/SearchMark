@@ -109,11 +109,11 @@ artificialIntelligence: Artificial intelligence
 aiRecommendation: AI suggestion (beta)
 aiRecommendationDescription: Show a button in the save view that asks an AI to suggest a folder for the current page
 signupTitle: Create an account
-signupDescription: AI suggestion (beta) proposes a folder for the page you are saving. Enter your email address and we send you a link that gives you your API key.
+signupDescription: AI suggestion (beta) proposes a folder for the page you are saving. Enter your email address and we send you a 6-digit code to type here.
 signupConsent: Signing up sends your email address to SearchMark. Each suggestion then sends the URL of the current tab and the names of all your bookmark folders.
 privacyPolicy: Privacy policy
 signupEmailPlaceholder: you@example.com
-signupSubmit: Email me the link
+signupSubmit: Email me the code
 signupSentTitle: Email sent to
 signupCodeLabel: Code from the email
 signupCodeHint: Its 6-digit code is valid for 15 minutes.

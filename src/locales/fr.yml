@@ -111,11 +111,11 @@ artificialIntelligence: Intelligence artificielle
 aiRecommendation: Suggestion IA (bêta)
 aiRecommendationDescription: Afficher dans la vue d'enregistrement un bouton qui demande à une IA de proposer un dossier pour la page en cours
 signupTitle: Créer un compte
-signupDescription: La suggestion IA (bêta) propose un dossier pour la page que vous enregistrez. Saisissez votre adresse e-mail, nous vous envoyons un lien qui vous donne votre clé d'API.
+signupDescription: La suggestion IA (bêta) propose un dossier pour la page que vous enregistrez. Saisissez votre adresse e-mail, nous vous envoyons un code à 6 chiffres à taper ici.
 signupConsent: L'inscription envoie votre adresse e-mail à SearchMark. Chaque suggestion envoie ensuite l'URL de l'onglet en cours et le nom de tous vos dossiers de favoris.
 privacyPolicy: Politique de confidentialité
 signupEmailPlaceholder: vous@exemple.ch
-signupSubmit: Envoyer le lien
+signupSubmit: Envoyer le code
 signupSentTitle: E-mail envoyé à
 signupCodeLabel: Code reçu par e-mail
 signupCodeHint: Son code à 6 chiffres est valable 15 minutes.
