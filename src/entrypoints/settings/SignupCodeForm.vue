@@ -49,6 +49,7 @@ import { type CodeFailure, tradeSignupCode } from '@/utils/signupSecret';
 
 const CODE_LENGTH = 6;
 
+const props = defineProps<{ autofocus: boolean }>();
 const emit = defineEmits<{ saved: []; otherAddress: [] }>();
 
 const field = ref<HTMLInputElement | null>(null);
@@ -83,7 +84,9 @@ const keepDigits = (event: Event) => {
 	trade();
 };
 
-onMounted(() => field.value?.focus({ preventScroll: true }));
+onMounted(() => {
+	if (props.autofocus) field.value?.focus({ preventScroll: true });
+});
 </script>
 
 <style scoped>

@@ -171,7 +171,7 @@
             </div>
 
             <div v-if="!hasApiKey || keyRejected" class="setting-item">
-              <SignupForm @saved="handleKeySaved" />
+              <SignupForm ref="signup" @saved="handleKeySaved" />
             </div>
 
             <div
@@ -340,11 +340,15 @@ const handleNotificationsToggle = async () => {
 };
 
 const aiSection = ref<HTMLElement | null>(null);
+const signup = ref<{ restored: Promise<void> } | null>(null);
 const showAiSetup = async () => {
+	await signup.value?.restored;
 	await nextTick();
 	aiSection.value?.scrollIntoView();
 	aiSection.value
-		?.querySelector<HTMLElement>('#signup-email, #ai-recommendation-toggle')
+		?.querySelector<HTMLElement>(
+			'#signup-email, #signup-code, #ai-recommendation-toggle',
+		)
 		?.focus({ preventScroll: true });
 };
 

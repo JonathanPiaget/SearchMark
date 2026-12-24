@@ -165,3 +165,47 @@ test('a wrong code keeps the field, an expired one says to ask for a new email',
 	await settings.getByRole('button', { name: 'Use another address' }).click();
 	await expect(settings.getByLabel('Create an account')).toBeVisible();
 });
+
+test('the email sent state comes back when the settings reopen, without taking the focus', async ({
+	context,
+	extensionId,
+}) => {
+	const settings = await openSettings(context, extensionId);
+	const trades = await answerTrades(settings, [[400]]);
+	await signUp(settings);
+
+	await settings.reload();
+
+	const field = settings.getByLabel('Code from the email');
+	await expect(settings.locator('.signup').getByRole('status')).toContainText(
+		'Email sent to a@b.ch',
+	);
+	await expect(field).not.toBeFocused();
+	await field.fill('123456');
+	await expect(settings.getByRole('alert')).toBeVisible();
+	expect(trades).toHaveLength(1);
+
+	await settings.goto(`chrome-extension://${extensionId}/settings.html#ai`);
+	await settings.reload();
+	await expect(field).toBeFocused();
+
+	await settings.getByRole('button', { name: 'Use another address' }).click();
+	await settings.reload();
+	await expect(settings.getByLabel('Create an account')).toBeFocused();
+});
+
+test('a signup that failed shows the form again when the settings reopen', async ({
+	context,
+	extensionId,
+}) => {
+	const settings = await openSettings(context, extensionId);
+	await openSignupForm(settings, 429);
+	await settings.getByLabel('Create an account').fill('a@b.ch');
+	await settings.getByRole('button', { name: 'Email me the link' }).click();
+	await expect(settings.locator('.signup').getByRole('status')).not.toBeEmpty();
+
+	await settings.reload();
+
+	await expect(settings.getByLabel('Create an account')).toBeVisible();
+	await expect(settings.getByLabel('Code from the email')).toHaveCount(0);
+});

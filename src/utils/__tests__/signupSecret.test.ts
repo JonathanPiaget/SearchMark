@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
 	codeChallengeOf,
+	readSignupAddress,
 	readSignupSecret,
+	rememberSignupAddress,
 	signupSecretItem,
 	startSignupSecret,
 	tradeSignupCode,
@@ -65,6 +67,27 @@ describe('signup secret', () => {
 		vi.advanceTimersByTime(FIFTEEN_MINUTES);
 
 		expect(await startSignupSecret()).not.toBe(first);
+	});
+
+	it('reads the address only once the email was sent, while the secret lives', async () => {
+		await startSignupSecret();
+		expect(await readSignupAddress()).toBeNull();
+
+		await rememberSignupAddress('a@b.ch');
+		expect(await readSignupAddress()).toBe('a@b.ch');
+		expect(await readSignupSecret()).not.toBeNull();
+
+		vi.advanceTimersByTime(FIFTEEN_MINUTES);
+		expect(await readSignupAddress()).toBeNull();
+	});
+
+	it('forgets the address when a new signup starts', async () => {
+		await startSignupSecret();
+		await rememberSignupAddress('a@b.ch');
+
+		await startSignupSecret();
+
+		expect(await readSignupAddress()).toBeNull();
 	});
 
 	it('trades the code and the secret for the key, then drops the secret', async () => {

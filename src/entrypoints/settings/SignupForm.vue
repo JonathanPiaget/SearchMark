@@ -1,5 +1,5 @@
 <template>
-  <div class="signup">
+  <div v-if="loaded" class="signup">
     <form v-if="!sentTo" @submit.prevent="signUp">
       <label for="signup-email" class="signup-label">{{ i18n.t('signupTitle') }}</label>
       <p class="signup-text">{{ i18n.t('signupDescription') }}</p>
@@ -29,7 +29,12 @@
       </p>
       <p v-else-if="failure" class="signup-failure">{{ i18n.t(failure) }}</p>
     </div>
-    <SignupCodeForm v-if="sentTo" @saved="emit('saved')" @other-address="sentTo = null" />
+    <SignupCodeForm
+      v-if="sentTo"
+      :autofocus="signedUpHere"
+      @saved="emit('saved')"
+      @other-address="useOtherAddress"
+    />
   </div>
 </template>
 
@@ -38,7 +43,11 @@ import { ref } from 'vue';
 import { ApiError, callApi } from '@/utils/api';
 import { i18n } from '@/utils/i18n';
 import { logError } from '@/utils/logger';
-import { startSignupSecret } from '@/utils/signupSecret';
+import {
+	readSignupAddress,
+	rememberSignupAddress,
+	startSignupSecret,
+} from '@/utils/signupSecret';
 import IconCircleCheck from '~icons/lucide/circle-check';
 import SignupCodeForm from './SignupCodeForm.vue';
 
@@ -55,6 +64,8 @@ const privacyUrl =
 const email = ref('');
 const sending = ref(false);
 const sentTo = ref<string | null>(null);
+const loaded = ref(false);
+const signedUpHere = ref(false);
 const failure = ref<Failure | null>(null);
 
 const failureOf = (error: unknown): Failure => {
@@ -75,13 +86,26 @@ const signUp = async () => {
 			{ email: email.value, code_challenge: await startSignupSecret() },
 			{ 'Accept-Language': language },
 		);
+		signedUpHere.value = true;
 		sentTo.value = email.value;
+		await rememberSignupAddress(email.value);
 	} catch (error) {
 		failure.value = failureOf(error);
 	} finally {
 		sending.value = false;
 	}
 };
+
+const useOtherAddress = async () => {
+	sentTo.value = null;
+	await rememberSignupAddress(null);
+};
+
+const restoreSentState = async () => {
+	sentTo.value = await readSignupAddress();
+	loaded.value = true;
+};
+defineExpose({ restored: restoreSentState() });
 </script>
 
 <style scoped>

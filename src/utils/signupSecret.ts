@@ -6,6 +6,7 @@ const LIFETIME_MS = 15 * 60 * 1000;
 interface StoredSecret {
 	secret: string;
 	expiresAt: number;
+	sentTo?: string | null;
 }
 
 export const signupSecretItem = storage.defineItem<StoredSecret | null>(
@@ -29,7 +30,7 @@ export const codeChallengeOf = async (secret: string): Promise<string> => {
 	).join('');
 };
 
-export const readSignupSecret = async (): Promise<string | null> => {
+const readLiveSignup = async (): Promise<StoredSecret | null> => {
 	const stored = await signupSecretItem.getValue();
 	if (stored === null) {
 		return null;
@@ -38,7 +39,22 @@ export const readSignupSecret = async (): Promise<string | null> => {
 		await signupSecretItem.removeValue();
 		return null;
 	}
-	return stored.secret;
+	return stored;
+};
+
+export const readSignupSecret = async (): Promise<string | null> =>
+	(await readLiveSignup())?.secret ?? null;
+
+export const readSignupAddress = async (): Promise<string | null> =>
+	(await readLiveSignup())?.sentTo ?? null;
+
+export const rememberSignupAddress = async (
+	sentTo: string | null,
+): Promise<void> => {
+	const stored = await readLiveSignup();
+	if (stored !== null) {
+		await signupSecretItem.setValue({ ...stored, sentTo });
+	}
 };
 
 // A live secret is sent again: the API then cancels the previous email's link
